@@ -62,9 +62,9 @@ Existing PR heads #342–#365 retain the exact-head results from Cycle 40:
 - #363 C++ Simulation Core SUCCESS — 53141775948; Artwork Validation SUCCESS — 53141775954.
 - #364 Artwork Validation SUCCESS — 53164296593; Windows path-safety job 164631700243 and Linux job 164631700029 SUCCESS.
 - #365 Acceptance Utilities SUCCESS — 53141921070; Artwork Validation SUCCESS — 53141920852.
-- #366 current exact head `7babbe18b9bcc9ace85cc1b78bb45087a893d93f`: Acceptance Utilities / Artwork Validation NOT RUN as of latest lookup. An earlier head `eadb4136649c8c285275a2cabb1c1c1ca2ee2053` produced Acceptance Utilities run 53231453525 FAILURE: 26/27 Season Card matrix tests passed; the parent-replacement regression test failed because the test's mocked `os.open` no longer appeared in `os.supports_dir_fd`, causing the fallback branch to run. The symlink-parent regression passed. The test harness was corrected in current head 7babbe18..., but no exact-head run has yet confirmed the correction. Do not transfer the earlier failure or any earlier success to the current head.
+- #366 current exact head `7babbe18b9bcc9ace85cc1b78bb45087a893d93f`: Workstream Acceptance Utilities run `53231502794` SUCCESS (all four jobs: season-card-matrix-tests, facial-topology-tests, benchmark-evidence-tests, ai-scenario-tests); Card Seasons Artwork Validation run `53231502829` SUCCESS (artwork-validator). The prior head `eadb4136649c8c285275a2cabb1c1c1ca2ee2053` had Acceptance Utilities run `53231453525` FAILURE because the mocked `os.open` was not recognized as dir_fd-capable and the race test took the fallback branch. That harness was corrected and current exact-head CI passed. Do not count the prior failure against the current head.
 
-The exact-head PR-event gaps #342/#346/#348/#358 remain NOT RUN. #366 exact-head run is also NOT RUN at latest lookup. Do not substitute push-event or prior-head evidence.
+The exact-head PR-event gaps #342/#346/#348/#358 remain NOT RUN. #366 is now green on its exact current head. Do not substitute push-event or prior-head evidence.
 
 ### Cycle 41 implementation — Stream 04 / PR #366
 
@@ -75,7 +75,7 @@ Implemented on branch `fix/season-card-evidence-openat-race-cycle41`:
 - The final raster is opened relative to the already-open parent directory handle and checked as a regular file before mmap/hash/PNG validation.
 - Added tests rejecting a symlinked parent and simulating parent rename plus attacker symlink replacement after the trusted parent handle has been opened.
 - Preserved explicit path-traversal and missing-file diagnostics. Platforms without descriptor-relative no-follow opens retain a documented containment-checked fallback; race resistance on that fallback is platform-limited.
-- Current exact head: `7babbe18b9bcc9ace85cc1b78bb45087a893d93f`. The first acceptance run on prior head `eadb413...` exposed a test-harness branch-selection issue; corrected in current head. Exact-head acceptance/artwork CI is NOT RUN at latest lookup. No local tests claimed.
+- Current exact head: `7babbe18b9bcc9ace85cc1b78bb45087a893d93f`. The first acceptance run on prior head `eadb413...` exposed a test-harness branch-selection issue; corrected in current head. Exact-head Workstream Acceptance Utilities run `53231502794` SUCCESS (4/4 jobs); Card Seasons Artwork Validation run `53231502829` SUCCESS. No local tests claimed.
 - PR #366 is OPEN, DRAFT, unreviewed, unmerged, mergeable against exact parent #356 head. This is file path-safety hardening only; not 72-render delivery, source rights/provenance, blind visual review or product acceptance. Evidence comments posted to #366 and issue #351 (IDs 8296076465, 8296076965).
 
 ### Cycle 41 review by all nine workstreams
@@ -83,7 +83,7 @@ Implemented on branch `fix/season-card-evidence-openat-race-cycle41`:
 - 01 AI & Difficulty: refreshed #345/#346/#360, source patches and exact-head CI. No simulator-originated paired AI traces or expert adjudication; no numeric difficulty/AI constants inferred. #346 exact-head Acceptance CI NOT RUN.
 - 02 Simulation Core & Performance: refreshed #344/#347/#349/#350/#363 and changed-file inventories. Workload corpus remains diagnostic and not full-match collision/tactical/rules profiling; no synthetic performance claims or invented budget.
 - 03 Character Visual Production: refreshed #348/#365 and candidate topology implementation/tests. Candidate geometry checks do not supply approved anatomy/head/rig references or a connected production mesh. No promotion.
-- 04 Season Card Design: refreshed #356/#361 and PNG parser/test code; added #366 path-open hardening and race regressions. One prior-head acceptance test failed due test harness mock capability detection; corrected but current exact-head CI remains NOT RUN.
+- 04 Season Card Design: refreshed #356/#361 and PNG parser/test code; added #366 path-open hardening and race regressions. Current #366 exact-head Acceptance Utilities and Artwork Validation both PASS; earlier harness failure was corrected.
 - 05 Project Integration: refreshed #358 patch and workflow. Its C++ pull_request event remains NOT RUN; workflow declares the event and relevant path filters, but root cause remains UNKNOWN. No UE 5.9 work; Gate B cross-adapter parity still lacks a second supported adapter.
 - 06 Tactical System Design: refreshed #355 source/tests. Existing tests cover entity target identity and explicitly commanded actors; team policy, role/spacing ground truth and adversarial opponent traces remain absent. No tactical weights.
 - 07 Game Experience & Player Controls: refreshed #343/#359 and SettingsRegistry implementation. Snapshot import remains in-memory and scoped; durable atomic storage/recovery and P0 namespace/generation/retention/platform decisions remain unresolved. No backend selection.
@@ -98,7 +98,7 @@ Owner Authorization A–I remains active. Still unresolved without evidence/expl
 
 ### Nine-workstream progress — unchanged
 
-01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Portfolio mean 40%. Cycle 41 adds validator path-safety code and tests, but exact-head CI and independent review are not yet complete and no product acceptance milestone was achieved. No percentage increased.
+01 AI 45%; 02 Simulation 55%; 03 Character 28%; 04 Season Card 32%; 05 Integration 20%; 06 Tactical 55%; 07 Experience 48%; 08 Artwork 43%; 09 Input 32%. Portfolio mean 40%. Cycle 41 adds validator path-safety code and tests with exact-head Acceptance Utilities (4/4) and Artwork Validation PASS; independent review and product acceptance are still absent. No percentage increased.
 
 ### Cycle 42 next actions
 
