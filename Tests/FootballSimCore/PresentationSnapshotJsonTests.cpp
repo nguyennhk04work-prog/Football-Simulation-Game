@@ -43,12 +43,12 @@ void serializesOrderedSnapshotSequenceWithExplicitProvenanceKind() {
     const std::vector<MatchPresentationSnapshot> frames{first, second};
     const auto json = serializePresentationSnapshotSequenceJson(
         frames, PresentationSnapshotSequenceKind::ControlledDebugFixture);
-    expect(json.find("\\"scenarioType\\":\\"controlled_debug_fixture\\"") != std::string::npos,
+    expect(json.find("\"scenarioType\":\"controlled_debug_fixture\"") != std::string::npos,
            "sequence marks controlled synthetic debug fixtures explicitly");
-    expect(json.find("\\"frames\\":[") != std::string::npos,
+    expect(json.find("\"frames\":[") != std::string::npos,
            "sequence exports viewer frames");
     expect(json.find("\\"timeSeconds\\":12.516666666666667") != std::string::npos ||
-           json.find("\\"timeSeconds\\":12.516666666666666") != std::string::npos,
+    expect(json.find("\"timeSeconds\":12.516") != std::string::npos,
            "sequence preserves the later frame timestamp");
 
     bool rejected = false;

@@ -5,7 +5,7 @@ A dependency-free browser viewer for inspecting real FootballSimCore presentatio
 ## Current status
 - Viewer UI: implemented as a static HTML file.
 - Input: caller-provided JSON export conforming to the contract below.
-- Live MatchRuntime capture/export: NOT YET IMPLEMENTED.
+- C++ snapshot JSON serializer and controlled MatchRuntime debug replay executable: implemented.\n- A production host's continuous/live MatchRuntime capture path: NOT YET IMPLEMENTED.
 - AI perception/intent overlays: not yet available in PresentationSnapshot V1.
 - The viewer does not simulate players, synthesize a match, or verify imported-file provenance.
 
@@ -34,7 +34,7 @@ The producer must obtain data from makePresentationSnapshot(const MatchState&) a
 - ballId, position, velocity, radius from PresentationBallPose
 - possessionPlayerId from the snapshot
 
-The producer/exporter is a separate follow-up task. Do not hand-author runtime snapshots and describe them as simulator output. The runtime's default full-match profile remains 11v11. A caller may configure smaller scenario profiles (for example 1v1, 2v2 or 5v5); the presentation snapshot/export contract accepts any roster with at least one player per team.
+The C++ serializer/export API is implemented. A production host can capture snapshots and serialize them; the bundled demo generates a clearly labelled controlled debug fixture. Do not hand-author runtime snapshots and describe them as simulator output. The runtime's default full-match profile remains 11v11. A caller may configure smaller scenario profiles (for example 1v1, 2v2 or 5v5); the presentation snapshot/export contract accepts any roster with at least one player per team.
 
 ## Visible overlays
 - Team 0 / Team 1 player markers and IDs.
