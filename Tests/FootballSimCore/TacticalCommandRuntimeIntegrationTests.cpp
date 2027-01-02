@@ -228,6 +228,61 @@ void expiredResolutionCannotReachRuntimeAsACommand() {
            "expired tactical resolution is rejected before command translation");
 }
 
+
+void twoSelectedActorsExecuteWithoutMovingUnselectedTeammates() {
+    MatchState initial = makeMatch();
+    std::vector<MatchPlayerCommand> commands;
+    const MovementConfig movement{20.0, 8.0, 8.0, 12.0, false, 0.0};
+
+    for (std::size_t index = 0U; index < 2U; ++index) {
+        const auto& actor = initial.players[index];
+        const auto candidate = FootballActionCandidate{
+            FootballIntentType::Press,
+            23U + index,
+            {4.0 + static_cast<double>(index), 1.0},
+            1.0, 0.8, 0.1, 0.0
+        };
+        const auto selected = selectTacticalDecisionCandidate(
+            pressResolution(20U), decisionContext(actor), 5U, {candidate});
+        expect(selected.status == TacticalDecisionStatus::Applied &&
+               selected.candidate.has_value(),
+               "each explicitly selected actor receives one legal press candidate");
+        if (!selected.candidate) continue;
+
+        const FootballCommandAdapterContext adapterContext{
+            actor.id, actor.motion.position, actor.motion.headingRadians,
+            movement, {0.5, 2.0}, false
+        };
+        commands.push_back(translateFootballCandidate(*selected.candidate, adapterContext));
+    }
+
+    expect(commands.size() == 2U,
+           "only the two explicitly selected actors produce runtime commands");
+    MatchRuntimeConfig runtimeConfig{};
+    runtimeConfig.gravityAcceleration = 0.0;
+    const auto advanced = advanceMatch(initial, 1.0 / 60.0, commands, runtimeConfig);
+    expect(advanced.substepsExecuted == 1U,
+           "multi-actor command batch executes in one authoritative fixed step");
+    for (std::size_t index = 0U; index < 2U; ++index) {
+        const double targetX = 4.0 + static_cast<double>(index);
+        const double beforeDistance = std::abs(
+            initial.players[index].motion.position.x - targetX);
+        const double afterDistance = std::abs(
+            advanced.state.players[index].motion.position.x - targetX);
+        expect(afterDistance < beforeDistance,
+               "each selected actor moves closer to its own candidate target");
+    }
+    for (std::size_t index = 2U; index < initial.players.size(); ++index) {
+        expect(advanced.state.players[index].motion.position.x ==
+                   initial.players[index].motion.position.x &&
+               advanced.state.players[index].motion.position.y ==
+                   initial.players[index].motion.position.y,
+               "unselected teammate receives no synthesized coordination movement");
+    }
+    expect(advanced.ballActionEvents.empty(),
+           "multi-actor pressing scenario does not invent a ball action");
+}
+
 }  // namespace
 
 int main() {
@@ -236,6 +291,7 @@ int main() {
     timeManagementExecutesExistingRecoverCandidate();
     retainPossessionRequiresConfirmedPossessionAndLegalPassCandidate();
     expiredResolutionCannotReachRuntimeAsACommand();
+    twoSelectedActorsExecuteWithoutMovingUnselectedTeammates();
     if (failures != 0) {
         std::cerr << failures << " tactical runtime integration assertion(s) failed\n";
         return 1;
