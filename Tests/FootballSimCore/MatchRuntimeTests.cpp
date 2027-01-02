@@ -35,15 +35,58 @@ MatchState makeState() {
     return state;
 }
 
+
+MatchState makeScenarioState(std::size_t team0Count, std::size_t team1Count) {
+    MatchState state{};
+    state.ball = {99U, {{0.0, 0.0, 5.0}, 0.11}, {0.0, 0.0, 0.0}, 1.0};
+    std::uint64_t playerId = 1U;
+    for (std::size_t team = 0U; team < 2U; ++team) {
+        const std::size_t teamCount = team == 0U ? team0Count : team1Count;
+        for (std::size_t index = 0U; index < teamCount; ++index) {
+            MatchPlayerState player{};
+            player.id = playerId++;
+            player.teamId = static_cast<std::uint8_t>(team);
+            player.motion.position = {static_cast<double>(index), static_cast<double>(team) * 10.0};
+            player.movement = {20.0, 8.0, 8.0, 12.0};
+            state.players.push_back(player);
+        }
+    }
+    return state;
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
     throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
-           "runtime rejects incomplete 22-player roster");
+           "default full-match profile rejects incomplete 22-player roster");
     state = makeState();
     state.players.back().teamId = 0U;
     throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
-           "runtime rejects unbalanced team roster");
+           "default full-match profile rejects unbalanced team roster");
+
+    for (const std::size_t playersPerTeam : {1U, 2U, 5U}) {
+        MatchRuntimeConfig config{};
+        config.expectedTeamPlayerCounts = {playersPerTeam, playersPerTeam};
+        const auto scenario = makeScenarioState(playersPerTeam, playersPerTeam);
+        const auto result = advanceMatch(scenario, 1.0 / 60.0, {}, config);
+        expect(result.substepsExecuted == 1U,
+               "configured small-sided scenario advances one fixed step");
+        expect(result.state.players.size() == playersPerTeam * 2U,
+               "small-sided scenario preserves its configured roster");
+    }
+
+
+    MatchRuntimeConfig redCardProfile{};
+    redCardProfile.expectedTeamPlayerCounts = {10U, 11U};
+    const auto unevenScenario = advanceMatch(makeScenarioState(10U, 11U), 1.0 / 60.0, {}, redCardProfile);
+    expect(unevenScenario.state.players.size() == 21U,
+           "configured uneven 10v11 roster is supported without inventing a dismissal event");
+
+    MatchRuntimeConfig mismatchedProfile{};
+    mismatchedProfile.expectedTeamPlayerCounts = {2U, 2U};
+    throws([&] {
+        (void)advanceMatch(makeScenarioState(1U, 1U), 1.0 / 60.0, {}, mismatchedProfile);
+    }, "runtime rejects a roster that does not match its explicit scenario profile");
 }
 
 void testFixedStepAndBacklogAreDeterministic() {
