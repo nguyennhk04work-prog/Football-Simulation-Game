@@ -6,6 +6,7 @@
 namespace footballsim {
 
 EngineMatchPresentationSnapshot makeEnginePresentationSnapshot(
+    const std::uint64_t tick,
     const MatchState& state,
     const PresentationCoordinateConfig& coordinates,
     const double coreGroundHeight) {
@@ -15,6 +16,7 @@ EngineMatchPresentationSnapshot makeEnginePresentationSnapshot(
 
     const MatchPresentationSnapshot core = makePresentationSnapshot(state);
     EngineMatchPresentationSnapshot engine{};
+    engine.tick = tick;
     engine.timeSeconds = core.timeSeconds;
     engine.possessionPlayerId = core.possessionPlayerId;
     engine.players.reserve(core.players.size());
