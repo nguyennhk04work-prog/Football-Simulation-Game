@@ -105,6 +105,32 @@ void testFixedStepAndBacklogAreDeterministic() {
     near(second.state.accumulatedSeconds, 0.0, "backlog is fully consumed");
 }
 
+void testDecimalFixedStepRatiosDoNotDeferACompletedTick() {
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 0.1;
+    config.maxSubstepsPerAdvance = 3U;
+    config.gravityAcceleration = 0.0;
+    const auto result = advanceMatch(makeState(), 0.3, {}, config);
+    expect(result.substepsExecuted == 3U,
+           "0.3 seconds at a 0.1-second fixed step executes all three ticks");
+    near(result.state.timeSeconds, 0.3,
+         "decimal fixed-step match clock advances by the requested three ticks");
+    near(result.state.accumulatedSeconds, 0.0,
+         "roundoff-sized negative remainder is normalized to zero");
+
+    config.maxSubstepsPerAdvance = 2U;
+    const auto capped = advanceMatch(makeState(), 0.3, {}, config);
+    expect(capped.substepsExecuted == 2U,
+           "decimal fixed-step workload still respects the per-call substep cap");
+    near(capped.state.accumulatedSeconds, 0.1,
+         "unexecuted decimal backlog is retained after reaching the substep cap");
+    const auto drained = advanceMatch(capped.state, 0.0, {}, config);
+    expect(drained.substepsExecuted == 1U,
+           "retained decimal backlog drains as one later fixed step");
+    near(drained.state.accumulatedSeconds, 0.0,
+         "decimal backlog drains without leaving a roundoff-sized residual");
+}
+
 void testPlayerCommandAdvancesMotion() {
     MatchState state = makeState();
     const auto originalX = state.players.front().motion.position.x;
@@ -218,6 +244,27 @@ void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
     expect(result.possessionEvents.front().event == PossessionEventType::Acquired,
            "runtime reports possession acquisition");
     near(result.state.ball.velocity.x, 0.0,         "first touch adjusts ball velocity to the receiving player");
+}
+
+void testAccumulatorRejectsUnrepresentableElapsedTimeAndStepDrain() {
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 0.1;
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+
+    MatchState state = makeState();
+    state.accumulatedSeconds = 1.0e16;
+    throws([&] { (void)advanceMatch(state, 0.1, {}, config); },
+           "runtime rejects elapsed time that would be rounded away by the accumulator");
+    throws([&] { (void)advanceMatch(state, 0.0, {}, config); },
+           "runtime rejects a fixed-step drain that cannot change the stored accumulator");
+}
+
+void testMaxContactIterationCountCannotOverflowTrajectoryReserve() {
+    MatchRuntimeConfig config{};
+    config.maxContactIterations = std::numeric_limits<std::size_t>::max();
+    throws([&] { (void)advanceMatch(makeState(), 0.0, {}, config); },
+           "runtime rejects a contact iteration count that would overflow trajectory reserve sizing");
 }
 
 void testClockRejectsFixedStepThatCannotAdvanceRepresentableTime() {
@@ -806,6 +853,7 @@ void testRuntimeRejectsCompetingBallActions() {
 int main() {
     testRosterValidationRequiresElevenPerTeam();
     testFixedStepAndBacklogAreDeterministic();
+    testDecimalFixedStepRatiosDoNotDeferACompletedTick();
     testPlayerCommandAdvancesMotion();
     testGoalCrossingsUseDeterministicTimeAndGoalIdOrder();
     testSharedBallSurfaceConfigOverridesWorldStepCoefficients();
@@ -815,6 +863,8 @@ int main() {
     testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps();
     testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent();
     testRuntimeRejectsPossessionOwnerOutsideRoster();
+    testAccumulatorRejectsUnrepresentableElapsedTimeAndStepDrain();
+    testMaxContactIterationCountCannotOverflowTrajectoryReserve();
     testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
     testCommandValidation();
