@@ -52,10 +52,11 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - Mở tools/match_viewer/index.html bằng trình duyệt và nạp JSON snapshot/replay theo hợp đồng trong tools/match_viewer/README.md.
 - Tạo controlled 1v1 MatchRuntime debug replay bằng target match_viewer_demo; xem hướng dẫn trong tools/match_viewer/README.md.
 - Tạo observer-limited AI 1v1 replay bằng target match_ai_viewer_demo: `cmake --build build --target match_ai_viewer_demo`, sau đó chạy `./build/match_ai_viewer_demo match_ai_viewer_demo.json` và nạp JSON vào viewer.
-- AI demo nối perception/memory -> candidate -> command adapter -> MatchRuntime; bật kinematic carry anchor bằng offset fixture do caller cấp để bóng theo vị trí/hướng cầu thủ khi có quyền kiểm soát. Đây chưa phải dribble vật lý/foot animation, không đại diện kick/pass, contact calibration hoặc product acceptance.
+- AI demo nối perception/memory -> candidate -> command adapter -> MatchRuntime; bật kinematic carry anchor bằng offset fixture do caller cấp, sau đó tắt anchor và chạy một scripted Kick tổng hợp qua moving foot proxy để kiểm tra swept contact. Kick này là fixture điều khiển, không phải AI tự chọn sút; chưa phải dribble vật lý/foot animation, contact calibration hoặc product acceptance.
 - [DOC-113 — MatchRuntime Player-Local Ball Carry Anchor](docs/DOC-113_MATCHRUNTIME_PLAYER_LOCAL_BALL_CARRY_ANCHOR.md) ghi rõ hợp đồng và giới hạn của cơ chế follow bóng thử nghiệm.
 - Có thể bật `MatchRuntimeConfig::ballFootProxy` để suy ra capsule foot/ankle chuyển động từ vị trí và hướng cầu thủ; swept contact được kiểm tra trên từng đoạn quỹ đạo `WorldStep`, sau đó fixed-step được tách tại TOI để cú Kick/Pass chỉ tác động từ thời điểm chạm trở đi. Kích thước/offset proxy do caller cung cấp, không có thông số sản xuất mặc định.
 - [DOC-114 — Moving Foot Proxy and Piecewise Ball TOI](docs/DOC-114_MATCHRUNTIME_MOVING_FOOT_PROXY.md) ghi rõ hợp đồng, thứ tự sự kiện và giới hạn.
+- [DOC-115 — Synthetic AI Viewer Moving-Foot Kick Fixture](docs/DOC-115_SYNTHETIC_AI_VIEWER_MOVING_FOOT_KICK_FIXTURE.md) ghi rõ cách replay kiểm tra kick và giới hạn dữ liệu tổng hợp.
 - Cả hai replay demo dùng điều kiện khởi tạo tổng hợp; không phải một trận bóng đá hoàn chỉnh hoặc bằng chứng browser validation.
 
 ## Tài liệu
