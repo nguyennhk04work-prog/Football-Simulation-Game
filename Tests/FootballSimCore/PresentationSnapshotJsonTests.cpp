@@ -82,14 +82,14 @@ void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
     expect(rejected, "non-finite player values are rejected before export");
 
     snapshot = makeSnapshot();
-    snapshot.players.pop_back();
+    snapshot.players.resize(11U);
     rejected = false;
     try {
         (void)serializePresentationSnapshotJson(snapshot);
     } catch (const std::invalid_argument&) {
         rejected = true;
     }
-    expect(rejected, "incomplete roster is rejected by the current full-match export profile");
+    expect(rejected, "snapshot without both teams is rejected");
 }
 }  // namespace
 

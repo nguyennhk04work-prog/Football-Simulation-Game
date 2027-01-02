@@ -132,7 +132,7 @@ MatchAdvanceResult advanceMatch(
         ? config.ballSurface->dynamicFrictionCoefficient : config.frictionCoefficient;
 
     // Keep command lookup in a compact, sorted buffer. A tree-based map allocates
-    // one node per command and is unnecessary for the fixed 22-player roster.
+    // one node per command and is unnecessary for the configured scenario roster.
     std::vector<std::pair<std::uint64_t, MatchPlayerCommand>> commandByPlayer;
     commandByPlayer.reserve(commands.size());
     for (const auto& command : commands) {

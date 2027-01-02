@@ -80,7 +80,7 @@ struct MatchAdvanceResult {
     std::vector<MatchGoalCrossingEvent> goalCrossings{};
 };
 
-// Advances a validated 11-v-11 roster with deterministic fixed-step player
+// Advances a roster matching MatchRuntimeConfig::expectedTeamPlayerCounts with deterministic fixed-step player
 // motion and ball/player/ground collision scheduling. Commands remain constant
 // for all substeps executed by this call. Player-player collision, tactical AI,
 // rules, goals and finite pitch boundaries are deliberately outside this slice.
