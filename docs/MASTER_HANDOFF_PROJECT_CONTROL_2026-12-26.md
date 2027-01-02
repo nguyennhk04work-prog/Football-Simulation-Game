@@ -87,10 +87,10 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 
 **Nine-stream disposition — percentages unchanged**
 1. **01 AI & Difficulty:** inspected #345/#346/#360 and issue #353. No code change; current validators reject malformed observer/belief identity and invalid temporal/confidence data. Simulator-originated paired traces and independent football-domain adjudication remain absent; #346 exact-head PR CI NOT RUN.
-2. **02 Simulation Core & Performance:** inspected #344/#347/#349/#350/#363 and #368/#370. New #370 frame/tick orchestration portable-tested GCC/Clang 42/42; MSVC pending. Existing #368 tick driver is green. No full-match physics, player-player collision, pitch/rules or performance acceptance.
+2. **02 Simulation Core & Performance:** inspected #344/#347/#349/#350/#363 and #368/#370. New #370 frame/tick orchestration portable-tested GCC/Clang/MSVC 42/42. Existing #368 tick driver is green. No full-match physics, player-player collision, pitch/rules or performance acceptance.
 3. **03 Character Visual Production:** inspected #348/#365. No code; approved anatomy/rig references, production mesh and rights remain absent; #348 exact-head PR CI NOT RUN.
 4. **04 Season Card Design:** inspected #356/#361/#366 and issue #351. Acceptance/artwork validators green on exact heads; actual 72 renders, provenance/rights and blind independent visual review remain absent.
-5. **05 Project Integration:** inspected #358/#367/#368/#369/#370 and issue #352. #369 green; #370 GCC/Clang green and MSVC pending. Gate B remains NOT ACCEPTED; #358 exact-head PR C++ CI NOT RUN and second supported adapter/parity report absent.
+5. **05 Project Integration:** inspected #358/#367/#368/#369/#370 and issue #352. #369 and #370 green; #370 CTest 42/42 on GCC/Clang/MSVC. Gate B remains NOT ACCEPTED; #358 exact-head PR C++ CI NOT RUN and second supported adapter/parity report absent.
 6. **06 Tactical System Design:** inspected #355 and issue #353. No new code; coordinated team-policy and opponent-response ground-truth traces remain absent; do not invent tactical weights.
 7. **07 Game Experience & Player Controls:** inspected #343/#359. No new code; SettingsRegistry remains in-memory; durable persistence/recovery requires accepted policy and failure-injection evidence.
 8. **08 Artwork Discovery & Player Card Automation:** inspected #357/#364 and issue #354. CI covers integrity/path/hash/decode safety, not player identity or usage rights; rights-cleared benchmark and dual independent review absent.
