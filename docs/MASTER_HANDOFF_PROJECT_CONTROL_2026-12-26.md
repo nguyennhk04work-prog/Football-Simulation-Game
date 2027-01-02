@@ -1,4 +1,4 @@
-## CURRENT AUTHORITATIVE STATE — CYCLE 52 UPDATE — 2027-01-02
+## CURRENT AUTHORITATIVE STATE — CYCLE 53 UPDATE — 2027-01-02
 
 This block supersedes all earlier Cycle 52 portfolio/status statements below. The historical handoff remains preserved after this block.
 
@@ -6,8 +6,8 @@ This block supersedes all earlier Cycle 52 portfolio/status statements below. Th
 Owner explicitly approved the strategic pivot to Gameplay-First Playable Football Vertical Slice. Active protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md. Decision record: docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md. Parent issue: #374.
 
 ### Live portfolio
-- 32 OPEN, UNMERGED PRs; 5 Draft (#348, #358, #361, #365, #375); 27 non-draft.
-- Reviews: 0/32. Inline review threads: 0/32.
+- 33 OPEN, UNMERGED PRs; 6 Draft (#348, #358, #361, #365, #375, #380); 27 non-draft.
+- Reviews: 0/33. Inline review threads: 0/33.
 - Open non-PR issues: #351–#354 and #374.
 - No PR merged or closed during this pivot.
 - Exact-head pull_request CI queries returned no runs for #342, #346, #348 and #358. Existing historical CI evidence only applies when the head SHA matches.
@@ -17,8 +17,9 @@ Owner explicitly approved the strategic pivot to Gameplay-First Playable Footbal
 - **#375 — 2D viewer shell** (Draft): branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 44293f527f623a538db0205a3d1bb06c5b357ed1; base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a. Adds static HTML Canvas viewer and JSON import contract. It is not a live game. Latest head has no viewer/browser CI; preceding head 82e56103b2b08a54e5754071365da2bc2fe9cf00 had generic Artwork Validation run 53248231469 SUCCESS, which does not test viewer behavior.
 - **#376 — PresentationSnapshot JSON exporter** (Ready for review): branch feat/presentation-snapshot-json-export-cycle52; head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c; base #375 head 44293f527f623a538db0205a3d1bb06c5b357ed1. C++ Simulation Core run 53248456140 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248456137 SUCCESS. Exports actual presentation snapshot values; no runtime driver/demo by itself.
 - **#377 — MatchCore public type collision** (Ready for review): branch fix/match-core-public-type-collision-cycle52; head ebb5467a3f6082597d0691d466f55caf851a90f3; base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a. Renames lifecycle types and includes both public headers in a regression test. C++ run 53248538769 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248538868 SUCCESS.
-- **#378 — flexible roster profiles** (Draft): branch feat/flexible-match-roster-profiles-cycle52; code head f3600be09d2d94a7d083165930b89e1f12f20076; base #376 head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c. C++ run 53249402532: GCC and Clang Build/Test SUCCESS; MSVC Build IN_PROGRESS at last poll. Artwork Validation 53249402545 SUCCESS. Adds expected team counts (default 11+11), small-sided 1v1/2v2/5v5 and uneven 10v11 profiles. Uses fixed-capacity 22-slot scratch storage; no new per-advance heap allocation. PresentationSnapshot/export accepts at least one player per team.
-- **#379 — controlled MatchRuntime debug replay** (Ready for review): branch feat/matchruntime-debug-replay-export-cycle52; synchronized code head dbd8dec6d60e9f4d57d97d8bf21d758c2ad98bbd; base #378 head f3600be09d2d94a7d083165930b89e1f12f20076. Merge commit parents: prior viewer head 0cf15fdebf51f77860def27e727ee922a5af09f4 and latest roster head f3600be09d2d94a7d083165930b89e1f12f20076. Compare: 9 commits ahead, 0 behind, only nine viewer/exporter files. Exact-head C++ run 53250040742: GCC and Clang Build/Test SUCCESS; MSVC configure IN_PROGRESS at last poll. Exact-head Artwork Validation 53250040822 SUCCESS. Adds ordered snapshot sequence export, explicit controlled_debug_fixture metadata and match_viewer_demo. The demo starts from synthetic 1v1 positions/commands, advances the actual MatchRuntime for 180 fixed steps and exports 31 PresentationSnapshot frames. This is a movement/physics smoke fixture, not AI gameplay, real-player data, full football or product acceptance.
+- **#378 — flexible roster profiles** (Draft): branch feat/flexible-match-roster-profiles-cycle52; code head f3600be09d2d94a7d083165930b89e1f12f20076; base #376 head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c. C++ run 53249402532 SUCCESS on GCC, Clang and MSVC. Artwork Validation 53249402545 SUCCESS. Adds expected team counts (default 11+11), small-sided 1v1/2v2/5v5 and uneven 10v11 profiles. Uses fixed-capacity 22-slot scratch storage; no new per-advance heap allocation. PresentationSnapshot/export accepts at least one player per team.
+- **#379 — controlled MatchRuntime debug replay** (Ready for review): branch feat/matchruntime-debug-replay-export-cycle52; synchronized code head dbd8dec6d60e9f4d57d97d8bf21d758c2ad98bbd; base #378 head f3600be09d2d94a7d083165930b89e1f12f20076. Merge commit parents: prior viewer head 0cf15fdebf51f77860def27e727ee922a5af09f4 and latest roster head f3600be09d2d94a7d083165930b89e1f12f20076. Compare: 9 commits ahead, 0 behind, only nine viewer/exporter files. Exact-head C++ run 53250040742 SUCCESS on GCC, Clang and MSVC. Exact-head Artwork Validation 53250040822 SUCCESS. Adds ordered snapshot sequence export, explicit controlled_debug_fixture metadata and match_viewer_demo. The demo starts from synthetic 1v1 positions/commands, advances the actual MatchRuntime for 180 fixed steps and exports 31 PresentationSnapshot frames. This is a movement/physics smoke fixture, not AI gameplay, real-player data, full football or product acceptance.
+- **#380 — observer-limited AI 1v1 viewer fixture** (Ready for review): branch feat/observer-limited-ai-match-demo-cycle53; code head ccd9c9497b7262f5835147499d59a34a828d7367; base #379 branch at b6d9f0448992f0ad547f7ec081e774b1ca375db6. Exact-head C++ run 53251392617 SUCCESS on GCC, Clang and MSVC; GCC and Clang each report 41/41 CTest passing, including match_ai_viewer_demo_smoke; MSVC Test SUCCESS. Exact-head Artwork Validation 53251392622 SUCCESS. Adds match_ai_viewer_demo, a synthetic 1v1 pipeline from PerceptionSensor/PerceptionMemory through football/on-ball candidate generation, FootballCommandAdapter, MatchRuntime and 31 PresentationSnapshot frames. Ball position enters AI through observer-limited perception; possession is read from authoritative MatchRuntime state. The fixture exercises Carry and Press intents but deliberately does not validate dribble anchoring, kick/pass execution, player-ball contact, goalkeeper, full rules or product acceptance.
 - The current branch receives documentation-only handoff updates after the code heads above; those documentation commits do not change the C++ source. No local build or browser execution was performed through the connector.
 
 ### Source findings and changes
@@ -35,23 +36,24 @@ Owner explicitly approved the strategic pivot to Gameplay-First Playable Footbal
 ### Viewer state and limitations
 - Viewer: tools/match_viewer/index.html. It imports JSON, renders players/teams/IDs, velocity direction, ball position/speed, possession and frame stepping/playback.
 - Producer: PresentationSnapshotJson serializer maps actual MatchPresentationSnapshot values into the viewer schema.
-- Demo: build target match_viewer_demo produces a controlled 1v1 debug replay file. Build with cmake -S . -B build then cmake --build build --target match_viewer_demo; run ./build/match_viewer_demo match_viewer_demo.json; open tools/match_viewer/index.html and load the file.
-- Scenario is explicitly marked controlled_debug_fixture; initial conditions/commands are synthetic, while each frame is advanced/captured by real MatchRuntime. No AI loop, goalkeeper, player-player collision, referee/rules, goals, official pitch dimensions or production host capture are represented.
-- No browser test has been run. Generic Artwork Validation is not viewer validation. The demo must not be presented as a complete/playable football match.
+- Manual debug demo: target match_viewer_demo produces controlled 1v1 debug frames from synthetic positions/commands, advanced by the actual MatchRuntime; scenarioType is controlled_debug_fixture.
+- AI demo: target match_ai_viewer_demo produces 31 synthetic 1v1 frames through PerceptionSensor -> PerceptionMemory -> football/on-ball candidates -> FootballCommandAdapter -> MatchRuntime. ScenarioType is observer_limited_ai_fixture. Build with cmake -S . -B build then cmake --build build --target match_ai_viewer_demo; run ./build/match_ai_viewer_demo match_ai_viewer_demo.json; open tools/match_viewer/index.html and load the file.
+- AI Carry is currently a movement intent and does not attach the ball to a dribble anchor. The fixture deliberately avoids asserting player-ball contact, kick/pass execution, goalkeeper, referee/rules, goals, official pitch dimensions, production tuning or production host capture.
+- No browser test has been run. Generic Artwork Validation is not viewer validation. Neither demo is a complete/playable football match or product acceptance.
 
 ### PR portfolio classification
-- Direct vertical-slice dependencies: #355, #358 (Gate B still NOT_ACCEPTED), #360, #363, #368–#370, #373, #375, #376, #378, #379.
+- Direct vertical-slice dependencies: #355, #358 (Gate B still NOT_ACCEPTED), #360, #363, #368–#370, #373, #375, #376, #378, #379, #380.
 - Performance/verification support: #344, #347, #349, #350.
 - Critical maintenance/security/provenance: #357, #361, #364, #366, #372.
 - Deferred expansion/docs/minimum input only: #342, #343, #345, #346, #348, #359, #362, #365, #367; #356 remains Season Card expansion deferred. #377 is a cross-cutting API correctness fix.
 - No mass close or merge. Independent review, exact-head CI, branch protection and product acceptance remain mandatory.
 
 ### Immediate next actions
-1. #378 passes GCC/Clang/MSVC and Artwork Validation. #379's synchronized code head dbd8 passes GCC/Clang; finish its MSVC configure/build/test and retain exact-head evidence.
+1. #378, #379 and #380 have exact-head GCC/Clang/MSVC C++ CI and Artwork Validation SUCCESS; #380 reports 41/41 CTest on GCC and Clang. #375 remains Draft pending viewer/browser validation.
 2. Confirmed: #379 merge commit dbd8 has latest #378 head f360 as second parent; compare is 9 ahead / 0 behind with only viewer/exporter files in the PR diff.
-3. Obtain independent review for #375–#379. Do not merge the stack out of order.
-4. Run match_viewer_demo in an actual build/browser environment and capture evidence; connector-only work cannot claim this.
-5. Next gameplay work: ball-player contact/possession and kick/pass in the controlled 1v1; then 2v2/5v5 team behaviors and goalkeeper. Keep AI overlays deferred until real snapshot state exposes them.
+3. Obtain independent review for #375–#380. Do not merge the stack out of order; no reviews have been recorded yet.
+4. Run both match_viewer_demo and match_ai_viewer_demo in an actual browser environment and capture evidence; connector-only work cannot claim this.
+5. Next gameplay work: controlled dribble/ball-follow contact semantics and foot-action execution in 1v1, then 2v2/5v5 team behaviors and goalkeeper. No contact or strike constants may be invented; caller-supplied fixture values stay non-production.
 6. Preserve UE 5.9 HOLD and all legal, security, CI, review and acceptance gates.
 
 ---
