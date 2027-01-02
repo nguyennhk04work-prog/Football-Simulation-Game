@@ -8,7 +8,7 @@ Current invariant: **UE 5.9 remains HOLD**. This document does not unlock the en
 
 ## 1. Executive finding
 
-The repository currently exposes an engine-independent C++20 simulation library through CMake. The inspected README describes the CMake build/test path and explicitly says the current physics slices are primitives, not a world collision manager, Unreal project, or complete gameplay. The inspected `CMakeLists.txt` builds `football_sim_core` and portable CTest executables. The existing `EngineAdapterContract` is a portable contract: coordinate/velocity/heading conversion, tick-bound command-envelope validation, and a fixed-step frame planner. It contains no Unreal headers, UObject lifecycle, UBT module, Blueprint-facing API, UWorld tick integration, or Unreal Automation/Functional Test target.
+The repository currently exposes an engine-independent C++20 simulation library through CMake. The inspected README describes the CMake build/test path and explicitly says the current physics slices are primitives, not a world collision manager, Unreal project, or complete gameplay. The inspected `CMakeLists.txt` builds `football_sim_core` and portable CTest executables. The existing `EngineAdapterContract` is a portable contract: coordinate/velocity/heading conversion, tick-bound command-envelope validation, and a fixed-step frame planner. It contains no Unreal headers, UObject lifecycle, UBT module, Blueprint-facing API, UWorld tick integration, or Unreal Automation/Functional Test target. The envelope validator only checks an externally supplied expected tick; `MatchState` has no authoritative integer tick counter or command queue. `advanceMatch` accepts one command vector per call and applies that vector to every fixed substep executed by that call, so it cannot by itself represent a different command set for each catch-up tick.
 
 Therefore **the project is not yet Unreal-test-ready**. Passing GCC/Clang/MSVC CMake CI is necessary portable evidence, not proof that UnrealBuildTool can compile the code or that the simulation can safely run in a UE world.
 
@@ -78,6 +78,7 @@ Create a dedicated host integration module/plugin, isolated from the portable Co
 - STL/UE type conversion policy; no STL containers or `std::variant` cross reflected/UObject/Blueprint boundaries.
 - Ownership/lifetime rules for Core state, host snapshots and command buffers.
 - Fixed-step scheduling against Unreal frame delta, pause/time dilation/world teardown, catch-up limits and retained backlog.
+- Per-tick command queue/consumption semantics: integer tick identity, duplicate/stale/future command policy, one command set per authoritative tick, and explicit behavior when a frame contains multiple catch-up steps. The current envelope validator and MatchRuntime API do not supply this orchestration.
 - Coordinate transform and pitch/world origin mapping, including axis orientation; do not assume identity orientation from the current unit conversion helper.
 - Thread and task-graph policy.
 - Logging/telemetry and deterministic trace capture.
@@ -97,7 +98,7 @@ Create a dedicated host integration module/plugin, isolated from the portable Co
 ## 5. Current implementation facts and non-claims
 
 - The inspected root `CMakeLists.txt` builds a C++20 portable library and standalone CTest executables.
-- The inspected `EngineAdapterContract` contains coordinate/velocity/heading helpers, tick-bound command-envelope validation and a pure fixed-step frame planner. It does not dispatch commands into MatchRuntime or own a host tick queue.
+- The inspected `EngineAdapterContract` contains coordinate/velocity/heading helpers, tick-bound command-envelope validation and a pure fixed-step frame planner. It does not dispatch commands into MatchRuntime or own a host tick queue. The envelope check receives expectedTick from its caller; MatchState has no integer tick identity. MatchRuntime applies one supplied command vector to every substep in a call, so per-tick command changes across catch-up substeps require a separate serialized host driver or an explicit Core API extension.
 - `MatchRuntime` accepts a validated 11-v-11 state and command vector, and returns state plus contact/trajectory/possession/ball-action/goal events. Its documented feature exclusions remain exclusions.
 - The README explicitly describes the current physics as primitives and says they are not a world collision manager, Unreal project or complete gameplay.
 - Current exact-head PR #349 C++ and Artwork workflows pass; this is portable benchmark/formatting evidence only.
