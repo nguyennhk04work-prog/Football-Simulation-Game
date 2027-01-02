@@ -7,6 +7,20 @@
 namespace footballsim {
 namespace {
 
+Vec2 predictPosition(
+    const Vec2& position,
+    const Vec2& velocity,
+    const double elapsedSeconds) {
+    const Vec2 predicted{
+        position.x + velocity.x * elapsedSeconds,
+        position.y + velocity.y * elapsedSeconds
+    };
+    if (!predicted.isFinite()) {
+        throw std::invalid_argument("entity position prediction overflowed");
+    }
+    return predicted;
+}
+
 bool finite(const EntityObservation& observation) noexcept {
     return observation.position.isFinite() &&
         observation.velocity.isFinite() &&
@@ -41,7 +55,7 @@ void PerceptionMemory::update(
     orderedObservations_.assign(observations.begin(), observations.end());
     auto& ordered = orderedObservations_;
     for (const auto& observation : ordered) {
-        if (!finite(observation) ||
+        if (observation.entityId == 0U || observation.teamId > 1U || !finite(observation) ||
             observation.confidence < 0.0 || observation.confidence > 1.0 ||
             observation.observedAtSeconds > nowSeconds ||
             nowSeconds - observation.observedAtSeconds > config_.maxMemorySeconds) {
@@ -58,6 +72,10 @@ void PerceptionMemory::update(
                 return belief.entityId < id;
             }
         );
+        if (previous != beliefs_.end() && previous->entityId == observation.entityId &&
+            observation.teamId != previous->teamId) {
+            throw std::invalid_argument("entity team identity must remain stable within a match");
+        }
         if (previous != beliefs_.end() && previous->entityId == observation.entityId &&
             observation.observedAtSeconds < previous->lastObservedAtSeconds) {
             throw std::invalid_argument("entity observation timestamp must not regress");
@@ -85,8 +103,7 @@ void PerceptionMemory::update(
                 observation.entityId,
                 observation.teamId,
                 observation.position,
-                {observation.position.x + observation.velocity.x * predictionTime,
-                 observation.position.y + observation.velocity.y * predictionTime},
+                predictPosition(observation.position, observation.velocity, predictionTime),
                 observation.velocity,
                 observation.observedAtSeconds,
                 std::max(0.0, observation.confidence -
@@ -113,8 +130,7 @@ void PerceptionMemory::update(
                 previous.entityId,
                 previous.teamId,
                 previous.lastObservedPosition,
-                {previous.lastObservedPosition.x + previous.estimatedVelocity.x * predictionTime,
-                 previous.lastObservedPosition.y + previous.estimatedVelocity.y * predictionTime},
+                predictPosition(previous.lastObservedPosition, previous.estimatedVelocity, predictionTime),
                 previous.estimatedVelocity,
                 previous.lastObservedAtSeconds,
                 confidence,
@@ -131,8 +147,7 @@ void PerceptionMemory::update(
             observation.entityId,
             observation.teamId,
             observation.position,
-            {observation.position.x + observation.velocity.x * predictionTime,
-             observation.position.y + observation.velocity.y * predictionTime},
+            predictPosition(observation.position, observation.velocity, predictionTime),
             observation.velocity,
             observation.observedAtSeconds,
             std::max(0.0, observation.confidence -
