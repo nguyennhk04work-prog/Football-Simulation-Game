@@ -1,5 +1,17 @@
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 41
 
+
+### Standing Owner Delegation — effective 2027-01-02
+
+**OWNER-APPROVED BY STANDING DELEGATION.** The Owner has delegated routine approval authority to Project Control & Game Director: any decision within Owner authority is automatically approved according to the substantiated recommendation made by Project Control. Do not re-ask for routine approvals. Project Control must select a recommended option, record rationale, alternatives, trade-offs, scope, assumptions, confidence and validation/rollback criteria, then proceed.
+
+This includes evidence-supported project defaults and technical/product trade-offs (including numeric or architectural choices) where sufficient evidence and constraints exist. It does **not** waive legal/licensing/privacy obligations, security/safety requirements, third-party/platform guarantees, independent specialist review, CI, branch protection, independent PR review, merge controls, product acceptance evidence, or explicit project invariants and HOLD/DEFERRED gates. Empirical facts and acceptance outcomes cannot be approved into existence. Decisions outside delegated authority, irreversible/high-impact commitments not adequately bounded by evidence, conflicts with explicit prior Owner instructions, or legal/financial/organizational commitments remain escalation cases.
+
+This status means Owner approval only. It does not mean implemented, tested, independently reviewed, merged or product-accepted. The delegation remains active until explicitly revoked by the Owner and applies across all nine workstreams and cross-project decisions.
+
+**Governance-only update note:** this commit records the delegation and protocol change. The Cycle 41 portfolio table below was not re-audited as part of this governance-only update; treat its PR/CI/review/issue snapshot as **NOT REFRESHED — DO NOT RELY ON ITS STATUS SNAPSHOT** until the next full live-state reconciliation.
+
+
 Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol reread in full (blob `d853a6bf027024258ccb613637c8abec121809f3`). Cycle 40 handoff snapshot was read before work and reconciled against live GitHub. Owner Authorization A–I remains active; no unapproved numeric values, technical selections, rights, production references or acceptance outcomes are inferred. UE 5.9 remains HOLD; Career Mode remains DEFERRED; AUD-002 Option 2 remains unchanged.
 
 ### Live portfolio state — Cycle 41 (live metadata reconciled 2027-01-02)
