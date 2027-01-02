@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <set>
 
 namespace footballsim {
 namespace {
@@ -41,7 +42,8 @@ bool finiteConfig(const FootballCandidateConfig& c) noexcept {
 
 void validate(const FootballDecisionContext& context,
               const FootballCandidateConfig& config) {
-    if (!context.actor.position.isFinite() || !context.ballPosition.isFinite() ||
+    if (context.actor.entityId == 0U || context.actor.teamId > 1U ||
+        !context.actor.position.isFinite() || !context.ballPosition.isFinite() ||
         !context.ownGoalPosition.isFinite() || !context.attackDirection.isFinite() ||
         !std::isfinite(context.decisionTimeSeconds) || context.decisionTimeSeconds < 0.0 ||
         !finiteConfig(config) || config.minimumBeliefConfidence < 0.0 ||
@@ -76,8 +78,11 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
     candidates.reserve(std::min<std::size_t>(
         static_cast<std::size_t>(policy.maxDecisionCandidates), beliefs.size() + 3U));
 
+    std::set<std::uint64_t> observedEntityIds;
     for (const auto& belief : beliefs) {
-        if (!belief.lastObservedPosition.isFinite() ||
+        if (belief.entityId == 0U || belief.teamId > 1U ||
+            !observedEntityIds.insert(belief.entityId).second ||
+            !belief.lastObservedPosition.isFinite() ||
             !belief.estimatedPosition.isFinite() || !belief.estimatedVelocity.isFinite() ||
             !std::isfinite(belief.lastObservedAtSeconds) ||
             belief.lastObservedAtSeconds > context.decisionTimeSeconds ||
@@ -85,7 +90,7 @@ std::vector<FootballActionCandidate> generateFootballActionCandidates(
              belief.lastObservedAtSeconds != context.decisionTimeSeconds) ||
             !std::isfinite(belief.confidence) || belief.confidence < 0.0 ||
             belief.confidence > 1.0) {
-            throw std::invalid_argument("invalid entity belief in football decision context");
+            throw std::invalid_argument("invalid entity identity or belief in football decision context");
         }
     }
 
