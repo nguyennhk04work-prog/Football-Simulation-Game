@@ -11,6 +11,7 @@ import json
 import mmap
 import os
 import re
+import stat
 import struct
 import zlib
 from pathlib import Path
@@ -282,6 +283,62 @@ def build() -> dict[str, Any]:
     }
 
 
+
+def _open_evidence_raster(evidence_root: Path, render_path: str):
+    """Open a raster without following replaceable path components on POSIX."""
+    if "\\\\" in render_path:
+        raise ValueError("render path must use portable POSIX separators")
+    relative = Path(render_path)
+    parts = relative.parts
+    if relative.is_absolute() or not parts or any(part in {"", ".", ".."} for part in parts):
+        raise ValueError("render path must use canonical relative components")
+
+    # POSIX dir_fd traversal anchors every lookup to an already-open directory.
+    # O_NOFOLLOW prevents symlink substitution between validation and open.
+    if (os.name == "posix" and hasattr(os, "O_NOFOLLOW")
+            and os.open in getattr(os, "supports_dir_fd", set())):
+        directory_flag = getattr(os, "O_DIRECTORY", 0)
+        nofollow_flag = os.O_NOFOLLOW
+        root_fd = os.open(str(evidence_root), os.O_RDONLY | directory_flag | nofollow_flag)
+        parent_fd = root_fd
+        owned_parent = False
+        try:
+            for component in parts[:-1]:
+                child_fd = os.open(
+                    component,
+                    os.O_RDONLY | directory_flag | nofollow_flag,
+                    dir_fd=parent_fd,
+                )
+                if owned_parent:
+                    os.close(parent_fd)
+                parent_fd = child_fd
+                owned_parent = True
+            raster_fd = os.open(
+                parts[-1], os.O_RDONLY | nofollow_flag, dir_fd=parent_fd
+            )
+            try:
+                if not stat.S_ISREG(os.fstat(raster_fd).st_mode):
+                    raise OSError("raster evidence is not a regular file")
+                return os.fdopen(raster_fd, "rb")
+            except Exception:
+                os.close(raster_fd)
+                raise
+        finally:
+            if owned_parent:
+                os.close(parent_fd)
+            os.close(root_fd)
+
+    # Platforms without descriptor-relative no-follow opens retain the
+    # canonical containment check; their race resistance is platform-limited.
+    candidate = (evidence_root / relative).resolve()
+    try:
+        candidate.relative_to(evidence_root)
+    except ValueError as exc:
+        raise ValueError("render path escapes evidence root") from exc
+    if not candidate.is_file():
+        raise FileNotFoundError(candidate)
+    return candidate.open("rb")
+
 def _validate_render_evidence(
     item: dict[str, Any],
     key: tuple[Any, Any],
@@ -314,21 +371,11 @@ def _validate_render_evidence(
         return errors
 
     evidence_root = root.resolve()
-    candidate = (evidence_root / render_path).resolve()
-    try:
-        candidate.relative_to(evidence_root)
-    except ValueError:
-        errors.append(f"{key}/{size}: render path escapes evidence root")
-        return errors
-
-    if not candidate.is_file():
-        errors.append(f"{key}/{size}: referenced raster evidence does not exist")
-        return errors
-
     # Memory-map the compressed source image rather than allocating a second
-    # full-file bytes object. The PNG parser consumes bounded views of this map.
+    # full-file bytes object. POSIX opens are anchored to directory handles so
+    # symlink replacement cannot redirect the file after containment checking.
     try:
-        with candidate.open("rb") as raster_file:
+        with _open_evidence_raster(evidence_root, render_path) as raster_file:
             if os.fstat(raster_file.fileno()).st_size == 0:
                 errors.append(f"{key}/{size}: invalid PNG signature")
                 return errors
