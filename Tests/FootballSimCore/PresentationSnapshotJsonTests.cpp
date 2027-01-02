@@ -60,10 +60,10 @@ void serializesSmallSidedRuntimeSnapshots() {
     snapshot.players.resize(2U);
     snapshot.players[1].teamId = 1U;
     const auto json = serializePresentationSnapshotJson(snapshot);
-    expect(json.find("\\"playerId\\":1,\\"teamId\\":0") != std::string::npos &&
-           json.find("\\"playerId\\":2,\\"teamId\\":1") != std::string::npos,
+    expect(json.find("\"playerId\":1,\"teamId\":0") != std::string::npos &&
+           json.find("\"playerId\":2,\"teamId\":1") != std::string::npos,
            "1v1 snapshot exports both teams and stable player identities");
-    expect(json.find("\\"playerId\\":3") == std::string::npos,
+    expect(json.find("\"playerId\":3") == std::string::npos,
            "small-sided export contains only the authoritative roster");
 }
 
