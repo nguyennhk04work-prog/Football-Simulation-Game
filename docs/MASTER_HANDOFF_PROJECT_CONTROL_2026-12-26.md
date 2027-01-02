@@ -1,13 +1,13 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 44
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 45
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.
-Protocol reread in full at session start; blob c6cd9a16bbae55262def5548920c89374c381db7. Latest Handoff and historical context read. Live state refreshed for all 21 PRs: metadata, head/base SHA, changed-file inventory, exact-head pull_request runs, review submissions and inline review threads. Issues #351–#354 fetched; all remain OPEN.
+Protocol reread in full at session start; blob c6cd9a16bbae55262def5548920c89374c381db7. Latest Handoff and historical context read. Live state refreshed for all 22 PRs: metadata, head/base SHA, changed-file inventory, exact-head pull_request runs, review submissions and inline review threads. Issues #351–#354 remain OPEN.
 
 ### Standing Owner Delegation
 OWNER-APPROVED BY STANDING DELEGATION remains active for routine Owner-authority decisions with substantiated recommendations. Record rationale, alternatives, trade-offs, assumptions, confidence, validation and rollback. Hard gates remain: licensing/privacy, safety/security, platform guarantees, specialist/independent review, CI, branch protection, merge controls, product acceptance and explicit HOLD/DEFERRED gates. Approval is not implementation, test, review, merge or acceptance.
 
 ### Live portfolio state
-All 21 PRs OPEN and UNMERGED. Review submissions: 0/21. Inline review threads: 0/21. Issues #351–#354 OPEN. Mergeability is metadata only.
+All 22 PRs OPEN and UNMERGED. Review submissions: 0/22. Inline review threads: 0/22. Issues #351–#354 OPEN. Mergeability is metadata only.
 
 | PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
 |---|---:|---|---|---|---|---|---|
@@ -32,11 +32,12 @@ All 21 PRs OPEN and UNMERGED. Review submissions: 0/21. Inline review threads: 0
 | #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
 | #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
 | #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
+| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 4eda588e1f46922a7944ed2f4fbd31374006b0b2 | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
 
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356 base SHAs match. Do not blindly rebase/force-push.
 
 ### Exact-head pull_request CI — refreshed Cycle 44
-- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN.
+- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN; #367 NOT RUN (documentation-only PR; no applicable runtime workflow).
 - #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 SUCCESS. Previous-head run 52902238675 is not transferred.
 - #344 Artwork Validation SUCCESS 52903602657.
 - #345 Artwork Validation SUCCESS 52902530326.
@@ -55,6 +56,39 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #365 Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
 - #366 Acceptance Utilities SUCCESS 53231502794 (4/4); Artwork Validation SUCCESS 53231502829.
 - #358 exact-head push C++ 53234130286 and push Artwork 53234130272 are distinct from PR CI; missing PR event remains UNKNOWN despite matching workflow trigger/path filters.
+- #367 exact head 4eda588e1f46922a7944ed2f4fbd31374006b0b2: no pull_request workflow run returned; documentation-only change. No runtime tests are applicable or claimed.
+
+### Cycle 45 — Unreal Engine test-readiness focus (2027-01-02)
+
+**Portfolio audit**
+- Re-read the complete active protocol and this Master Handoff. Refreshed all 22 OPEN PRs (#342–#367, excluding unused numbers) for exact head/base SHA, branch, draft/mergeable state, changed-file inventory, exact-head `pull_request` runs, review submissions and inline review threads. All 22 remain OPEN/UNMERGED; review submissions 0/22; inline review threads 0/22. Issues #351–#354 remain OPEN.
+- Exact-head CI gaps remain #342, #346, #348 and #358. #367 is documentation-only and has no applicable runtime workflow. Exact-head success on other PRs is recorded in the authoritative CI list; no result is transferred between SHAs.
+- Dependency stacks remain #349→#347, #361→#356, #362→#342, #364→#357, #365→#348, #366→#356. No blind rebase/merge.
+
+**Stream 05 — Unreal readiness specification**
+- Inspected root `README.md`, `CMakeLists.txt`, `EngineAdapterContract.h/.cpp`, `MatchRuntime.h`, PR #358 full patch and issue #352 acceptance. Confirmed inspected architecture is portable C++20/CMake. Existing adapter contract supplies coordinate/velocity/heading helpers, tick-bound envelope validation and a pure fixed-step frame planner; it does not dispatch into MatchRuntime or implement a UE host module.
+- README explicitly states current physics primitives are not a world collision manager, Unreal project or complete gameplay. MatchRuntime contract explicitly excludes player-player collision, tactical AI, rules and finite pitch boundaries.
+- Created `docs/UNREAL_ENGINE_TEST_READINESS_CROSS_WORKSTREAM_GATE_2027-01-02.md` (153 lines) on branch `docs/unreal-engine-test-readiness-cycle45`; commit `4eda588e1f46922a7944ed2f4fbd31374006b0b2`. Fetched back and verified exact content.
+- Opened draft PR #367, head `4eda588e1f46922a7944ed2f4fbd31374006b0b2`, base main at `a5bcf23f5b7e788263444ffd8d1094c180547685`. Documentation-only; changed file count 1; exact-head PR workflow NOT RUN; reviews 0; inline threads 0. No runtime test claimed.
+- Posted Cycle 45 findings to issue #352 comment 8297039482.
+- The specification defines per-stream test oracles for all nine streams and separates portable CMake/CTest evidence from future UBT compile, Unreal Automation, PIE/Functional, cross-host parity and packaged smoke evidence. It covers tick ownership, coordinates, exception/STL boundary, UObject lifetime, threading, replay, and existing gameplay exclusions.
+- This is readiness planning, not implementation of a UE module or acceptance of Gate B. UE 5.9 remains HOLD. No UBT build, Unreal Automation, PIE, packaged build or engine performance test was run.
+
+**Nine-stream readiness disposition — no completion percentage change**
+1. **01 AI:** needs simulator-originated paired traces and independent football-domain adjudication; record validator alone is insufficient.
+2. **02 Simulation:** needs a tested host driver/replay boundary and representative output-derived workload; current MatchRuntime slice lacks player-player collision, rules, pitch boundaries and full-match orchestration.
+3. **03 Character:** needs approved anatomy/rig/art direction and connected production mesh; then import/skeleton/skin/animation tests.
+4. **04 Season Card:** needs 72 real rights-cleared PNGs, provenance, blind visual review, then UI/DPI/render/package tests.
+5. **05 Integration:** critical path; Gate B portable fixture/parity report incomplete, no second supported adapter, no UE module/UBT/Blueprint/Automation target in inspected integration files.
+6. **06 Tactical:** needs deterministic coordinated team-policy and adversarial opponent-response traces, not just multi-actor command execution.
+7. **07 Experience:** needs portable durable persistence implementation and failure-injection/recovery; current SettingsRegistry is in-memory.
+8. **08 Artwork:** needs rights-cleared real-player benchmark and dual-review adjudication, not only path/hash/decode validator.
+9. **09 Input:** needs Unreal device/session mapping to semantic actions, conflict/remap/context and accessibility tests; direction-sequence gesture remains unsupported.
+
+**Current decision and hard gates**
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. The readiness document does not resume or select the engine.
+- Gate B remains OPEN / NOT ACCEPTED. PR #358 current head `5251326dd2595c8c1487b52b72388ff82a90624d`; exact-head `pull_request` workflow lookup returns no run. No second supported adapter or cross-adapter parity evidence. Root cause of missing PR-event remains UNKNOWN; push-event CI is not substituted.
+- All nine progress percentages unchanged; portfolio mean remains 40%. No code or product acceptance milestone was completed in this cycle.
 
 ### Cycle 44 implementation and evidence
 **Stream 07 — PR #343**
@@ -104,7 +138,7 @@ All percentages unchanged; no product acceptance milestone achieved.
 - #366: Season Card render-evidence matrix/tests (shared with #356/#361).
 
 ### Reviews, issues and hard gates
-- Review submissions 0/21; inline review threads 0/21 after live refresh. No independent review. No merge.
+- Review submissions 0/22; inline review threads 0/22 after live refresh. No independent review. No merge.
 - Issues #351–#354 remain OPEN. #352 now records that #349 PR CI is green while #358 PR CI remains NOT RUN/UNKNOWN.
 - UE 5.9 HOLD; Career Mode DEFERRED.
 - AUD-002 Option 2 unchanged: Sheet 27 sole authoritative measurement-definition source; Sheet 36 non-authoritative duplicate; controlled V2.3 workbook unchanged; G10/OVR locked pending gates/specialist acceptance.
