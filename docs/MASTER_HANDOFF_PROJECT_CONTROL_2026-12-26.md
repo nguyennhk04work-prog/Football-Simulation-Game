@@ -2,30 +2,30 @@
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game. Protocol reread in full (blob `d853a6bf027024258ccb613637c8abec121809f3`). Cycle 40 handoff snapshot was read before work and reconciled against live GitHub. Owner Authorization A–I remains active; no unapproved numeric values, technical selections, rights, production references or acceptance outcomes are inferred. UE 5.9 remains HOLD; Career Mode remains DEFERRED; AUD-002 Option 2 remains unchanged.
 
-### Live portfolio state — Cycle 41
+### Live portfolio state — Cycle 41 (live metadata reconciled 2027-01-02)
 
 21 active PRs inspected for current state, branch/head/base, draft and mergeability, changed-file inventory, review submissions, inline threads and exact-head `pull_request` workflow runs. All 21 are OPEN and UNMERGED. Review submissions: 0/21; inline review threads: 0/21. Issues #351–#354 remain OPEN.
 
 | PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
 |---|---|---|---|---|---|---|---|
 | #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | Yes |
 | #348 | 03 | characters/verify-whole-face-topology-connectivity | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
 | #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 3f90515d29334db679efcaeb958035a0571d02b2 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
-| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
-| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | Yes |
+| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
+| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | Yes |
 | #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 037eda1c6fe9e83dad2ddaca6a2a99cab287df0e | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
+| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | Yes |
+| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | Yes |
 | #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
 | #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
-| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | No |
+| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | Yes |
 | #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
 | #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
 | #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
@@ -38,6 +38,26 @@ Dependency/base drift:
 - #364 → #357: child base SHA 38b0d6d... matches parent #357 head.
 - #366 → #356: child base SHA 531f40f... matches parent #356 head.
 Do not blindly rebase, force-push or retarget. Current mergeable metadata: #349, #362, #364 and #366. Mergeability is not approval.
+
+
+### Recalculated nine-workstream priority — 2027-01-02
+
+Priority order is a portfolio-management decision, not a product completion score. It uses four qualitative dimensions: player/product impact (35%), cross-stream dependency centrality (25%), current readiness to make evidence-backed progress (20%), and ability to reduce a critical blocker/risk (20%). The scores are directional planning estimates, not measured project metrics or owner-specified product requirements.
+
+| Rank | Stream | Tier | Indicative score /100 | Immediate priority and rationale |
+|---:|---|---|---:|---|
+| 1 | 02 Simulation Core & Performance | P0 | 92 | Foundational MatchRuntime correctness, determinism and representative workload evidence; unlocks AI, Tactical and integration work. Advance output-derived workloads and scoped allocation instrumentation without invented budgets. |
+| 2 | 05 Project Integration | P0 | 81 | Gate B is a cross-project acceptance dependency. Diagnose missing exact-head CI on #358 and build executable cross-adapter parity only when a second supported adapter is actually present. UE 5.9 stays HOLD. |
+| 3 | 01 AI & Difficulty | P0 | 79 | High gameplay impact and dependent on simulation traces. Advance trace provenance/validator and domain-review workflow; do not invent difficulty constants or claim live AI validation without simulator-originated traces and adjudication. |
+| 4 | 06 Tactical System Design | P0 | 76 | High gameplay impact, built on legal command/runtime boundaries. Extend deterministic scenarios and first-divergence diagnostics; role/spacing policy and adversarial traces remain evidence blockers. |
+| 5 | 09 Input Control & Accessibility | P1 | 71 | Direct player-control impact and safe device-neutral chord work can progress; runtime gesture/device/session semantics remain blocked pending explicit contracts. |
+| 6 | 07 Game Experience & Player Controls | P1 | 70 | Snapshot/scope work can continue, but durable persistence must not select backend, identity, retention or recovery behavior before P0 decisions are resolved. |
+| 7 | 04 Season Card Design | P2 | 66 | #366 now has exact-head Acceptance Utilities and Artwork Validation PASS, but the actual 72 PNG/provenance/rights and blind-review acceptance remains the real critical path. |
+| 8 | 08 Artwork Discovery & Player Card Automation | P2 | 62 | Continue pipeline hardening and benchmark harness work; real-player source rights, identity ground truth and dual-review evidence are not available. |
+| 9 | 03 Character Visual Production | P2 | 55 | Candidate topology checks can continue, but production-quality anatomy/likeness/rig work cannot be accepted without approved references and connected production geometry. |
+
+Execution rule: P0 receives the largest coordinated engineering capacity, but safe independent P1/P2 tasks continue in parallel. Do not serialize the portfolio by rank. Re-evaluate the order when evidence changes (e.g., a second adapter becomes available, rights-cleared production assets arrive, or owner decisions close persistence/input semantics). No workstream percentage changes as a result of reprioritization.
+
 
 ### Exact-head pull_request CI — Cycle 41
 
