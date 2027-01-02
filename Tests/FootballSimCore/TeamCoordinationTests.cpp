@@ -132,6 +132,23 @@ void invalidTeamAndEntityTargetIdentitiesAreRejected() {
     catch (const std::exception&) { threw = true; }
     expect(threw, "unknown football intent values are rejected instead of silently ignored");
 }
+void disabledBudgetStillRejectsInvalidCandidates() {
+    auto bad = input(0U, 1U, FootballIntentType::Press, 99U, 0.8);
+    bad.candidate.score = 1.2;
+    bool threw = false;
+    try { (void)planTeamCoordinationSignals(profile(0U), {bad}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw,
+           "disabled signal budget does not bypass candidate input validation");
+
+    auto unknown = input(0U, 1U,
+        static_cast<FootballIntentType>(255U), 0U, 0.8);
+    threw = false;
+    try { (void)planTeamCoordinationSignals(profile(0U), {unknown}); }
+    catch (const std::exception&) { threw = true; }
+    expect(threw,
+           "disabled signal budget does not silently accept unknown intent values");
+}
 void orderingIsDeterministic() {
     const std::vector<TeamCandidateInput> inputs{
         input(1U, 5U, FootballIntentType::Support, 0U, 0.6),
@@ -160,6 +177,7 @@ int main() {
     actionCandidatesAreNotConvertedToTeamRoleSignals();
     invalidInputsAreRejected();
     invalidTeamAndEntityTargetIdentitiesAreRejected();
+    disabledBudgetStillRejectsInvalidCandidates();
     orderingIsDeterministic();
     if (failures != 0) return 1;
     std::cout << "FootballSimCore team coordination tests passed\n";
