@@ -1,20 +1,4 @@
-## CURRENT AUTHORITATIVE STATE — CYCLE 53 UPDATE — 2027-01-02
-
-This block supersedes all earlier Cycle 52 portfolio/status statements below. The historical handoff remains preserved after this block.
-
-### Owner decision
-Owner explicitly approved the strategic pivot to Gameplay-First Playable Football Vertical Slice. Active protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md. Decision record: docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md. Parent issue: #374.
-
-### Live portfolio
-- 33 OPEN, UNMERGED PRs; 5 Draft (#348, #358, #361, #365, #375); 28 non-draft.
-- Reviews: 0/33. Inline review threads: 0/33.
-- Open non-PR issues: #351–#354 and #374.
-- No PR merged or closed during this pivot.
-- Exact-head pull_request CI queries returned no runs for #342, #346, #348 and #358. Existing historical CI evidence only applies when the head SHA matches.
-- UE 5.9 remains HOLD. Career Mode remains DEFERRED. Product/workstream percentages unchanged.
-
-
-## CURRENT AUTHORITATIVE PROJECT STATE — CYCLE 54 UPDATE — 2027-01-02
+## CURRENT AUTHORITATIVE STATE — CYCLE 54 UPDATE — 2027-01-02
 
 This block supersedes earlier portfolio/status snapshots below. GitHub is authoritative for live PR/CI state. The active protocol and standing delegation were reread this cycle.
 
