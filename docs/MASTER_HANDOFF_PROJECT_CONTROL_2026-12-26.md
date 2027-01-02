@@ -1,4 +1,107 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 42
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 43
+
+Repository: nguyennhk04work-prog/Football-Simulation-Game.
+Protocol reread in full at session start; current protocol blob c6cd9a16bbae55262def5548920c89374c381db7. Latest prior Handoff read in full before work. Live GitHub state refreshed for all 21 PRs: refs, head/base SHAs, state, draft/mergeability, changed-file inventories, review submissions, inline threads and exact-head pull_request runs. Open repository issue search returned #351–#354; all four remain OPEN.
+
+### Standing Owner Delegation — active
+OWNER-APPROVED BY STANDING DELEGATION remains active for routine Owner-authority decisions with substantiated recommendations. Record rationale, alternatives, trade-offs, assumptions, confidence, validation and rollback. This does not waive licensing/privacy, safety/security, platform guarantees, independent/specialist review, CI, branch protection, merge controls, product acceptance or explicit HOLD/DEFERRED gates. Approval is not implementation, test, review, merge or acceptance.
+
+### Live portfolio state — Cycle 43
+All 21 PRs are OPEN and UNMERGED. Review submissions: 0/21. Inline review threads: 0/21. Issue #351–#354 remain OPEN. Mergeability is metadata only.
+
+| PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
+|---|---:|---|---|---|---|---|---|
+| #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
+| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #348 | 03 | characters/verify-whole-face-topology-connectivity | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e | #347 branch | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
+| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
+| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
+| #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
+| #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 branch | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
+| #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
+| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | No |
+| #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | #357 branch | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
+| #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
+| #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | #356 branch | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
+
+Dependency drift: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349 → #347, #364 → #357 and #366 → #356 base SHAs match. Do not blindly rebase/force-push.
+
+### Exact-head pull_request CI — Cycle 43
+- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN.
+- #343 Artwork Validation SUCCESS 52902238675.
+- #344 Artwork Validation SUCCESS 52903602657.
+- #345 Artwork Validation SUCCESS 52902530326.
+- #347 C++ Simulation Core SUCCESS 52905518925; Artwork Validation SUCCESS 52905518953.
+- #349 latest head 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e: pull_request NOT RUN. Prior head a58c13ed8cf0f7df3df731ac6a24e40759c549b6 had C++ SUCCESS 53234015739 and Artwork SUCCESS 53234015717; do not transfer these to the new head. New-head push Artwork run 53234934858 SUCCESS; this is not PR-event CI. No new-head C++ run returned.
+- #350 Artwork Validation SUCCESS 52929088331.
+- #355 C++ Simulation Core SUCCESS 53141607523; Artwork Validation SUCCESS 53141607463.
+- #356 Acceptance Utilities SUCCESS 53156006891 (4/4); Artwork Validation SUCCESS 53156006723.
+- #357 Artwork Validation SUCCESS 53097471117.
+- #358 exact head 5251326dd2595c8c1487b52b72388ff82a90624d: pull_request NOT RUN. Prior push C++ 53234130286 and push Artwork 53234130272 succeeded; push is not PR CI or Gate B acceptance.
+- #359 C++ Simulation Core SUCCESS 52935401576; Artwork Validation SUCCESS 52935401561.
+- #360 C++ Simulation Core SUCCESS 53134685805; Artwork Validation SUCCESS 53134685538.
+- #361 Acceptance Utilities SUCCESS 53112413352; Artwork Validation SUCCESS 53112413346.
+- #362 C++ Simulation Core SUCCESS 52976625909; Artwork Validation SUCCESS 52976625887.
+- #363 C++ Simulation Core SUCCESS 53141775948; Artwork Validation SUCCESS 53141775954.
+- #364 Artwork Validation SUCCESS 53164296593; Windows path-safety job 164631700243 and Linux job 164631700029 SUCCESS.
+- #365 Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
+- #366 Acceptance Utilities SUCCESS 53231502794 (4/4); Artwork Validation SUCCESS 53231502829.
+#358 workflow source inspection: both main and its PR branch declare pull_request with paths matching the changed C++ source/tests/workflow; the branch additionally modifies push branch filters. The missing PR event therefore remains UNKNOWN, not explained by a missing pull_request declaration. Do not substitute push CI. No workflow_dispatch capability was used.
+
+### Cycle 43 implementation actually completed
+**Stream 02 — PR #349**
+- Fixed two diagnostic banner/note string escapes in Benchmarks/FootballSimCore/MatchRuntimeWorkloadCorpus.cpp so the stateful-sequence description and scope note render on separate output lines rather than literal backslash-n text.
+- Commit: 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e; parent was previous PR head a58c13ed8cf0f7df3df731ac6a24e40759c549b6.
+- Verified PR #349 now points to this exact head; changed-file inventory remains the workflow and benchmark source.
+- New-head push Artwork Validation run 53234934858 SUCCESS. New-head pull_request run NOT RUN; new-head C++ CI NOT RUN. Previous-head CI is not transferable. No benchmark measurements or product acceptance claimed from this formatting correction.
+- PR remains OPEN, not draft, mergeable metadata YES, no review, no merge.
+
+### Cycle 43 nine-workstream review and status
+1. **01 AI & Difficulty — 45% unchanged.** Refreshed #345/#346/#360 refs, changed files, CI and reviews. #346 PR CI NOT RUN; no simulator-originated paired AI-AI/Human-AI traces or qualified football-domain adjudication. Continue validator hardening only; do not fabricate traces or quality scores.
+2. **02 Simulation Core & Performance — 55% unchanged.** Refreshed #344/#347/#349/#350/#363; inspected #349 benchmark implementation and fixed its diagnostic output formatting. Prior #349 head had exact PR C++/Artwork success; latest head only has push Artwork success and no PR/C++ run. No allocation attribution, collision/rules/full-match benchmark or performance budget.
+3. **03 Character Visual Production — 28% unchanged.** Refreshed #348/#365 and their file inventories/CI. #348 PR CI NOT RUN; #365 acceptance/artwork workflows pass on its own head but its base remains stale. No approved anatomy/head/rig references or connected production geometry.
+4. **04 Season Card Design — 32% unchanged.** Refreshed #356/#361/#366. #366 exact-head Acceptance Utilities 4/4 and Artwork Validation pass. Actual 72 PNGs, provenance/rights, blind visual review and evidence-based decoded-output limit remain absent.
+5. **05 Project Integration — 20% unchanged.** Refreshed #358 and inspected its workflow on main and PR branch plus adapter/test diff. Four overflow negative fixtures are present. PR CI NOT RUN; push CI on prior head is not a substitute. Workflow trigger/path inspection does not explain absent event. No second supported adapter; UE 5.9 HOLD.
+6. **06 Tactical System Design — 55% unchanged.** Refreshed #355. Legal selected-actor command tests and CI remain; sourced team-policy semantics, coordinated spacing ground truth and adversarial opponent-response traces remain absent. No guessed tactical weights.
+7. **07 Game Experience & Player Controls — 48% unchanged.** Refreshed #343/#359. Scope-isolation tests are not durable persistence/recovery. Continue reversible design under standing delegation; platform durability, retention, identity and recovery guarantees remain provisional/evidence-dependent.
+8. **08 Artwork Discovery & Player Card Automation — 43% unchanged.** Refreshed #357/#364. Hash/path/decode safety is not player identity or image rights. No rights-cleared real-player benchmark or independent dual adjudication.
+9. **09 Input Control & Accessibility — 32% unchanged.** Refreshed #342/#362. Distinct-chord validation remains; device/session/gesture runtime and platform timing guarantees are not implemented. Continue device-neutral semantics without invented timing thresholds.
+
+### Cross-portfolio state and gates
+- All 21 PRs remain OPEN/unmerged; 0 reviews and 0 inline threads. No independent review evidence exists; do not merge.
+- Open issues #351–#354 remain OPEN.
+- Exact-head PR-event gaps: #342/#346/#348/#358 and latest #349 head.
+- UE 5.9 HOLD; Career Mode DEFERRED.
+- AUD-002 Option 2 unchanged: Sheet 27 sole authoritative measurement-definition source; Sheet 36 non-authoritative duplicate; controlled V2.3 workbook unchanged; G10/OVR remains locked pending gates and specialist acceptance.
+- No invented OVR/G10 weights, AI scan/perception constants, difficulty presets, tactical weights, input timing constants, physics winner, performance budgets, persistence retention/platform guarantees, player facts, image rights or production references.
+- Progress remains 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%; portfolio mean 40%. No product acceptance milestone achieved; all percentages unchanged.
+
+### Cycle 44 next executable tasks
+1. **02:** obtain exact-head PR C++ run for #349; inspect its six workload outputs and raw timing/event counts; then implement scoped allocation attribution only if measurement boundary and raw samples are grounded. Do not claim full-match performance.
+2. **05:** investigate GitHub PR-event absence for #358 with available event/run metadata; preserve UNKNOWN if inaccessible; keep push and PR evidence separate; continue portable negative fixtures without claiming second-adapter parity.
+3. **01:** inspect #346 workflow/test path and seek exact-head acceptance execution; generate paired traces only from live simulator outputs and obtain qualified independent football-domain adjudication.
+4. **06:** inspect source-backed team-policy contracts; extend only legal command scenarios with explicit semantics and adversarial opponent-response evidence.
+5. **09:** implement provisional device-neutral event/chord semantic contract under standing delegation; no guessed platform timing.
+6. **07:** implement reversible storage interface/transaction semantics only where platform-independent; do not claim durable guarantees, retention or recovery acceptance.
+7. **04:** obtain real 72 PNGs with provenance, rights and blind independent review; keep #366 safety gate green.
+8. **08:** obtain rights-cleared real-player imagery and two independent adjudicators; continue pipeline hardening only.
+9. **03:** obtain approved anatomy/head/rig references; continue validator-only work without production geometry claims.
+10. Reconcile stale child bases #361/#362/#365 only after shared-file diff review and rerun exact-head CI after any base/head update.
+11. Seek independent review from an authorized reviewer pool; none has submitted a review yet.
+12. Refresh all 21 PRs, changed-file inventories, reviews, threads, exact-head CI and all open issues before next report.
+
+
+
+## HISTORICAL SNAPSHOT — CYCLE 42 (superseded)
 
 Repository: `nguyennhk04work-prog/Football-Simulation-Game`.
 Protocol reread in full: `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md`, blob `c6cd9a16bbae55262def5548920c89374c381db7`.
@@ -140,6 +243,8 @@ Planning allocation: P0 60%, P1 25%, P2 15%. These are management allocations, n
 10. Refresh and reconcile stale child bases #361/#362/#365 only after exact diff review; do not force-push.
 11. Request independent reviewers where an authorized reviewer pool is available; all PRs currently have zero review submissions and zero inline threads.
 12. Reconcile all nine workstreams, 21 PRs, issues and exact-head CI before the next cycle report.
+
+
 
 ## HISTORICAL SNAPSHOT — CYCLE 37
 
