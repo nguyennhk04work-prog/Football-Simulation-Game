@@ -379,6 +379,11 @@ void stepWorld(const WorldStepInput& input, WorldStepResult& result) {
         result.ballBody.velocity = selected.ballVelocity;
         ++processedContacts;
 
+        if (input.stopAfterFirstContact && result.remainingSeconds > 0.0) {
+            result.status = WorldStepStatus::ContactIterationLimitReached;
+            break;
+        }
+
         if (earliest > 0.0) {
             ignoredAtCurrentTime.clear();
             ignoredPlaneAtCurrentTime = false;
