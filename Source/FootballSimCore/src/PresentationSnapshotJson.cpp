@@ -13,7 +13,7 @@ namespace {
 
 void validateForExport(const MatchPresentationSnapshot& snapshot) {
     if (!std::isfinite(snapshot.timeSeconds) || snapshot.timeSeconds < 0.0 ||
-        snapshot.players.size() != 22U || snapshot.ball.ballId == 0U ||
+        (snapshot.players.empty() || snapshot.players.size() > 22U) || snapshot.ball.ballId == 0U ||
         !snapshot.ball.position.isFinite() || !snapshot.ball.velocity.isFinite() ||
         !std::isfinite(snapshot.ball.radius) || snapshot.ball.radius <= 0.0) {
         throw std::invalid_argument("presentation snapshot cannot be exported");
@@ -35,8 +35,10 @@ void validateForExport(const MatchPresentationSnapshot& snapshot) {
             possessionOwnerFound = true;
         }
     }
-    if (teamCounts[0] != 11U || teamCounts[1] != 11U || !possessionOwnerFound) {
-        throw std::invalid_argument("presentation roster or possession cannot be exported");
+    if (teamCounts[0] == 0U || teamCounts[0] > 11U ||
+        teamCounts[1] == 0U || teamCounts[1] > 11U || !possessionOwnerFound) {
+        throw std::invalid_argument(
+            "presentation export requires 1-11 players per team and a valid possession owner");
     }
 }
 
