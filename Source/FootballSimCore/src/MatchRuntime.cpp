@@ -66,6 +66,7 @@ void validateState(
     }
     const auto expectedTeamCounts = config.expectedTeamPlayerCounts;
     if (expectedTeamCounts[0] == 0U || expectedTeamCounts[1] == 0U ||
+        expectedTeamCounts[0] > 11U || expectedTeamCounts[1] > 11U ||
         expectedTeamCounts[0] > std::numeric_limits<std::size_t>::max() - expectedTeamCounts[1] ||
         state.players.size() != expectedTeamCounts[0] + expectedTeamCounts[1] ||
         expectedTeamCounts[0] + expectedTeamCounts[1] > 22U) {
