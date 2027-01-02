@@ -79,6 +79,12 @@ try {
     document.querySelector("#status")?.textContent?.includes("Cannot load snapshot"),
   );
   assert.equal(await page.locator("#play").isDisabled(), true);
+  assert.equal(await page.locator("#timeline").isDisabled(), true);
+  assert.equal((await page.locator("#frameLabel").textContent()).trim(), "No data loaded");
+  assert.equal((await page.locator("#players").textContent()).trim(), "—");
+  assert.equal((await page.locator("#time").textContent()).trim(), "—");
+  assert.equal((await page.locator("#owner").textContent()).trim(), "—");
+  assert.equal((await page.locator("#speed").textContent()).trim(), "—");
 
   const duplicateIds = JSON.parse(await readFile(replayPath, "utf8"));
   duplicateIds.frames[0].players[1].playerId =
@@ -94,6 +100,12 @@ try {
     ),
   );
   assert.equal(await page.locator("#play").isDisabled(), true);
+  assert.equal(await page.locator("#timeline").isDisabled(), true);
+  assert.equal((await page.locator("#frameLabel").textContent()).trim(), "No data loaded");
+  assert.equal((await page.locator("#players").textContent()).trim(), "—");
+  assert.equal((await page.locator("#time").textContent()).trim(), "—");
+  assert.equal((await page.locator("#owner").textContent()).trim(), "—");
+  assert.equal((await page.locator("#speed").textContent()).trim(), "—");
 
   await fileInput.setInputFiles(replayPath);
   await page.waitForFunction(() =>
