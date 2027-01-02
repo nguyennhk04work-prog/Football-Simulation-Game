@@ -9,7 +9,7 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - Live GitHub query: 28 open PRs, all OPEN/UNMERGED; 5 open non-PR issues (#351–#354 and #374).
 - Draft PRs: #348, #358, #361, #365 and #375. Remaining 23 are non-draft; Ready for review does not mean merge-approved.
 - Exact head/base SHAs refreshed for all 28 open PRs this cycle. Reviews and inline threads refreshed for all 28: 0/28 submissions and 0/28 threads.
-- PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 4de0422d2857f41d2706a427d8a0cd8f4660a7ce; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. Exact-head pull_request Artwork Validation run 53248168987 was IN_PROGRESS at last poll. Earlier head 2e87fdd23cd47eff1e7aab25b0e5c4d7c43c1b2e had run 53248069777 SUCCESS; that result does not transfer to current head. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.
+- PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 82e56103b2b08a54e5754071365da2bc2fe9cf00; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. Exact-head pull_request Card Seasons Artwork Validation run 53248231469 SUCCESS on head 82e56103b2b08a54e5754071365da2bc2fe9cf00 (job artwork-validator SUCCESS). This workflow is unrelated to viewer behavior; no viewer-specific/browser test workflow exists. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.
 - Exact-head pull_request runs refreshed for all 28 PRs. #342, #346, #348 and #358 have no runs returned. Other PR runs are recorded by exact SHA in this cycle audit; historical run IDs below remain evidence only where head SHA matches.
 - No PR was merged or closed as part of this pivot.
 
@@ -51,6 +51,35 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - Goalkeeper, player-player collision, finite pitch boundaries and match rules remain incomplete or not demonstrated in inspected MatchRuntime slice.
 - UE 5.9 HOLD; readiness gate must be located/read/verified. Career Mode DEFERRED.
 - Progress unchanged from Cycle 51: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%.
+
+### PR portfolio reclassification — changed-file inventory reviewed for all 28 open PRs
+
+**Direct vertical-slice dependencies / retain as active work:**
+- #355 TacticalDecisionAdapter/TeamCoordination runtime integration tests — direct tactical command path.
+- #358 portable adapter contract/report — integration dependency, but Gate B remains NOT_ACCEPTED; do not merge until second adapter, parity fixtures/matrix and exact-head C++ CI exist.
+- #360 AI decision/perception identity validation — AI correctness prerequisite.
+- #363 fixed-step accumulator rounding — Simulation Core correctness prerequisite.
+- #368 MatchRuntimeTickDriver, #369 EnginePresentationAdapter and #370 MatchRuntimeFrameDriver — direct host/presentation/frame integration path.
+- #373 tactical coordination input validation — direct command-path correctness.
+- #375 2D viewer shell — direct observability dependency; live exporter still missing.
+
+**Verification / performance support — retain but do not let it displace the viewer/exporter:**
+- #344 and #350 allocation-attribution plans; #347 and #349 MatchRuntime benchmark corpus/fixtures.
+
+**Critical maintenance/security/provenance — preserve narrowly, no feature expansion:**
+- #357 artwork canonical SHA-256 integrity; #361 bounded PNG decompression; #364 Windows junction rejection; #366 Season Card evidence openat race hardening; #372 topology validator overflow hardening. These remain maintenance/security tasks, not gameplay milestones.
+
+**Deferred feature expansion / documentation-only until unblocked by the slice:**
+- #342 and #362 input binding/chord model (retain only the minimum binding capability needed to operate the slice).
+- #343 durable settings/persistence design; #345 AI domain review protocol; #346 AI domain-review record validator; #359 settings snapshot isolation tests; #367 Unreal readiness gate (UE remains HOLD).
+- #348 and #365 facial topology candidate work; #356 Season Card 72-render evidence framework; #358 is separately retained as an integration dependency above, not as broad platform expansion.
+
+No PR was mass-closed or mass-merged. PR #343, #344, #345, #346, #347, #349, #350, #355–#357, #359–#364, #366–#373 remain open as-is; PRs in deferred categories stay open pending deliberate review of dependencies and value. All 28 PR review submissions and inline threads were refreshed: 0/28 and 0/28.
+
+### Exact-head CI summary — all 28 open PRs queried
+- No pull_request workflow runs returned for #342, #346, #348 and #358.
+- #375 exact head 82e56103b2b08a54e5754071365da2bc2fe9cf00: Artwork Validation run 53248231469 SUCCESS (artwork-validator); no browser-specific validation.
+- Relevant C++/Acceptance/Artwork workflow runs on other PRs are recorded in this cycle's live query results; do not transfer results across changed heads. #358 remains without exact-head C++ PR-event CI; #346/#348 remain without Workstream Acceptance PR-event CI.
 
 ### Immediate next actions
 1. Implement/test C++ serializer/export adapter for real PresentationSnapshot values or a narrow replay capture format and connect it to viewer; no fabricated state.
