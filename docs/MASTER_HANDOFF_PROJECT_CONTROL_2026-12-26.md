@@ -1,3 +1,22 @@
+## CURRENT AUTHORITATIVE PROJECT STATE — FOCUSED REFRESH — 2027-01-02 — CYCLE 60
+
+**Portfolio snapshot remains NOT REFRESHED.** This focused update records only the verified Simulation Core/viewer, scheduler-contract, workbook-integrity and Unreal-gate facts below. It does not claim a complete nine-workstream reconciliation.
+
+### Cycle 60 evidence
+- PR #383 latest branch head at the time of this record: `cfc55c8096d48d5927e931b1c78a9c6cb20013ed`. The prior exact tested head `adda3f2254718e1b42cf97c93fbd777b211a1497` passed C++ Simulation Core run [53263703211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703211) on GCC, Clang, MSVC and Playwright Chromium browser smoke, plus Artwork Validation [53263703229](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703229). Latest docs-only head `cfc55c8096d48d5927e931b1c78a9c6cb20013ed` had GCC and Clang jobs successful, Artwork Validation [53264475387](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53264475387) successful, and MSVC still running at the last check (C++ run [53264475461](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53264475461)).
+- PR #388 (draft) adds DOC-117, a design-only contract for a single absolute fixed-step scheduler comparing WorldStep collisions and moving-foot TOI. It specifies world-first near-equal ties followed by candidate recomputation, owner-path recomputation, action/possession invariants, monotonic timestamps, contact-budget behavior and 12 regression cases. Issue #385 remains OPEN/INCOMPLETE; no unified scheduler implementation is claimed.
+- Uploaded workbook `Bo_danh_muc_nen_tang_game_bong_da_v2_3_AUD002_sheet27_authoritative.xlsx` was inspected read-only. SHA-256: `19d7851074c1cb87e903f0b7bffec265059e8b2d7a7a4c68e635c16a530ef473`. Sheet 27 (`27_AUD002_DO_LUONG`) contains 88 unique ATTR IDs; Sheet 36 (`36_AUD002_ANH_XA_88`) also contains 88 unique IDs with the same ID set. This is only a structural ID-set check: it does not make Sheet 36 authoritative, validate semantic equivalence, approve measurements, or alter the locked Option 2 source-of-truth rule.
+- Sheet 29 gates read from the uploaded workbook: G01 ĐẠT — kiểm tra cấu trúc; G02 CHỜ DUYỆT; G03 CHỜ KIỂM TRA SCHEMA; G04 ĐÃ TẠO ĐỀ XUẤT — CHƯA THỬ; G05–G09 CHƯA THỰC HIỆN; G10 KHÓA. No gate was promoted.
+- UE 5.9 remains HOLD. This focused update does not resume Gate B and claims no Unreal project, UBT/UHT, Editor, PIE, Unreal Automation or packaged-build evidence.
+- No PR was merged and no workstream completion percentage changed. Independent review is still required; CI success is not merge authorization.
+
+### Next actions
+1. Finish exact-head CI on the latest docs-only #383 head and refresh its evidence without repeatedly changing the branch after verification.
+2. Implement #385 from the DOC-117 contract, starting with a parity-preserving WorldStep earliest-event extraction and tests; do not substitute more documentation for code completion.
+3. Continue Gate A IR-01–IR-10 exact-head evidence reconciliation in #386; keep Gate B on HOLD.
+4. Perform the full nine-workstream PR/review/CI/issue refresh before publishing portfolio percentages.
+
+---
 ## CURRENT AUTHORITATIVE PROJECT STATE — NOT REFRESHED — 2027-01-02 — CYCLE 58
 
 **DO NOT RELY ON THE PORTFOLIO STATUS SNAPSHOT BELOW AS CURRENT.** This cycle reread the full active nine-workstream protocol and the Unreal vertical-slice readiness gate, but did not refresh every PR, review thread, CI run and open issue across all nine workstreams. GitHub remains authoritative. The prior Cycle 51 block is historical until a full portfolio reconciliation replaces it.
