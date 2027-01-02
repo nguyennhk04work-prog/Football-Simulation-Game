@@ -77,15 +77,21 @@ std::vector<TeamCoordinationSignal> planTeamCoordinationSignals(
 ) {
     const auto budget = profile.policy().coordinationSignalBudget;
     std::vector<TeamCoordinationSignal> signals;
+
+    // Input validity is independent of whether this profile emits signals.
+    // A disabled budget must not turn malformed/unknown candidates into a
+    // silently accepted no-op.
+    for (const auto& input : inputs) {
+        if (!valid(input)) {
+            throw std::invalid_argument("invalid team candidate input");
+        }
+    }
     if (budget == 0U || inputs.empty()) return signals;
     signals.reserve(std::min<std::size_t>(budget, inputs.size()));
 
     using Key = std::tuple<std::uint8_t, TeamCoordinationRole, std::uint64_t>;
     std::map<Key, TeamCoordinationSignal> assignments;
     for (const auto& input : inputs) {
-        if (!valid(input)) {
-            throw std::invalid_argument("invalid team candidate input");
-        }
         TeamCoordinationRole role{};
         if (!supportedRole(input.candidate.intent, role)) continue;
 
