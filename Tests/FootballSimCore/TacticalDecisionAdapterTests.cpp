@@ -150,6 +150,34 @@ void selectedPressCandidateTranslatesThroughExistingCommandAdapter() {
            "movement tactical intent does not invent a ball-contact action");
 }
 
+void entityTargetedIntentsRejectMissingAndSelfTargets() {
+    const auto missingPassTarget = candidate(FootballIntentType::Pass, 0U, {8.0, 0.0}, 0.8);
+    const auto missingPass = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::RetainPossession), context(true), 5U,
+        {missingPassTarget});
+    expect(missingPass.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !missingPass.candidate.has_value(),
+           "pass candidate without a receiver identity is rejected before selection");
+
+    const auto selfPressTarget = candidate(
+        FootballIntentType::Press, 1U, {4.0, 0.0}, 0.8);
+    const auto selfPress = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::PressNow), context(), 5U,
+        {selfPressTarget});
+    expect(selfPress.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !selfPress.candidate.has_value(),
+           "press candidate cannot target the acting player itself");
+
+    const auto missingCoverTarget = candidate(
+        FootballIntentType::Cover, 0U, {4.0, 1.0}, 0.7);
+    const auto missingCover = selectTacticalDecisionCandidate(
+        resolution(TacticalCommandType::HoldShape), context(), 5U,
+        {missingCoverTarget});
+    expect(missingCover.status == TacticalDecisionStatus::InvalidCommandResolution &&
+           !missingCover.candidate.has_value(),
+           "cover candidate without a threat identity is rejected");
+}
+
 void invalidResolutionOrCandidateIsRejected() {
     auto wrongTeam = resolution(TacticalCommandType::PressNow, 1U);
     const auto mismatch = selectTacticalDecisionCandidate(
@@ -206,6 +234,7 @@ int main() {
     timeManagementAndMissingCandidatesAreExplicit();
     selectedPressCandidateTranslatesThroughExistingCommandAdapter();
     invalidResolutionOrCandidateIsRejected();
+    entityTargetedIntentsRejectMissingAndSelfTargets();
     if (failures != 0) {
         std::cerr << failures << " tactical decision adapter assertion(s) failed\n";
         return 1;
