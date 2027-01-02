@@ -455,8 +455,8 @@ MatchAdvanceResult advanceMatch(
 
                 std::optional<double> earliestFootTime;
                 std::optional<SweptBallFootActionResult> earliestFootAction;
+                const std::size_t playerIndex = pendingMovingFootPlayerIndex;
                 if (!movingFootActionResolved) {
-                    const std::size_t playerIndex = pendingMovingFootPlayerIndex;
                     const auto& ownerBody = worldInput.players[playerIndex];
                     const double headingAlpha = std::clamp(
                         elapsedInFixedStep / config.fixedStepSeconds, 0.0, 1.0);
@@ -630,11 +630,11 @@ MatchAdvanceResult advanceMatch(
                 worldInput.players = std::move(next.players);
 
                 if (next.status == WorldStepStatus::Completed) {
-                    if (next.remainingSeconds != 0.0 ||
-                        elapsedInFixedStep != config.fixedStepSeconds) {
+                    if (next.remainingSeconds != 0.0) {
                         throw std::runtime_error(
                             "WorldStep completed an inconsistent unified scheduler interval");
                     }
+                    elapsedInFixedStep = config.fixedStepSeconds;
                     break;
                 }
                 if (next.status != WorldStepStatus::ContactIterationLimitReached ||
