@@ -37,7 +37,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 
 ### Exact-head pull_request CI — refreshed Cycle 44
 - #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN.
-- #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 IN_PROGRESS at last poll (validator job; upload editable review board still running). Previous-head run 52902238675 is not transferable.
+- #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 SUCCESS. Previous-head run 52902238675 is not transferred.
 - #344 Artwork Validation SUCCESS 52903602657.
 - #345 Artwork Validation SUCCESS 52902530326.
 - #347 C++ Simulation Core SUCCESS 52905518925; Artwork Validation SUCCESS 52905518953.
@@ -60,7 +60,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 **Stream 07 — PR #343**
 - Under the active standing Owner Delegation, recorded P0 contract defaults in §12 of SETTINGS_DURABLE_PERSISTENCE_RECOVERY_CONTRACT_V0_1_2026-12-31.md.
 - Commit/head: 0b5c80455905e59597bba4530569eb13dcfc6758. Decisions: retain current + one predecessor; same envelope/CAS protocol for Global and Profile with distinct namespaces; SHA-256 over exact payload bytes; uint64 monotonic generation; deterministic recovery only to a fully valid recorded predecessor; Match remains session-only; profile import/export out of first slice; inter-process namespace serialization; UnsupportedDurability where platform guarantees cannot be evidenced.
-- This is OWNER-APPROVED BY STANDING DELEGATION project policy, not filesystem implementation or platform durability acceptance. Exact-head PR Artwork Validation 53236613909 was IN_PROGRESS at last poll; previous-head CI is not transferred. PR remains OPEN, unmerged and unreviewed.
+- This is OWNER-APPROVED BY STANDING DELEGATION project policy, not filesystem implementation or platform durability acceptance. Exact-head PR Artwork Validation 53236613909 SUCCESS; previous-head CI is not transferred. PR remains OPEN, unmerged and unreviewed.
 
 **Stream 02 — PR #349**
 - No new code commit in Cycle 44. Rechecked exact current source, workflow, run metadata, job steps and Linux job logs.
