@@ -53,7 +53,10 @@ int main(int argc, char** argv) {
 
     const auto profile = makeFixtureProfile();
     const PerceptionSensor sensor({60.0, 6.2831853071795864769});
-    std::array<PerceptionMemory, 2U> memories{};
+    std::array<PerceptionMemory, 2U> memories{
+        PerceptionMemory(PerceptionMemoryConfig{}),
+        PerceptionMemory(PerceptionMemoryConfig{})
+    };
     const FootballCandidateConfig candidateConfig{
         0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5, 20.0
     };
