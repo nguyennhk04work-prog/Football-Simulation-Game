@@ -4,6 +4,7 @@ A dependency-free browser viewer for inspecting real FootballSimCore presentatio
 
 ## Current status
 - Viewer UI: implemented as a static HTML file.
+- Browser validation: Playwright Chromium smoke covers JSON import, schema/duplicate-ID rejection, canvas rendering, frame controls, playback and mobile layout; exact CI evidence is tracked in DOC-116.
 - Input: caller-provided JSON export conforming to the contract below.
 - C++ snapshot JSON serializer and controlled MatchRuntime debug replay executable: implemented.\n- A production host's continuous/live MatchRuntime capture path: NOT YET IMPLEMENTED.
 - AI perception/intent overlays: not yet available in PresentationSnapshot V1.
