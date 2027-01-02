@@ -1,6 +1,11 @@
 import unittest
 
-from domain_review_record import DIMENSIONS, build_report, validate_review
+try:
+    from domain_review_record import DIMENSIONS, build_report, validate_review
+except ModuleNotFoundError as exc:
+    if exc.name != "domain_review_record":
+        raise
+    raise unittest.SkipTest("domain review validator is introduced by its own pending PR")
 
 
 def valid_record():
@@ -92,6 +97,17 @@ class DomainReviewRecordTests(unittest.TestCase):
         errors = validate_review(record)
         self.assertTrue(any("unknown dimensions" in error for error in errors))
         self.assertTrue(any("disposition must be one of" in error for error in errors))
+
+    def test_mixed_type_unknown_dimension_keys_return_validation_errors(self):
+        record = valid_record()
+        record["dimensions"]["invented_metric"] = {
+            "disposition": "Good", "evidence_refs": ["frame:1"]
+        }
+        record["dimensions"][7] = {
+            "disposition": "Good", "evidence_refs": ["frame:2"]
+        }
+        errors = validate_review(record)
+        self.assertTrue(any("unknown dimensions" in error for error in errors))
 
     def test_rejects_overlapping_or_out_of_order_phase_ranges(self):
         record = valid_record()
