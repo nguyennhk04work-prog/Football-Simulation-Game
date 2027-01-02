@@ -35,9 +35,18 @@ All 25 PRs OPEN and UNMERGED. Review submissions: 0/25. Inline review threads: 0
 | #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
 | #368 | 05 + 02 support | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | Yes | Yes |
 | #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | Yes | Yes |
-| #370 | 05 + 02 support | integration/match-runtime-frame-driver-cycle47 | d5f1f098f591b339e1e1c1eaccfcedb6228096a3 | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | Yes | Yes |
+| #370 | 05 + 02 support | integration/match-runtime-frame-driver-cycle47 | 53f13e5507a5010da0fc816d8e03db173f1b3b45 | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | Yes | Yes |
 
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356, #368→#358, #369→#368 and #370→#369 base SHAs match. Do not blindly rebase/force-push.
+
+### Cycle 49 incremental live-state correction — 2027-01-02
+
+- PR #370 head advanced from `d5f1f098f591b339e1e1c1eaccfcedb6228096a3` to `53f13e5507a5010da0fc816d8e03db173f1b3b45` with one regression test in `Tests/FootballSimCore/MatchRuntimeFrameDriverTests.cpp`.
+- New test: `batchCountMismatchPreservesPreviouslyRetainedBacklog`. It proves a command-batch-count mismatch leaves an already-retained frame backlog and tick identity unchanged; a corrected batch then consumes exactly one planned tick and retains the fractional remainder.
+- Issue #352 evidence comment: 8297856915.
+- Exact-head `pull_request` workflow lookup for `53f13e5507a5010da0fc816d8e03db173f1b3b45` returned no runs at the time checked: NOT OBSERVED / NOT RUN. The prior #370 CI results on `d5f1...` do not transfer to this new head.
+- PR #370 review submissions: 0; inline review threads: 0 at the time checked.
+- This is an incremental correction only. The complete 25-PR metadata/review/workflow refresh was not completed in this turn; the remaining Cycle 48 portfolio snapshot must not be represented as a fresh Cycle 49 full refresh.
 
 ### Exact-head pull_request CI — refreshed Cycle 48
 - #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN. These are exact-head PR-event lookups, not substitutes for push runs.
