@@ -130,6 +130,26 @@ void invalidBatchCountDoesNotMutateTickOrBacklog() {
          "sub-step render delta is retained for the next frame");
 }
 
+void batchCountMismatchPreservesPreviouslyRetainedBacklog() {
+    MatchRuntimeConfig config{};
+    config.fixedStepSeconds = 0.1;
+    config.maxSubstepsPerAdvance = 3U;
+    MatchRuntimeFrameDriver driver(makeState(), config, 0U, 0.15);
+
+    throws([&] { (void)driver.advanceFrame(0.05, {{}}); },
+           "batch-count mismatch is rejected when a prior frame already retained time");
+    expect(driver.currentTick() == 0U,
+           "rejected frame leaves tick identity unchanged with existing backlog");
+    near(driver.accumulatedSeconds(), 0.15, 1e-12,
+         "rejected frame preserves the exact pre-existing backlog");
+
+    const auto recovered = driver.advanceFrame(0.0, {{}});
+    expect(recovered.ticks.size() == 1U && recovered.ticks[0].tick == 1U,
+           "corrected batch count executes the previously planned tick");
+    near(driver.accumulatedSeconds(), 0.05, 1e-12,
+         "successful retry consumes one tick and retains only the fractional remainder");
+}
+
 void partialFrameFailureRetainsOnlyUncommittedTickTime() {
     MatchRuntimeConfig config{};
     config.fixedStepSeconds = 0.1;
@@ -175,6 +195,7 @@ int main() {
     framePlannerDrivesEachFixedTickWithItsOwnCommandBatch();
     overloadBacklogIsRetainedAndDrainedOnLaterFrames();
     invalidBatchCountDoesNotMutateTickOrBacklog();
+    batchCountMismatchPreservesPreviouslyRetainedBacklog();
     partialFrameFailureRetainsOnlyUncommittedTickTime();
     invalidInitialBacklogIsRejected();
     if (failures != 0) {
