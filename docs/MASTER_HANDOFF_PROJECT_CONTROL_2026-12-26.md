@@ -1,3 +1,33 @@
+## CURRENT AUTHORITATIVE STATE — CYCLE 59 UPDATE — 2027-01-02
+
+This block supersedes earlier live-status snapshots below. GitHub is authoritative for PR, branch, commit, issue and CI state. This cycle records exact-head viewer verification and does not change product acceptance percentages.
+
+### Strategic objective and non-waivable gates
+- Gameplay-First Playable Football Vertical Slice under #374 remains the active objective.
+- Unreal Engine testing remains the destination. UE 5.9 remains HOLD until the existing Owner readiness gate is explicitly resumed; no Unreal project, UBT/UHT, Editor, PIE, Unreal Automation or packaged-build evidence is claimed.
+- The portable viewer and C++ tests remain intermediate evidence only, not product completion.
+- Career Mode DEFERRED. Rights, privacy, security, independent review, exact-head CI and product acceptance remain non-waivable.
+- No workstream percentage changes in this cycle.
+
+### Cycle 59 — verified browser evidence and remaining critical gaps
+- PR #383 head `282cecb98ab794489b807b7925947f4cac0b28c5` has PR-event C++ Simulation Core run **53260514551 SUCCESS**. Its GCC, Clang and MSVC jobs succeeded; its `match-viewer-browser` job also succeeded and ran the Playwright Chromium smoke.
+- PR #383 head has Artwork Validation run **53260514553 SUCCESS**.
+- DOC-116 is updated to v0.1.1 with exact-head run links and VERIFIED status. Browser checks cover generated synthetic replay import, frame count/player metric, canvas paint, next/previous, timeline, play/pause, mobile overflow, invalid JSON, duplicate player IDs and no uncaught page errors.
+- The tested replay remains synthetic observer-limited 1v1. Kick is scripted by the fixture, not selected by AI. This is not full gameplay, real-player data, Unreal validation or product acceptance.
+- PR #382 exact head `65dd3cd31c623d41cc4f4d8f5d4a41bb3b6e3be3`: C++ run **53257972376 SUCCESS** and Artwork Validation **53257972374 SUCCESS**. It remains the baseline moving-foot preflight/prefix/action/suffix implementation, not the unified scheduler required by #385.
+- #385 remains open. Required next Simulation Core work is one fixed-step event clock comparing WorldStep collision and moving-foot TOIs on the same evolving state, recomputing after every response; do not reuse stale precomputed suffixes or defer all owner-path-change cases.
+- Integration chain #368–#370 and #376 retain their previously verified exact-head C++/Artwork successes, but independent review remains absent. No PR is merged in this cycle.
+- Independent review is still required for #382/#383 and the other critical-path PRs. CI green is not merge authorization.
+
+### Next execution order
+1. Implement and test the unified event scheduler for #385 with deterministic tie ordering and the full regression matrix in the issue.
+2. Preserve the #382 moving-foot baseline and #383 synthetic replay as separate, explicitly scoped milestones.
+3. Continue integration toward a real-data 22-player-plus-ball snapshot stream and portable adapter parity; keep Unreal HOLD until Owner resumes Gate B.
+4. Continue independent review and exact-head verification across the remaining PR inventory; do not bulk-close or merge based on age or CI alone.
+5. Keep deferred workstreams on evidence-backed maintenance and do not inflate progress based on PR count.
+
+---
+
 ## CURRENT AUTHORITATIVE STATE — CYCLE 56 UPDATE — 2027-01-02
 
 This block supersedes all earlier live-status snapshots below. GitHub is authoritative for PR, branch, commit, issue and CI state. The 9-workstream protocol, current default-branch Handoff and delegated decision state were reread before this cycle.
