@@ -1,3 +1,24 @@
+## CURRENT AUTHORITATIVE STATE — CYCLE 60 UPDATE — 2027-01-02
+
+This block supersedes earlier live-status snapshots below. GitHub is authoritative for PR, branch, commit, issue and CI state. This cycle records refreshed exact-head verification and the scheduler design contract; it does not change product acceptance percentages.
+
+### Cycle 60 — refreshed CI and scheduler contract
+- PR #383 latest head: `adda3f2254718e1b42cf97c93fbd777b211a1497`. Exact-head C++ Simulation Core run [53263703211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703211) completed **SUCCESS**: GCC, Clang, MSVC and `match-viewer-browser` jobs all succeeded. Artwork Validation run [53263703229](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703229) completed **SUCCESS**.
+- DOC-116 is refreshed to v0.1.2 with the latest head and run IDs. Browser evidence remains CI-hosted Playwright Chromium against the generated synthetic observer-limited 1v1 replay; no local browser or Unreal execution is claimed.
+- PR #388 adds DOC-117, a design-only unified WorldStep/moving-foot event scheduler contract for #385. It defines a single absolute fixed-step clock, world-first near-equal TOI handling followed by candidate recomputation, owner-path recomputation, action/possession invariants, monotonic timestamps, explicit contact-budget behavior and a 12-case regression matrix.
+- PR #388 is draft and targets the #382 feature branch. Its only observed workflow so far is Artwork Validation run [53263978309](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263978309) **SUCCESS**. No C++ implementation or C++ CI is claimed for #388.
+- Issue #385 remains **OPEN / INCOMPLETE**. PR #382 remains the implementation baseline. The current MatchRuntime path still runs the full WorldStep, scans the completed trajectory for foot TOI, then reconstructs prefix/action/suffix; owner-path changes may defer the action. DOC-117 is an architecture contract, not implementation.
+- No PR was merged in this cycle. No independent review was obtained. Green CI is not merge authorization.
+- UE 5.9 remains **HOLD**; no Unreal project, UBT/UHT, Editor, PIE, Unreal Automation or packaged-build evidence is claimed. The portable viewer remains an intermediate validation tool.
+- Workstream percentages remain unchanged; documentation and CI refresh do not constitute product acceptance.
+
+### Next execution order
+1. Implement a parity-preserving extraction of WorldStep's earliest-event search and single-event resolution, with tests proving unchanged `stepWorld` behavior.
+2. Introduce moving-foot as a candidate in the same scheduler and remove MatchRuntime's stale full-step trajectory scan/prefix/suffix reconstruction only after regression coverage exists.
+3. Complete #385's owner-path-change, tie, multiple-contact, miss/rejection, partition/replay and budget-exhaustion regressions on GCC, Clang and MSVC.
+4. Continue the real-data 22-player-plus-ball integration path; keep Gate B and Unreal work on HOLD until explicitly resumed.
+
+---
 ## CURRENT AUTHORITATIVE STATE — CYCLE 59 UPDATE — 2027-01-02
 
 This block supersedes earlier live-status snapshots below. GitHub is authoritative for PR, branch, commit, issue and CI state. This cycle records exact-head viewer verification and does not change product acceptance percentages.
