@@ -1,3 +1,66 @@
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 52 — STRATEGIC PIVOT
+
+Repository: nguyennhk04work-prog/Football-Simulation-Game  
+Default-branch baseline audited: 0f748fc5ac49c3d6cab75cdd464b17e012d8429a  
+Owner decision: OWNER-APPROVED; explicitly confirmed in Project Control chat on 2027-01-02.  
+Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md and issue #374.
+
+### Current portfolio snapshot
+- Live GitHub query: 27 open PRs, all OPEN/UNMERGED; 5 open non-PR issues (#351–#354 and #374).
+- Draft PRs: #348, #358, #361, #365. Remaining 23 are non-draft; Ready for review does not mean merge-approved.
+- Exact head/base SHAs refreshed for all 27 open PRs this cycle. Review submissions and inline review threads were not refreshed for all 27 in the first metadata pass; do not carry forward Cycle 51's review count as a Cycle 52 verified count.
+- No PR was merged or closed as part of this pivot.
+
+### Strategic direction
+1. Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Game Experience/Input.
+2. Character Visual, Season Card and Artwork Automation are maintenance-only; no feature expansion unless a direct vertical-slice dependency or critical correctness/security/provenance/rights/data-loss issue is demonstrated.
+3. Planning allocation target: 70% gameplay core/integration; 20% verification/observability/defect correction; 10% deferred-stream maintenance. Not measured capacity.
+4. Sequence: 1v1/2v2 movement and ball interaction → 5v5 passing/possession/shooting/goalkeeper/team behavior → 11v11 lifecycle and applicable rules.
+5. UE 5.9 remains HOLD; Career Mode remains DEFERRED. Viewer work does not unlock UE integration.
+6. No mass PR close/merge. Classify each PR individually. Independent review, exact-head CI, branch protection and acceptance remain mandatory.
+7. Progress percentages unchanged until observable gameplay acceptance.
+
+### Source audit — verified
+- MatchCore.h and MatchRuntime.h both declare footballsim::MatchState and footballsim::MatchAdvanceResult. Including both public headers in one translation unit causes a type redefinition conflict. Current separate compilation does not prove public-header composability. Priority high; fix names/namespaces and add include-both compile regression.
+- MatchRuntime.cpp validates players.size()==22, team counts exactly 11 each, and uses a fixed array of 22 motion simulators. PresentationSnapshot.cpp independently validates 22 players and 11 per team. Flexible roster requires coordinated API/test changes and preservation of full 11v11 profile.
+- MatchRuntime uses exceptions for invalid inputs, overflow and world-step failure. Classify internal invariants vs engine-facing error boundary; do not mechanically remove throws.
+- MatchRuntime already reserves/reuses several scratch vectors and WorldStep buffers within one advance call, but result event vectors accumulate and return. Further allocation optimization requires representative multi-step profiling.
+- PresentationSnapshot is a read-only projection of player positions/velocities/headings, ball position/velocity/radius and possession ID. No AI perception/intent overlay exists yet.
+- No Unreal .uproject appeared in the inspected root structure; this alone does not decide final engine.
+- tools/card_seasons/README.md contains DOC-009 catalog content and is misplaced; low-risk correction queued, not yet changed.
+- README.md still points to BAO_CAO_TRANG_THAI_DU_AN.md as session start; update queued.
+- No LICENSE added pending ownership and third-party rights verification.
+- Boost multiprecision removal not approved; measure value/cost before deciding.
+
+### Cycle 52 implementation — viewer shell and strategy documents
+- Branch: feat/gameplay-first-2d-snapshot-viewer-cycle52, created from main baseline 0f748fc5ac49c3d6cab75cdd464b17e012d8429a.
+- Added tools/match_viewer/index.html: dependency-free Canvas viewer; imports JSON, displays player/team markers, IDs, velocity vectors, ball position/speed, possession highlight, frame stepping and timestamp playback. No synthetic match preloaded.
+- Added tools/match_viewer/README.md: JSON schema v1, mapping from makePresentationSnapshot, limitations and run steps.
+- Added docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md: priorities, scope freeze, sequence, acceptance evidence, trade-offs and revisit criteria.
+- Updated active working protocol: gameplay-first pivot authoritative; fixed 22 is described as current full-match profile, not a universal future restriction.
+- Updated README session entry point to protocol + Master Handoff and added viewer run instructions.
+- Limitation: viewer imports JSON only. C++ snapshot serializer/live MatchRuntime capture path is NOT implemented. Viewer shell is not a live playable demo and does not prove gameplay acceptance.
+- No local browser test or C++ build was run in this connector-only cycle. No CI pass is claimed.
+
+### Product blockers
+- Integration needs a producer/exporter serializing real MatchPresentationSnapshot values into viewer JSON.
+- Runtime and presentation snapshot roster validation remain fixed at 22.
+- AI layers are not yet closed into real MatchRuntime tick loop; viewer cannot show perception/intent until snapshot exposes those values.
+- Goalkeeper, player-player collision, finite pitch boundaries and match rules remain incomplete or not demonstrated in inspected MatchRuntime slice.
+- UE 5.9 HOLD; readiness gate must be located/read/verified. Career Mode DEFERRED.
+- Progress unchanged from Cycle 51: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%.
+
+### Immediate next actions
+1. Implement/test C++ serializer/export adapter for real PresentationSnapshot values or a narrow replay capture format and connect it to viewer; no fabricated state.
+2. Fix duplicate public type names and add compile test including MatchCore.h and MatchRuntime.h together.
+3. Design flexible roster validation with explicit scenario/team profiles; preserve 11v11 acceptance.
+4. Reclassify all 27 PRs by vertical-slice dependency, critical maintenance, deferred expansion or obsolete/duplicate; do not mass-close.
+5. Refresh reviews, inline threads and exact-head CI for all open PRs before changing PR states.
+6. Correct README entry points and misplaced Season Card tool README.
+7. Keep UE HOLD and legal, independent review, CI and product acceptance gates.
+
+---
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 51
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.

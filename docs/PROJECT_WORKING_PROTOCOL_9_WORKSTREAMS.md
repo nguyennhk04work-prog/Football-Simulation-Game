@@ -89,7 +89,7 @@ Do not merge self-authored PRs solely because CI passes. Verify review policy, i
 - Simulation attributes and skills influence outcomes; they do not guarantee success.
 - Do not invent OVR/G10 weights, runtime bindings, DDA or numeric difficulty presets without approved evidence.
 - Tactical AI emits legal commands; MatchRuntime validates and executes them. Presentation/Input must not mutate Simulation directly.
-- MatchRuntime remains stateless fixed-step with exactly 22 players (11 per side); do not fabricate substitutions or injuries.
+- Current MatchRuntime and PresentationSnapshot implementations validate exactly 22 players (11 per side). This is the existing full-match profile, not a permanent restriction on all development scenarios. Any flexible-roster change must be designed and tested without weakening the 11v11 match profile or inventing substitutions/injuries.
 - UE 5.9 remains HOLD until explicitly resumed by the owner. Career Mode remains DEFERRED.
 - Do not claim production-ready character art, topology or animation from blockouts or validator-only evidence.
 - Respect all previously approved decisions and explicit owner gates. When a decision is required, isolate the exact decision and its consequences; do not silently choose.
@@ -163,3 +163,19 @@ Effective 2027-01-02, the Owner grants Project Control & Game Director standing 
 7. **Status vocabulary:** record routine decisions made under this rule as **OWNER-APPROVED BY STANDING DELEGATION**. Distinguish that status from **IMPLEMENTED**, **TESTED**, **INDEPENDENTLY REVIEWED**, **MERGED**, and **PRODUCT-ACCEPTED**. Owner approval never implies any of those later states.
 8. This delegation remains active until the Owner explicitly changes or revokes it. Apply it prospectively to all nine workstreams and cross-project decisions.
 
+
+
+## 12. Owner-approved strategic pivot — Gameplay-First Vertical Slice (2027-01-02)
+
+The active product delivery objective is the Playable Football Vertical Slice, governed by docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md and issue #374. This section supersedes any conflicting instruction to expand all nine feature workstreams in parallel; it does not erase ownership, history or safety obligations.
+
+1. Priority: Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Game Experience/Input. Character Visual, Season Card and Artwork Automation are maintenance-only until gameplay unfreezes them.
+2. Target allocation is 70% gameplay core/integration, 20% verification/observability/defect correction, 10% deferred-stream maintenance. Planning target only, not measured capacity.
+3. Next milestone: lightweight 2D viewer consuming real values produced by makePresentationSnapshot. Viewer scaffolding or hand-authored JSON is not evidence of a running simulation. AI overlays wait for a real snapshot contract.
+4. Delivery progression: 1v1/2v2 movement and ball interaction → 5v5 passing/possession/shooting/goalkeeper/team behavior → 11v11 match lifecycle and applicable rules.
+5. Flexible roster support may be implemented as a technical capability, but must preserve a distinct 11v11 full-match acceptance profile. Do not weaken valid team/match rules.
+6. Unreal Engine 5.9 remains the target and remains HOLD until the explicit readiness gate is located, read and satisfied. Viewer work does not unlock UE integration or authorize an engine switch. Career Mode remains DEFERRED.
+7. Reclassify existing PRs individually as vertical-slice dependency, critical maintenance, deferred expansion or obsolete/duplicate. Never mass-close or mass-merge. Independent review, exact-head CI, branch protection and acceptance remain mandatory.
+8. Product progress percentages remain unchanged until gameplay behaviors are demonstrated with reproducible evidence. Report engineering, gameplay and player-visible readiness separately.
+9. No new workstream or governance layer without a demonstrated dependency on the vertical slice.
+10. Decision status: OWNER-APPROVED; explicitly confirmed by Owner on 2027-01-02. Approval is not implementation, test, review, merge or product acceptance.

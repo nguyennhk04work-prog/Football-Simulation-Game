@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch's Legends — 2D Match Snapshot Viewer</title>
+<style>
+:root{color-scheme:dark;--bg:#101815;--panel:#18231e;--line:#34483c;--text:#edf5ee;--muted:#a8b9ad;--accent:#a8e063}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}main{max-width:1200px;margin:0 auto;padding:20px;display:grid;gap:14px}
+header,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}h1{font-size:20px;margin:0 0 4px}p{margin:4px 0;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,label.file{background:#26372d;border:1px solid #526b59;color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+canvas{display:block;width:100%;height:min(66vh,680px);min-height:360px;background:#183d2b;border-radius:8px}.status{font-family:ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.metrics{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted)}.metrics strong{color:var(--text)}@media(max-width:600px){main{padding:10px}canvas{min-height:300px}}
+</style></head><body><main>
+<header><h1>Pitch's Legends — 2D Match Snapshot Viewer</h1><p>Lightweight presentation/debug tool. It renders imported snapshot data; it does not simulate football or invent player movement.</p></header>
+<section class="panel"><div class="toolbar">
+<label class="file">Load snapshot JSON <input id="file" type="file" accept=".json,application/json" hidden></label>
+<button id="play" disabled>Play</button><button id="pause" disabled>Pause</button><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button>
+<input id="timeline" type="range" min="0" max="0" value="0" step="1" disabled aria-label="Snapshot frame"><span id="frameLabel" class="status">No data loaded</span></div>
+<p id="status" class="status" role="status">Waiting for a snapshot file. No synthetic match is preloaded.</p></section>
+<section class="panel"><canvas id="pitch" aria-label="Top-down view of player and ball positions"></canvas><div class="legend">
+<span><i class="dot" style="background:#f3f6f4"></i>Team 0</span><span><i class="dot" style="background:#f0bd57"></i>Team 1</span><span><i class="dot" style="background:#f04f57"></i>Ball</span><span>Ring = possession owner · Line = velocity direction</span></div></section>
+<section class="panel metrics" aria-live="polite"><span>Time: <strong id="time">—</strong></span><span>Players: <strong id="players">—</strong></span><span>Possession: <strong id="owner">—</strong></span><span>Ball speed: <strong id="speed">—</strong></span></section>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id),canvas=$("pitch"),ctx=canvas.getContext("2d");
+let frames=[],index=0,playing=false,lastTick=0,tickAccumulator=0,activeBounds=null;
+const finite=n=>typeof n==="number"&&Number.isFinite(n);
+function validateFrame(f){
+ if(!f||!finite(f.timeSeconds)||!Array.isArray(f.players)||!f.ball)throw Error("Frame needs timeSeconds, players[] and ball.");
+ if(!finite(f.ball.position?.x)||!finite(f.ball.position?.y)||!finite(f.ball.velocity?.x)||!finite(f.ball.velocity?.y))throw Error("Ball position/velocity must be finite XY numbers.");
+ if(!f.players.every(p=>p&&Number.isSafeInteger(p.playerId)&&p.playerId>0&&(p.teamId===0||p.teamId===1)&&finite(p.position?.x)&&finite(p.position?.y)&&finite(p.velocity?.x)&&finite(p.velocity?.y)&&finite(p.headingRadians)))throw Error("Each player needs a positive safe integer ID, teamId 0/1 and finite position, velocity and heading.");
+ if(new Set(f.players.map(p=>p.playerId)).size!==f.players.length)throw Error("Player IDs must be unique in each frame.");
+ if(f.possessionPlayerId!==null&&f.possessionPlayerId!==undefined&&!f.players.some(p=>p.playerId===f.possessionPlayerId))throw Error("Possession owner must exist in the frame roster.");
+}
+function normalize(data){
+ if(!data||data.schemaVersion!==1||data.source!=="FootballSimCore.PresentationSnapshot")throw Error('Expected schemaVersion 1 and source "FootballSimCore.PresentationSnapshot".');
+ const list=Array.isArray(data.frames)?data.frames:[data.snapshot||data];if(!list.length)throw Error("No frames found.");list.forEach(validateFrame);
+ for(let i=1;i<list.length;i++)if(list[i].timeSeconds<=list[i-1].timeSeconds)throw Error("Frame times must be strictly increasing.");
+ const b=data.pitchBounds;if(b&&!(finite(b.minX)&&finite(b.maxX)&&finite(b.minY)&&finite(b.maxY)&&b.maxX>b.minX&&b.maxY>b.minY))throw Error("pitchBounds must contain finite increasing min/max values.");
+ return {list,bounds:b||null};
+}
+function setStatus(message){$("status").textContent=message;}
+function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function boundsFor(f){if(activeBounds)return activeBounds;const xs=f.players.map(p=>p.position.x).concat(f.ball.position.x),ys=f.players.map(p=>p.position.y).concat(f.ball.position.y);const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),dx=Math.max(10,maxX-minX),dy=Math.max(10,maxY-minY);return {minX:minX-dx*.2,maxX:maxX+dx*.2,minY:minY-dy*.2,maxY:maxY+dy*.2};}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle="#183d2b";ctx.fillRect(0,0,w,h);
+ if(!frames.length){ctx.fillStyle="#d5e4d8";ctx.font="16px system-ui";ctx.textAlign="center";ctx.fillText("Load a PresentationSnapshot JSON file",w/2,h/2);return;}
+ const f=frames[index],b=boundsFor(f),pad=28,scale=Math.min((w-2*pad)/(b.maxX-b.minX),(h-2*pad)/(b.maxY-b.minY)),pw=(b.maxX-b.minX)*scale,ph=(b.maxY-b.minY)*scale,ox=(w-pw)/2,oy=(h-ph)/2,pt=(x,y)=>({x:ox+(x-b.minX)*scale,y:oy+(b.maxY-y)*scale});
+ ctx.strokeStyle="#b7d3bf";ctx.lineWidth=2;ctx.strokeRect(ox,oy,pw,ph);
+ if(activeBounds){ctx.beginPath();ctx.moveTo(ox+pw/2,oy);ctx.lineTo(ox+pw/2,oy+ph);ctx.stroke();ctx.beginPath();ctx.arc(ox+pw/2,oy+ph/2,Math.min(pw,ph)*.11,0,Math.PI*2);ctx.stroke();}
+ for(const p of f.players){const q=pt(p.position.x,p.position.y),team=p.teamId===0?"#f3f6f4":"#f0bd57",radius=Math.max(5,Math.min(12,scale*.42));
+ ctx.strokeStyle=p.playerId===f.possessionPlayerId?"#a8e063":"#26372d";ctx.lineWidth=p.playerId===f.possessionPlayerId?3:1;ctx.beginPath();ctx.arc(q.x,q.y,radius+3,0,Math.PI*2);ctx.stroke();ctx.fillStyle=team;ctx.beginPath();ctx.arc(q.x,q.y,radius,0,Math.PI*2);ctx.fill();
+ const vx=p.velocity.x,vy=p.velocity.y,mag=Math.hypot(vx,vy);if(mag>1e-8){const len=Math.min(36,Math.max(8,mag*scale*.35)),ex=q.x+vx/mag*len,ey=q.y-vy/mag*len;ctx.strokeStyle=team;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ex,ey);ctx.stroke();}
+ ctx.fillStyle="#102016";ctx.font="10px ui-monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.playerId),q.x,q.y);}
+ const ball=pt(f.ball.position.x,f.ball.position.y);ctx.fillStyle="#f04f57";ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ball.x,ball.y,Math.max(4,Math.min(8,scale*.25)),0,Math.PI*2);ctx.fill();ctx.stroke();
+ $("time").textContent=f.timeSeconds.toFixed(3)+" s";$("players").textContent=String(f.players.length);$("owner").textContent=f.possessionPlayerId??"None / unknown";$("speed").textContent=Math.hypot(f.ball.velocity.x,f.ball.velocity.y).toFixed(3)+" units/s";$("frameLabel").textContent=(index+1)+" / "+frames.length;$("timeline").value=String(index);
+}
+function selectFrame(i){index=Math.max(0,Math.min(frames.length-1,i));draw();}
+function stop(){playing=false;lastTick=0;}
+function tick(now){if(!playing)return;if(!lastTick)lastTick=now;const elapsed=(now-lastTick)/1000;lastTick=now;const next=frames[index+1];if(next){tickAccumulator+=elapsed;const duration=next.timeSeconds-frames[index].timeSeconds;if(tickAccumulator>=duration){tickAccumulator=0;index++;draw();}}else stop();if(playing)requestAnimationFrame(tick);}
+$("file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;stop();try{const parsed=normalize(JSON.parse(await file.text()));frames=parsed.list;activeBounds=parsed.bounds;index=0;tickAccumulator=0;$("timeline").max=String(frames.length-1);$("timeline").disabled=frames.length<2;["play","pause","prev","next"].forEach(id=>$(id).disabled=frames.length<2);setStatus("Loaded "+frames.length+" frame(s) from "+file.name+". Source label is not independently verified.");draw();}catch(err){frames=[];activeBounds=null;draw();setStatus("Cannot load snapshot: "+err.message);}});
+$("play").addEventListener("click",()=>{if(index>=frames.length-1)index=0;playing=true;lastTick=0;requestAnimationFrame(tick);});$("pause").addEventListener("click",stop);$("prev").addEventListener("click",()=>{stop();selectFrame(index-1);});$("next").addEventListener("click",()=>{stop();selectFrame(index+1);});$("timeline").addEventListener("input",e=>{stop();selectFrame(Number(e.target.value));});window.addEventListener("resize",resize);resize();
+</script></body></html>
