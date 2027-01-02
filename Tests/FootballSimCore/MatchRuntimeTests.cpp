@@ -277,8 +277,7 @@ void testConfiguredCarryAnchorFollowsPlayerTranslation() {
          "carry anchor preserves its configured forward offset while the player moves");
     near(result.state.ball.sphere.center.y - owner.motion.position.y, 0.0,
          "carry anchor preserves its configured lateral offset");
-    near(result.state.ball.velocity.x, owner.motion.velocity.x,
-         "ball inherits owner translation velocity through the anchor");
+    near(result.state.ball.velocity.x, owner.motion.velocity.x,         "ball inherits owner translation velocity through the anchor");
     near(result.state.ball.sphere.center.z, config.groundHeight + result.state.ball.sphere.radius,
          "carry anchor keeps ball center on the configured ground plane");
 }
@@ -557,8 +556,7 @@ void testMultipleWorldCollisionsAreResolvedBeforeMovingFootContact() {
 }
 
 void testOwnerCollisionRecomputesItsMovingFootPath() {
-    MatchState state = makeScenarioState(1U, 1U);
-    state.players[0].motion.velocity = {20.0, 0.0};
+    MatchState state = makeScenarioState(1U, 1U);    state.players[0].motion.velocity = {20.0, 0.0};
     state.players[0].movement = {0.0, 20.0, 8.0, 0.0};
     state.ball.sphere.center = {0.5, 0.2, 0.9};
     state.ball.velocity = {};
@@ -803,6 +801,7 @@ int main() {
     testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
     testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep();
     testMovingFootActionPrecedesAndRecomputesLaterWorldCollision();
+    testMultipleWorldCollisionsAreResolvedBeforeMovingFootContact();
     testOwnerCollisionRecomputesItsMovingFootPath();
     testMovingFootSchedulerFailsExplicitlyWhenSharedContactBudgetIsExhausted();
     testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap();
