@@ -13,7 +13,7 @@ try {
   });
   assert.match(await page.title(), /2D Match Snapshot Viewer/);
 
-  const replayPath = "build/match_ai_viewer_demo.json";
+  const replayPath = "build/match_viewer_demo.json";
   const fileInput = page.locator("#file");
   await fileInput.setInputFiles(replayPath);
   await page.waitForFunction(() =>
@@ -24,7 +24,7 @@ try {
   assert.equal((await page.locator("#frameLabel").textContent()).trim(), "1 / 31");
   assert.equal(await page.locator("#timeline").getAttribute("max"), "30");
   assert.equal(await page.locator("#play").isDisabled(), false);
-  assert.equal((await page.locator("#players").textContent()).trim(), "2");
+  assert.equal((await page.locator("#players").textContent()).trim(), "22");
 
   const canvasState = await page.locator("#pitch").evaluate((canvas) => {
     const context = canvas.getContext("2d");

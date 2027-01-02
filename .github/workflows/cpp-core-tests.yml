@@ -83,10 +83,10 @@ jobs:
           node-version: 22
       - name: Configure viewer fixture
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build synthetic AI viewer fixture
-        run: cmake --build build --target match_ai_viewer_demo --parallel 2
-      - name: Generate synthetic replay JSON
-        run: ./build/match_ai_viewer_demo build/match_ai_viewer_demo.json
+      - name: Build full-roster host viewer fixture
+        run: cmake --build build --target match_viewer_demo --parallel 2
+      - name: Generate 22-player host replay JSON
+        run: ./build/match_viewer_demo build/match_viewer_demo.json
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.66.1
       - name: Install Chromium
