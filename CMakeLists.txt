@@ -319,6 +319,18 @@ target_compile_options(match_viewer_demo PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 
+# Observer-limited AI -> command adapter -> authoritative MatchRuntime viewer fixture.
+add_executable(match_ai_viewer_demo
+    tools/match_viewer/MatchAiViewerDemo.cpp
+)
+target_link_libraries(match_ai_viewer_demo PRIVATE football_sim_core)
+target_compile_options(match_ai_viewer_demo PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_ai_viewer_demo_smoke
+    COMMAND match_ai_viewer_demo ${CMAKE_CURRENT_BINARY_DIR}/match_ai_viewer_demo.json)
+
 option(FOOTBALLSIM_BUILD_BENCHMARKS "Build diagnostic Simulation Core benchmarks" OFF)
 if(FOOTBALLSIM_BUILD_BENCHMARKS)
     add_executable(match_runtime_benchmark
