@@ -1,5 +1,6 @@
 #include "FootballSimCore/MatchRuntime.h"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -359,6 +360,91 @@ void testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape() {
            "carry anchor outside possession retention radius is rejected");
 }
 
+void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[0].movement = {0.0, 0.0, 8.0, 0.0};
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.22, 0.11};
+    state.ball.velocity = {};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {2.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.11, 0.0, 0.1};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}}, config);
+    expect(result.ballActionEvents.size() == 1U &&
+           result.ballActionEvents.front().contact.has_value() &&
+           result.ballActionEvents.front().action.applied,
+           "moving player-local foot proxy applies a kick only after swept contact");
+    expect(!result.state.possession.playerId,
+           "successful moving-foot kick releases possession");
+    expect(result.state.ball.velocity.x > 1.9,
+           "moving-foot kick impulse is applied at the verified impact state");
+    expect(result.ballTrajectory.size() >= 2U,
+           "fixed step is split into pre-impact and post-impact WorldStep trajectories");
+    if (result.ballTrajectory.size() >= 2U) {
+        near(result.ballTrajectory.front().startTimeSeconds, 0.0,
+             "pre-impact trajectory retains the fixed-step origin");
+        expect(result.ballTrajectory.back().startTimeSeconds > 0.0,
+               "post-impact trajectory starts at the swept contact time");
+    }
+
+    MatchState bouncedState = makeScenarioState(1U, 1U);
+    bouncedState.possession.playerId = bouncedState.players[0].id;
+    bouncedState.ball.sphere.center = {0.0, 2.0, 0.5};
+    bouncedState.ball.velocity = {60.0, 0.0, -30.0};
+    MatchRuntimeConfig bouncedConfig{};
+    bouncedConfig.expectedTeamPlayerCounts = {1U, 1U};
+    bouncedConfig.maxSubstepsPerAdvance = 1U;
+    bouncedConfig.ballFootProxy =
+        BallFootProxyConfig{{1.05, 2.0}, 0.2, 0.0, 0.1};
+    const auto bounced = advanceMatch(bouncedState, 1.0 / 60.0,
+        {{bouncedState.players[0].id, {}, action}}, bouncedConfig);
+    const auto groundContact = std::find_if(
+        bounced.contactEvents.begin(), bounced.contactEvents.end(),
+        [](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::StaticPlane;
+        });
+    expect(groundContact != bounced.contactEvents.end(),
+           "moving-foot scenario contains an authoritative WorldStep ground collision");
+    expect(bounced.ballActionEvents.size() == 1U &&
+           bounced.ballActionEvents.front().contact &&
+           bounced.ballActionEvents.front().action.applied,
+           "moving foot proxy can contact the ball on a post-collision trajectory segment");
+    expect(bounced.ballTrajectory.size() >= 3U,
+           "post-bounce foot contact preserves pre-bounce, post-bounce and post-action segments");
+    if (groundContact != bounced.contactEvents.end() &&
+        bounced.ballTrajectory.size() >= 3U) {
+        expect(bounced.ballTrajectory[1].startTimeSeconds >=
+                   groundContact->timeSeconds,
+               "piecewise foot sweep starts its post-bounce search after the plane impact");
+    }
+
+    MatchState missState = makeScenarioState(1U, 1U);
+    missState.players[0].movement = {0.0, 0.0, 8.0, 0.0};
+    missState.possession.playerId = missState.players[0].id;
+    missState.ball.sphere.center = {0.6, 0.4, 0.11};
+    missState.ball.velocity = {};
+    const auto miss = advanceMatch(missState, 1.0 / 60.0,
+        {{missState.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}}, config);
+    expect(miss.ballActionEvents.size() == 1U &&
+           !miss.ballActionEvents.front().contact &&
+           !miss.ballActionEvents.front().action.applied,
+           "moving-foot sweep does not apply an action when the proxy misses");
+    near(miss.state.ball.velocity.length(), 0.0,
+         "missed moving-foot action leaves ball velocity unchanged");
+    expect(miss.state.possession.playerId == missState.players[0].id,
+           "missed moving-foot action preserves possession");
+}
+
 void testRuntimeKickAppliesOnceAndReleasesPossession() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.5, 0.0, 0.11};
@@ -419,6 +505,7 @@ int main() {
     testConfiguredCarryAnchorRotatesWithPlayerHeading();
     testSuccessfulKickOverridesCarryAnchorAndReleasesOwner();
     testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
+    testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep();
     testRuntimeKickAppliesOnceAndReleasesPossession();
     testRuntimeMissedPassDoesNotReleasePossession();
     testRuntimeRejectsCompetingBallActions();

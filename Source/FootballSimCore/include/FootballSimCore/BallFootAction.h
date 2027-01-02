@@ -37,6 +37,10 @@ struct SweptBallFootActionInput {
     double ballRadius{};
     // Linear world-space foot translation over the same normalized step; no rotation.
     Vec3 footDisplacement{};
+    // When positive, use exact constant-acceleration CCD over this physical duration.
+    // Zero preserves the original linear start/end sweep contract.
+    Vec3 ballAcceleration{};
+    double durationSeconds{};
 };
 
 struct SweptBallFootActionResult {
