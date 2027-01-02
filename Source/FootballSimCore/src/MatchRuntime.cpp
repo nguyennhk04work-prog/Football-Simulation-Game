@@ -58,13 +58,18 @@ void validateConfig(const MatchRuntimeConfig& config) {
 
 void validateState(
     const MatchState& state,
+    const MatchRuntimeConfig& config,
     std::array<std::optional<PlayerMotionSimulator>, 22U>& motionSimulators) {
     if (!std::isfinite(state.timeSeconds) || state.timeSeconds < 0.0 ||
         !std::isfinite(state.accumulatedSeconds) || state.accumulatedSeconds < 0.0) {
         throw std::invalid_argument("match clock state is invalid");
     }
-    if (state.players.size() != 22U) {
-        throw std::invalid_argument("match runtime requires exactly 22 players");
+    const auto expectedTeamCounts = config.expectedTeamPlayerCounts;
+    if (expectedTeamCounts[0] == 0U || expectedTeamCounts[1] == 0U ||
+        expectedTeamCounts[0] > std::numeric_limits<std::size_t>::max() - expectedTeamCounts[1] ||
+        state.players.size() != expectedTeamCounts[0] + expectedTeamCounts[1] ||
+        expectedTeamCounts[0] + expectedTeamCounts[1] > 22U) {
+        throw std::invalid_argument("match roster size does not match the configured team profile");
     }
     if (state.ball.id == 0U || !state.ball.sphere.center.isFinite() ||
         !std::isfinite(state.ball.sphere.radius) || state.ball.sphere.radius <= 0.0 ||
@@ -103,8 +108,8 @@ void validateState(
             throw std::invalid_argument("possession owner is not in the match roster");
         }
     }
-    if (teamCounts[0] != 11U || teamCounts[1] != 11U) {
-        throw std::invalid_argument("match runtime requires 11 players on each of two teams");
+    if (teamCounts[0] != expectedTeamCounts[0] || teamCounts[1] != expectedTeamCounts[1]) {
+        throw std::invalid_argument("match team counts do not match the configured roster profile");
     }
 }
 
@@ -117,7 +122,7 @@ MatchAdvanceResult advanceMatch(
     const MatchRuntimeConfig& config) {
     validateConfig(config);
     std::array<std::optional<PlayerMotionSimulator>, 22U> motionSimulators{};
-    validateState(initialState, motionSimulators);
+    validateState(initialState, config, motionSimulators);
     if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
     }
@@ -128,7 +133,7 @@ MatchAdvanceResult advanceMatch(
         ? config.ballSurface->dynamicFrictionCoefficient : config.frictionCoefficient;
 
     // Keep command lookup in a compact, sorted buffer. A tree-based map allocates
-    // one node per command and is unnecessary for the fixed 22-player roster.
+    // one node per command and is unnecessary for the configured scenario roster.
     std::vector<std::pair<std::uint64_t, MatchPlayerCommand>> commandByPlayer;
     commandByPlayer.reserve(commands.size());
     for (const auto& command : commands) {
