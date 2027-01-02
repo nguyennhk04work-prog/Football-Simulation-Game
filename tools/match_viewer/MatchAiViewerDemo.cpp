@@ -238,7 +238,7 @@ int main(int argc, char** argv) {
         const auto frame = runtimeDriver.advanceFrame(
             runtimeConfig.fixedStepSeconds, {tickCommands});
         if (frame.plannedSubsteps != 1U || frame.ticks.size() != 1U) {
-            std::cerr << "Host frame driver did not complete exactly one fixture tick\\n";
+            std::cerr << "Host frame driver did not complete exactly one fixture tick\n";
             return 1;
         }
         const auto& advanced = frame.ticks.front().advance;
@@ -257,7 +257,7 @@ int main(int argc, char** argv) {
             runtimeConfig.groundHeight);
         if (engineSnapshot.tick != frame.ticks.front().tick ||
             engineSnapshot.players.size() != state.players.size()) {
-            std::cerr << "Engine presentation snapshot lost its tick or roster identity\\n";
+            std::cerr << "Engine presentation snapshot lost its tick or roster identity\n";
             return 1;
         }
 
