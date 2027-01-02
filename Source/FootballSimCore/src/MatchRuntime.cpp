@@ -279,7 +279,11 @@ MatchAdvanceResult advanceMatch(
                 proposedMotion[ownerIndex], config.ballCarryAnchor->localOffset,
                 config.groundHeight, result.state.ball.sphere.radius);
             result.state.ball.sphere.center = startAnchor;
-            result.state.ball.velocity = (endAnchor - startAnchor) / config.fixedStepSeconds;
+            result.state.ball.velocity = {
+                (endAnchor.x - startAnchor.x) / config.fixedStepSeconds,
+                (endAnchor.y - startAnchor.y) / config.fixedStepSeconds,
+                (endAnchor.z - startAnchor.z) / config.fixedStepSeconds
+            };
             if (!result.state.ball.velocity.isFinite()) {
                 throw std::overflow_error("ball carry anchor velocity overflowed");
             }
