@@ -32,12 +32,12 @@ All 22 PRs OPEN and UNMERGED. Review submissions: 0/22. Inline review threads: 0
 | #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
 | #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
 | #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
-| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 7e833e1bd97fb577efea627e1c9df295315064da | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
+| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 7e833e1bd97fb577efea627e1c9df295315064da | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | No |
 
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356 base SHAs match. Do not blindly rebase/force-push.
 
 ### Exact-head pull_request CI — refreshed Cycle 45
-- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN; #367 NOT RUN (documentation-only PR; no applicable runtime workflow).
+- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN. #367 exact head 7e833e1bd97fb577efea627e1c9df295315064da: Card Seasons Artwork Validation run 53237564447 SUCCESS (job 164865047657); no C++/Gate B workflow run. The artwork workflow is not runtime or UE verification.
 - #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 SUCCESS. Previous-head run 52902238675 is not transferred.
 - #344 Artwork Validation SUCCESS 52903602657.
 - #345 Artwork Validation SUCCESS 52902530326.
@@ -56,7 +56,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #365 Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
 - #366 Acceptance Utilities SUCCESS 53231502794 (4/4); Artwork Validation SUCCESS 53231502829.
 - #358 exact-head push C++ 53234130286 and push Artwork 53234130272 are distinct from PR CI; missing PR event remains UNKNOWN despite matching workflow trigger/path filters.
-- #367 exact head 7e833e1bd97fb577efea627e1c9df295315064da: no pull_request workflow run returned; documentation-only change. No runtime tests are applicable or claimed.
+- #367 exact head 7e833e1bd97fb577efea627e1c9df295315064da: Card Seasons Artwork Validation PR run 53237564447 SUCCESS (artwork-validator job 164865047657); no C++/Gate B run. This documentation-only PR has no runtime/UE tests.
 
 ### Cycle 45 — Unreal Engine test-readiness focus (2027-01-02)
 
