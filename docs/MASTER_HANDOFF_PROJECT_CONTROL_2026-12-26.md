@@ -32,7 +32,7 @@ All 22 PRs OPEN and UNMERGED. Review submissions: 0/22. Inline review threads: 0
 | #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
 | #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
 | #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
-| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 4eda588e1f46922a7944ed2f4fbd31374006b0b2 | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | No |
+| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 7e833e1bd97fb577efea627e1c9df295315064da | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
 
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356 base SHAs match. Do not blindly rebase/force-push.
 
@@ -56,7 +56,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #365 Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
 - #366 Acceptance Utilities SUCCESS 53231502794 (4/4); Artwork Validation SUCCESS 53231502829.
 - #358 exact-head push C++ 53234130286 and push Artwork 53234130272 are distinct from PR CI; missing PR event remains UNKNOWN despite matching workflow trigger/path filters.
-- #367 exact head 4eda588e1f46922a7944ed2f4fbd31374006b0b2: no pull_request workflow run returned; documentation-only change. No runtime tests are applicable or claimed.
+- #367 exact head 7e833e1bd97fb577efea627e1c9df295315064da: no pull_request workflow run returned; documentation-only change. No runtime tests are applicable or claimed.
 
 ### Cycle 45 — Unreal Engine test-readiness focus (2027-01-02)
 
@@ -68,10 +68,11 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 **Stream 05 — Unreal readiness specification**
 - Inspected root `README.md`, `CMakeLists.txt`, `EngineAdapterContract.h/.cpp`, `MatchRuntime.h`, PR #358 full patch and issue #352 acceptance. Confirmed inspected architecture is portable C++20/CMake. Existing adapter contract supplies coordinate/velocity/heading helpers, tick-bound envelope validation and a pure fixed-step frame planner; it does not dispatch into MatchRuntime or implement a UE host module.
 - README explicitly states current physics primitives are not a world collision manager, Unreal project or complete gameplay. MatchRuntime contract explicitly excludes player-player collision, tactical AI, rules and finite pitch boundaries.
-- Created `docs/UNREAL_ENGINE_TEST_READINESS_CROSS_WORKSTREAM_GATE_2027-01-02.md` (153 lines) on branch `docs/unreal-engine-test-readiness-cycle45`; commit `4eda588e1f46922a7944ed2f4fbd31374006b0b2`. Fetched back and verified exact content.
-- Opened draft PR #367, head `4eda588e1f46922a7944ed2f4fbd31374006b0b2`, base main at `a5bcf23f5b7e788263444ffd8d1094c180547685`. Documentation-only; changed file count 1; exact-head PR workflow NOT RUN; reviews 0; inline threads 0. No runtime test claimed.
+- Created `docs/UNREAL_ENGINE_TEST_READINESS_CROSS_WORKSTREAM_GATE_2027-01-02.md` (153 lines) on branch `docs/unreal-engine-test-readiness-cycle45`; initial commit `4eda588e1f46922a7944ed2f4fbd31374006b0b2`, follow-up commit/head `7e833e1bd97fb577efea627e1c9df295315064da`. Fetched back and verified exact content.
+- Opened draft PR #367, head `7e833e1bd97fb577efea627e1c9df295315064da`, base main at `a5bcf23f5b7e788263444ffd8d1094c180547685`. Documentation-only; changed file count 1; exact-head PR workflow NOT RUN; reviews 0; inline threads 0. No runtime test claimed.
 - Posted Cycle 45 findings to issue #352 comment 8297039482.
 - The specification defines per-stream test oracles for all nine streams and separates portable CMake/CTest evidence from future UBT compile, Unreal Automation, PIE/Functional, cross-host parity and packaged smoke evidence. It covers tick ownership, coordinates, exception/STL boundary, UObject lifetime, threading, replay, and existing gameplay exclusions.
+- Additional source-level finding: TickBoundPlayerCommand checks a caller-supplied expectedTick only; MatchState has no integer tick identity; advanceMatch reuses one command vector for all substeps in a call. A catch-up frame with different commands per authoritative tick therefore needs a serialized per-tick driver/API and explicit stale/future/duplicate command policy. Recorded in PR #367 and issue #352 comment 8297088942.
 - This is readiness planning, not implementation of a UE module or acceptance of Gate B. UE 5.9 remains HOLD. No UBT build, Unreal Automation, PIE, packaged build or engine performance test was run.
 
 **Nine-stream readiness disposition — no completion percentage change**
