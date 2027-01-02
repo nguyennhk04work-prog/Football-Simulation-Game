@@ -87,6 +87,12 @@ void testRosterValidationRequiresElevenPerTeam() {
     throws([&] {
         (void)advanceMatch(makeScenarioState(1U, 1U), 1.0 / 60.0, {}, mismatchedProfile);
     }, "runtime rejects a roster that does not match its explicit scenario profile");
+
+    MatchRuntimeConfig overLimitProfile{};
+    overLimitProfile.expectedTeamPlayerCounts = {12U, 10U};
+    throws([&] {
+        (void)advanceMatch(makeScenarioState(12U, 10U), 1.0 / 60.0, {}, overLimitProfile);
+    }, "runtime rejects more than eleven players on either team even when total roster is at most 22");
 }
 
 void testFixedStepAndBacklogAreDeterministic() {
