@@ -29,6 +29,10 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.possession.ballMass) || config.possession.ballMass <= 0.0 ||
         !std::isfinite(config.possession.reacquisitionCooldownSeconds) ||
         config.possession.reacquisitionCooldownSeconds < 0.0 ||
+        (config.ballCarryAnchor &&
+         (!config.ballCarryAnchor->localOffset.isFinite() ||
+          std::hypot(config.ballCarryAnchor->localOffset.x,
+                     config.ballCarryAnchor->localOffset.y) <= 0.0)) ||
         (config.ballSurface &&
          (!std::isfinite(config.ballSurface->restitution) ||
           config.ballSurface->restitution < 0.0 ||
@@ -54,6 +58,41 @@ void validateConfig(const MatchRuntimeConfig& config) {
         std::max(1.0, std::abs(ball.velocity.z));
     return clearance >= -tolerance && clearance <= tolerance &&
         std::abs(ball.velocity.z) <= velocityTolerance;
+}
+
+[[nodiscard]] Vec3 computeBallCarryAnchor(
+    const PlayerMotionState& motion,
+    const Vec2& localOffset,
+    double groundHeight,
+    double ballRadius) {
+    const double cosine = std::cos(motion.headingRadians);
+    const double sine = std::sin(motion.headingRadians);
+    const Vec3 anchor{
+        motion.position.x + localOffset.x * cosine - localOffset.y * sine,
+        motion.position.y + localOffset.x * sine + localOffset.y * cosine,
+        groundHeight + ballRadius
+    };
+    if (!anchor.isFinite()) {
+        throw std::overflow_error("ball carry anchor position overflowed");
+    }
+    return anchor;
+}
+
+void validateBallCarryAnchorGeometry(
+    const MatchPlayerState& owner,
+    const MatchBallState& ball,
+    const MatchRuntimeConfig& config) {
+    if (!config.ballCarryAnchor) return;
+    const auto& offset = config.ballCarryAnchor->localOffset;
+    const double radialOffset = std::hypot(offset.x, offset.y);
+    const double minimumClearance = owner.capsuleRadius + ball.sphere.radius;
+    const double ownerDistance = std::hypot(radialOffset, ball.sphere.radius);
+    if (!std::isfinite(minimumClearance) || !std::isfinite(ownerDistance) ||
+        radialOffset <= minimumClearance ||
+        ownerDistance > config.possession.retentionRadius) {
+        throw std::invalid_argument(
+            "ball carry anchor must clear the owner capsule and remain inside possession retention");
+    }
 }
 
 void validateState(
@@ -106,6 +145,11 @@ void validateState(
             [ownerId](const MatchPlayerState& player) { return player.id == ownerId; });
         if (!ownerExists) {
             throw std::invalid_argument("possession owner is not in the match roster");
+        }
+        if (config.ballCarryAnchor) {
+            const auto owner = std::find_if(state.players.begin(), state.players.end(),
+                [ownerId](const MatchPlayerState& player) { return player.id == ownerId; });
+            validateBallCarryAnchorGeometry(*owner, state.ball, config);
         }
     }
     if (teamCounts[0] != expectedTeamCounts[0] || teamCounts[1] != expectedTeamCounts[1]) {
@@ -215,6 +259,30 @@ MatchAdvanceResult advanceMatch(
                 {{proposed.velocity.x, proposed.velocity.y, 0.0}, player.inverseMass},
                 {static_cast<std::uint32_t>(1U << player.teamId), 0xFFFFFFFFU}
             });
+        }
+
+        // When explicitly enabled, carry the ball from the owner's current
+        // player-local anchor to the anchor implied by this step's proposed
+        // player motion. This is a kinematic follow constraint, not a physical
+        // dribble/foot animation model. A successful Kick/Pass below overrides it.
+        if (config.ballCarryAnchor && result.state.possession.playerId) {
+            const auto owner = std::find_if(result.state.players.begin(), result.state.players.end(),
+                [&](const MatchPlayerState& player) {
+                    return player.id == *result.state.possession.playerId;
+                });
+            const auto ownerIndex = static_cast<std::size_t>(
+                std::distance(result.state.players.begin(), owner));
+            const Vec3 startAnchor = computeBallCarryAnchor(
+                owner->motion, config.ballCarryAnchor->localOffset,
+                config.groundHeight, result.state.ball.sphere.radius);
+            const Vec3 endAnchor = computeBallCarryAnchor(
+                proposedMotion[ownerIndex], config.ballCarryAnchor->localOffset,
+                config.groundHeight, result.state.ball.sphere.radius);
+            result.state.ball.sphere.center = startAnchor;
+            result.state.ball.velocity = (endAnchor - startAnchor) / config.fixedStepSeconds;
+            if (!result.state.ball.velocity.isFinite()) {
+                throw std::overflow_error("ball carry anchor velocity overflowed");
+            }
         }
 
         bool releaseRequestedThisStep = false;
