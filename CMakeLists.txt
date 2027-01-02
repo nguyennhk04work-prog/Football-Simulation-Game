@@ -330,6 +330,10 @@ target_compile_options(match_ai_viewer_demo PRIVATE
 )
 add_test(NAME match_ai_viewer_demo_smoke
     COMMAND match_ai_viewer_demo ${CMAKE_CURRENT_BINARY_DIR}/match_ai_viewer_demo.json)
+set_tests_properties(match_ai_viewer_demo_smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "verified contacts=[1-9][0-9]*"
+    TIMEOUT 30
+)
 
 option(FOOTBALLSIM_BUILD_BENCHMARKS "Build diagnostic Simulation Core benchmarks" OFF)
 if(FOOTBALLSIM_BUILD_BENCHMARKS)
