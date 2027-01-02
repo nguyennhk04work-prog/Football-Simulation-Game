@@ -7,6 +7,7 @@ on:
       - "CMakeLists.txt"
       - "Source/FootballSimCore/**"
       - "Tests/FootballSimCore/**"
+      - "tools/match_viewer/**"
       - "Benchmarks/FootballSimCore/**"
       - ".github/workflows/cpp-core-tests.yml"
       - "vcpkg.json"
@@ -68,3 +69,36 @@ jobs:
       - name: Test (MSVC)
         if: matrix.compiler == 'cl'
         run: ctest --test-dir build -C Release --output-on-failure
+  match-viewer-browser:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Boost headers
+        run: sudo apt-get update && sudo apt-get install -y libboost-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure viewer fixture
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build synthetic AI viewer fixture
+        run: cmake --build build --target match_ai_viewer_demo --parallel 2
+      - name: Generate synthetic replay JSON
+        run: ./build/match_ai_viewer_demo build/match_ai_viewer_demo.json
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.52.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start static viewer server
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/viewer-http.log 2>&1 &
+          echo $! > /tmp/viewer-http.pid
+          for i in $(seq 1 30); do
+            if curl --fail http://127.0.0.1:8000/tools/match_viewer/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/viewer-http.log
+          exit 1
+      - name: Run Chromium viewer smoke
+        run: node tools/match_viewer/tests/browser_smoke.mjs
