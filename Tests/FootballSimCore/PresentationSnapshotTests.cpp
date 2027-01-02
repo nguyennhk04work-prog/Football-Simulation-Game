@@ -63,6 +63,53 @@ bool sameSnapshot(const MatchPresentationSnapshot& lhs,
     return true;
 }
 
+void smallSidedProfilesProduceInterpolatableAuthoritativeSnapshots() {
+    MatchState state{};
+    state.timeSeconds = 2.0;
+    state.ball = {99U, {{1.0, 2.0, 0.11}, 0.11}, {0.5, 0.0, 0.0}, 1.0};
+    state.possession.playerId = 1U;
+
+    MatchPlayerState away{};
+    away.id = 2U;
+    away.teamId = 1U;
+    away.motion.position = {2.0, 0.0};
+    away.motion.velocity = {-1.0, 0.0};
+    state.players.push_back(away);
+
+    MatchPlayerState home{};
+    home.id = 1U;
+    home.teamId = 0U;
+    home.motion.position = {0.0, 0.0};
+    home.motion.velocity = {1.0, 0.0};
+    state.players.push_back(home);
+
+    const auto first = makePresentationSnapshot(state);
+    expect(first.players.size() == 2U &&
+           first.players[0].playerId == 1U &&
+           first.players[1].playerId == 2U,
+           "1v1 runtime state produces a stable ID-sorted presentation snapshot");
+
+    auto nextState = state;
+    nextState.timeSeconds += 1.0 / 60.0;
+    nextState.players[0].motion.position.x -= 0.25;
+    nextState.players[1].motion.position.x += 0.25;
+    const auto second = makePresentationSnapshot(nextState);
+    const auto middle = interpolatePresentationSnapshots(first, second, 0.5);
+    expect(middle.players.size() == 2U &&
+           std::abs(middle.players[0].position.x - 0.125) < 1e-12,
+           "small-sided snapshots interpolate continuous player poses");
+
+    auto invalidTeams = state;
+    invalidTeams.players[1].teamId = 0U;
+    bool rejected = false;
+    try {
+        (void)makePresentationSnapshot(invalidTeams);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "presentation snapshot still requires both teams to be represented");
+}
+
 void snapshotCopiesAndSortsWithoutMutatingSimulationState() {
     const auto state = makeState();
     const auto snapshot = makePresentationSnapshot(state);
@@ -209,6 +256,7 @@ void invalidRostersAndNonFiniteStateAreRejected() {
 }  // namespace
 
 int main() {
+    smallSidedProfilesProduceInterpolatableAuthoritativeSnapshots();
     snapshotCopiesAndSortsWithoutMutatingSimulationState();
     interpolationUsesShortestHeadingArcAndCurrentDiscretePossession();
     interpolationEndpointsAndInvalidInputsAreExplicit();
