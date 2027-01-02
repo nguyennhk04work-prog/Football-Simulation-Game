@@ -144,6 +144,15 @@ class FacialLoopCandidateTests(unittest.TestCase):
                 for error in errors
             ))
 
+    def test_oversized_integer_vertex_coordinate_returns_validation_error(self):
+        data = build_candidate()
+        data["regions"]["left_eye"]["vertices"][0][0] = 10 ** 1000
+        errors = validate(data)
+        self.assertTrue(any(
+            "vertex 0 must contain three finite coordinates" in error
+            for error in errors
+        ))
+
     def test_boolean_vertex_coordinate_is_rejected_without_crashing(self):
         data = build_candidate()
         data["regions"]["left_eye"]["vertices"][0][0] = True

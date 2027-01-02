@@ -12,6 +12,16 @@ from pathlib import Path
 from typing import Any
 
 
+def _is_finite_number(value: Any) -> bool:
+    """Return False for non-numbers and integers too large for finite floats."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def ring_patch(
     cx: float,
     cy: float,
@@ -21,7 +31,7 @@ def ring_patch(
     segments: int = 24,
 ) -> dict[str, Any]:
     if (
-        not all(math.isfinite(v) for v in (cx, cy, rx, ry))
+        not all(_is_finite_number(v) for v in (cx, cy, rx, ry))
         or rx <= 0.0
         or ry <= 0.0
         or levels < 2
@@ -167,8 +177,7 @@ def _validate_patch(name: str, patch: dict[str, Any]) -> list[str]:
         if (
             not isinstance(vertex, list)
             or len(vertex) != 3
-            or any(not isinstance(value, (int, float)) or isinstance(value, bool)
-                   or not math.isfinite(value) for value in vertex)
+            or any(not _is_finite_number(value) for value in vertex)
         ):
             errors.append(f"{name}: vertex {index} must contain three finite coordinates")
             vertices_are_valid = False
