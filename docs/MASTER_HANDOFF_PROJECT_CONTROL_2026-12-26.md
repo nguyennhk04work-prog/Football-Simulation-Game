@@ -44,7 +44,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - PR #370 head advanced from `d5f1f098f591b339e1e1c1eaccfcedb6228096a3` to `53f13e5507a5010da0fc816d8e03db173f1b3b45` with one regression test in `Tests/FootballSimCore/MatchRuntimeFrameDriverTests.cpp`.
 - New test: `batchCountMismatchPreservesPreviouslyRetainedBacklog`. It proves a command-batch-count mismatch leaves an already-retained frame backlog and tick identity unchanged; a corrected batch then consumes exactly one planned tick and retains the fractional remainder.
 - Issue #352 evidence comment: 8297856915.
-- Exact-head `pull_request` workflow lookup for `53f13e5507a5010da0fc816d8e03db173f1b3b45` returned no runs at the time checked: NOT OBSERVED / NOT RUN. The prior #370 CI results on `d5f1...` do not transfer to this new head.
+- Exact-head `pull_request` C++ Simulation Core run `53242274570` is IN_PROGRESS (GCC, Clang and MSVC jobs all started; build/configure steps active at last poll). Exact-head Card Seasons Artwork Validation run `53242274437` is SUCCESS. No C++ test result is claimed until all jobs complete. The prior #370 C++ CI results on `d5f1...` do not transfer to this new head.
 - PR #370 review submissions: 0; inline review threads: 0 at the time checked.
 - This is an incremental correction only. The complete 25-PR metadata/review/workflow refresh was not completed in this turn; the remaining Cycle 48 portfolio snapshot must not be represented as a fresh Cycle 49 full refresh.
 
