@@ -56,7 +56,7 @@ Dependency drift remains: #361 base is stale against #356; #362 base is stale ag
 | #355 | C++ Simulation Core SUCCESS — 53141607523; Artwork Validation SUCCESS — 53141607463 |
 | #356 | Acceptance Utilities SUCCESS — 53156006891 (4/4); Artwork Validation SUCCESS — 53156006723 |
 | #357 | Artwork Validation SUCCESS — 53097471117 |
-| #358 | NOT RUN on exact head 5251326dd2595c8c1487b52b72388ff82a90624d. Separate exact-head PUSH C++ run 53234130286: GCC/Clang SUCCESS, MSVC IN_PROGRESS at last check; PUSH Artwork Validation 53234130272 SUCCESS. Push event is not PR-event CI or Gate B acceptance. |
+| #358 | NOT RUN on exact head 5251326dd2595c8c1487b52b72388ff82a90624d. Separate exact-head PUSH C++ run 53234130286: GCC/Clang/MSVC SUCCESS (all three matrix jobs); PUSH Artwork Validation 53234130272 SUCCESS. Push event is not PR-event CI or Gate B acceptance. |
 | #359 | C++ Simulation Core SUCCESS — 52935401576; Artwork Validation SUCCESS — 52935401561 |
 | #360 | C++ Simulation Core SUCCESS — 53134685805; Artwork Validation SUCCESS — 53134685538 |
 | #361 | Acceptance Utilities SUCCESS — 53112413352; Artwork Validation SUCCESS — 53112413346 |
