@@ -1,7 +1,10 @@
 # DOC-116 — Match Viewer Chromium Browser Smoke
 
-- **Version:** 0.1.0
-- **Status:** BROWSER TEST IMPLEMENTED — EXACT-HEAD CI PENDING
+- **Version:** 0.1.1
+- **Status:** BROWSER TEST IMPLEMENTED — EXACT-HEAD CI VERIFIED
+- **Verified commit:** `282cecb98ab794489b807b7925947f4cac0b28c5`
+- **C++ Simulation Core workflow:** run [53260514551](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53260514551) — SUCCESS. The `match-viewer-browser` job completed successfully.
+- **Artwork Validation workflow:** run [53260514553](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53260514553) — SUCCESS.
 - **Scope:** Headless Chromium validation of the static PresentationSnapshot viewer using a generated synthetic MatchRuntime replay.
 
 ## Test path
@@ -21,4 +24,4 @@
 - This validates the static viewer's browser behavior and its import contract against a generated synthetic replay.
 - It does not validate a production host, live streaming, Unreal integration, real-player data, AI decision quality, full-match gameplay or product acceptance.
 - The replay is the synthetic observer-limited 1v1 fixture documented in DOC-115.
-- The browser test uses Playwright Chromium in CI; no local browser execution is claimed.
+- This is CI-hosted headless Chromium evidence; no local browser execution is claimed.
