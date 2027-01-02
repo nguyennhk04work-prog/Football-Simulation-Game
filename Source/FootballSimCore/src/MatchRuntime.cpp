@@ -59,7 +59,7 @@ void validateConfig(const MatchRuntimeConfig& config) {
 void validateState(
     const MatchState& state,
     const MatchRuntimeConfig& config,
-    std::vector<std::optional<PlayerMotionSimulator>>& motionSimulators) {
+    std::array<std::optional<PlayerMotionSimulator>, 22U>& motionSimulators) {
     if (!std::isfinite(state.timeSeconds) || state.timeSeconds < 0.0 ||
         !std::isfinite(state.accumulatedSeconds) || state.accumulatedSeconds < 0.0) {
         throw std::invalid_argument("match clock state is invalid");
@@ -67,7 +67,8 @@ void validateState(
     const auto expectedTeamCounts = config.expectedTeamPlayerCounts;
     if (expectedTeamCounts[0] == 0U || expectedTeamCounts[1] == 0U ||
         expectedTeamCounts[0] > std::numeric_limits<std::size_t>::max() - expectedTeamCounts[1] ||
-        state.players.size() != expectedTeamCounts[0] + expectedTeamCounts[1]) {
+        state.players.size() != expectedTeamCounts[0] + expectedTeamCounts[1] ||
+        expectedTeamCounts[0] + expectedTeamCounts[1] > 22U) {
         throw std::invalid_argument("match roster size does not match the configured team profile");
     }
     if (state.ball.id == 0U || !state.ball.sphere.center.isFinite() ||
@@ -120,7 +121,7 @@ MatchAdvanceResult advanceMatch(
     const std::vector<MatchPlayerCommand>& commands,
     const MatchRuntimeConfig& config) {
     validateConfig(config);
-    std::vector<std::optional<PlayerMotionSimulator>> motionSimulators(initialState.players.size());
+    std::array<std::optional<PlayerMotionSimulator>, 22U> motionSimulators{};
     validateState(initialState, config, motionSimulators);
     if (!std::isfinite(elapsedSeconds) || elapsedSeconds < 0.0) {
         throw std::invalid_argument("elapsedSeconds must be finite and non-negative");
