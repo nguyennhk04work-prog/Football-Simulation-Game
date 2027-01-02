@@ -25,7 +25,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 
 ## Quản lý và nguồn thông tin chính thức
 - [Quy chế quản lý dự án](docs/QUY_CHE_QUAN_LY_DU_AN.md)
-- [Báo cáo trạng thái dự án — điểm bắt đầu phiên làm việc](docs/BAO_CAO_TRANG_THAI_DU_AN.md)
+- [Project Working Protocol — quy tắc triển khai đang có hiệu lực](docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md)
+- [Master Handoff — trạng thái và điểm tiếp tục mới nhất](docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md)
 - [Sổ đăng ký quyết định](docs/SO_DANG_KY_QUYET_DINH.md)
 - [Quy chuẩn mã định danh, trạng thái và phiên bản](docs/QUY_CHUAN_MA_VA_PHAN_LOAI.md)
 - [Nhật ký thay đổi](docs/NHAT_KY_THAY_DOI.md)
