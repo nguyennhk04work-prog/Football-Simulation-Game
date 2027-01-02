@@ -46,6 +46,13 @@ struct MatchPlayerCommand {
     std::optional<BallFootActionInput> ballAction{};
 };
 
+// Optional kinematic ball-follow model while a player owns possession.
+// The local XY offset is supplied by the caller in player-heading space; it is
+// not a calibrated dribbling/foot-contact model. Disabled unless explicitly set.
+struct BallCarryAnchorConfig {
+    Vec2 localOffset{};
+};
+
 struct MatchRuntimeConfig {
     // Expected player counts for team 0 and team 1. Defaults preserve 11v11.
     std::array<std::size_t, 2U> expectedTeamPlayerCounts{11U, 11U};
@@ -57,6 +64,7 @@ struct MatchRuntimeConfig {
     double frictionCoefficient{0.2};
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
+    std::optional<BallCarryAnchorConfig> ballCarryAnchor{};
     // Optional caller-defined goal geometry. Empty preserves geometry-only runtime behavior.
     std::vector<GoalDefinition> goals{};
     // Optional shared surface authoring; when set, its restitution and dynamic
