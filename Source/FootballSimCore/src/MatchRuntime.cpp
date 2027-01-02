@@ -453,7 +453,12 @@ MatchAdvanceResult advanceMatch(
                     proxyVelocity.z * segment.durationSeconds
                 };
                 sweptInput.ballAcceleration = segment.acceleration;
-                sweptInput.durationSeconds = segment.durationSeconds;
+                const bool acceleratedSegment =
+                    segment.acceleration.x != 0.0 ||
+                    segment.acceleration.y != 0.0 ||
+                    segment.acceleration.z != 0.0;
+                sweptInput.durationSeconds = acceleratedSegment
+                    ? segment.durationSeconds : 0.0;
                 auto candidate = applySweptBallFootAction(sweptInput);
                 if (!candidate.hit) continue;
                 const double impactTime = segment.startTimeSeconds +

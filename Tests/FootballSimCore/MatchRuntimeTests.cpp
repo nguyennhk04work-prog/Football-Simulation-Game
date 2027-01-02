@@ -400,12 +400,14 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     MatchState bouncedState = makeScenarioState(1U, 1U);
     bouncedState.possession.playerId = bouncedState.players[0].id;
     bouncedState.ball.sphere.center = {0.0, 2.0, 0.5};
-    bouncedState.ball.velocity = {60.0, 0.0, -30.0};
+    bouncedState.ball.velocity = {10.0, 0.0, -30.0};
     MatchRuntimeConfig bouncedConfig{};
     bouncedConfig.expectedTeamPlayerCounts = {1U, 1U};
     bouncedConfig.maxSubstepsPerAdvance = 1U;
+    bouncedConfig.restitution = 1.0;
+    bouncedConfig.frictionCoefficient = 0.0;
     bouncedConfig.ballFootProxy =
-        BallFootProxyConfig{{1.05, 2.0}, 0.2, 0.0, 0.1};
+        BallFootProxyConfig{{0.34, 2.0}, 0.2, 0.0, 0.1};
     const auto bounced = advanceMatch(bouncedState, 1.0 / 60.0,
         {{bouncedState.players[0].id, {}, action}}, bouncedConfig);
     const auto groundContact = std::find_if(
