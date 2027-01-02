@@ -9,7 +9,7 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - Live GitHub query: 27 open PRs, all OPEN/UNMERGED; 5 open non-PR issues (#351–#354 and #374).
 - Draft PRs: #348, #358, #361, #365. Remaining 23 are non-draft; Ready for review does not mean merge-approved.
 - Exact head/base SHAs refreshed for all 27 open PRs this cycle. Review submissions and inline review threads were not refreshed for all 27 in the first metadata pass; do not carry forward Cycle 51's review count as a Cycle 52 verified count.
-- No PR was merged or closed as part of this pivot.
+- PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; head 2e87fdd23cd47eff1e7aab25b0e5c4d7c43c1b2e; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. Exact-head pull_request Artwork Validation run 53248069777 SUCCESS. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.\n- Exact-head pull_request runs refreshed for all 28 PRs. #342, #346, #348 and #358 have no runs returned. #375 has only Artwork Validation run 53248069777 SUCCESS. Other PR runs are recorded by exact SHA in the cycle audit; historical run IDs below remain evidence where their head SHA still matches.\n- No PR was merged or closed as part of this pivot.
 
 ### Strategic direction
 1. Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Game Experience/Input.
@@ -40,7 +40,7 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - Updated active working protocol: gameplay-first pivot authoritative; fixed 22 is described as current full-match profile, not a universal future restriction.
 - Updated README session entry point to protocol + Master Handoff and added viewer run instructions.
 - Limitation: viewer imports JSON only. C++ snapshot serializer/live MatchRuntime capture path is NOT implemented. Viewer shell is not a live playable demo and does not prove gameplay acceptance.
-- No local browser test or C++ build was run in this connector-only cycle. No CI pass is claimed.
+- No local browser test or C++ build was run in this connector-only cycle. Exact-head Artwork Validation passed (run 53248069777), but it does not validate viewer behavior. No viewer-specific/browser test pass is claimed.
 
 ### Product blockers
 - Integration needs a producer/exporter serializing real MatchPresentationSnapshot values into viewer JSON.
