@@ -103,3 +103,12 @@ jobs:
           exit 1
       - name: Run Chromium viewer smoke
         run: node tools/match_viewer/tests/browser_smoke.mjs
+      - name: Upload 2D Viewer replay and screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitchs-legends-2d-viewer-22-player-smoke
+          path: |
+            build/match_viewer_demo.json
+            build/match_viewer_full_roster.png
+          if-no-files-found: ignore
