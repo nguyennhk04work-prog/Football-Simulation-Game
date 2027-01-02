@@ -167,7 +167,8 @@ double resultChecksum(const MatchAdvanceResult& result) {
 Measurement measure(
     const MatchState& initial,
     const std::vector<MatchPlayerCommand>& commands,
-    const MatchRuntimeConfig& config) {
+    const MatchRuntimeConfig& config,
+    const bool carryStateAcrossCalls = false) {
     if (!validFixture(initial, commands)) {
         throw std::runtime_error("invalid workload fixture: roster or command ownership");
     }
@@ -188,16 +189,24 @@ Measurement measure(
     }
 
     Measurement measurement{};
+    MatchState warmupState = initial;
     for (int warmup = 0; warmup < 100; ++warmup) {
-        (void)advanceMatch(initial, config.fixedStepSeconds, commands, config);
+        auto result = advanceMatch(
+            carryStateAcrossCalls ? warmupState : initial,
+            config.fixedStepSeconds, commands, config);
+        if (carryStateAcrossCalls) {
+            warmupState = std::move(result.state);
+        }
     }
 
     for (std::size_t sample = 0; sample < kSamples; ++sample) {
         std::size_t steps = 0U;
+        MatchState evolvingState = initial;
         const auto start = Clock::now();
         for (std::size_t call = 0; call < kCallsPerSample; ++call) {
-            const auto result = advanceMatch(
-                initial, config.fixedStepSeconds, commands, config);
+            auto result = advanceMatch(
+                carryStateAcrossCalls ? evolvingState : initial,
+                config.fixedStepSeconds, commands, config);
             steps += result.substepsExecuted;
             measurement.checksum += resultChecksum(result);
             measurement.contactEvents += result.contactEvents.size();
@@ -205,6 +214,9 @@ Measurement measure(
             measurement.possessionEvents += result.possessionEvents.size();
             measurement.ballActionEvents += result.ballActionEvents.size();
             measurement.goalCrossings += result.goalCrossings.size();
+            if (carryStateAcrossCalls) {
+                evolvingState = std::move(result.state);
+            }
         }
         const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
             Clock::now() - start).count();
@@ -262,6 +274,9 @@ int main() {
     const auto neutral = measure(initial, noCommands, config);
     const auto sparse = measure(initial, sparseCommand, config);
     const auto commanded = measure(initial, fullRosterCommands, config);
+    const auto neutralSequence = measure(initial, noCommands, config, true);
+    const auto sparseSequence = measure(initial, sparseCommand, config, true);
+    const auto commandedSequence = measure(initial, fullRosterCommands, config, true);
 
     std::cout << "MatchRuntime workload comparison (diagnostic; not a performance gate)\n"
               << "scope=22-player fixed-step runtime; no player-player collision, tactical AI, rules, or full-match orchestration\n"
@@ -270,6 +285,10 @@ int main() {
     printMeasurement("neutral_no_player_commands", neutral);
     printMeasurement("one_player_commanded", sparse);
     printMeasurement("all_22_players_commanded", commanded);
-    std::cout << "note=three separate scenarios from identical initial state; sparse workload commands player 1 only; wall-clock only; no allocation attribution; compare on the same machine/build configuration\n";
+    std::cout << "stateful_sequence=each call consumes the previous call's returned MatchState\\n";
+    printMeasurement("neutral_stateful_sequence", neutralSequence);
+    printMeasurement("one_player_stateful_sequence", sparseSequence);
+    printMeasurement("all_22_players_stateful_sequence", commandedSequence);
+    std::cout << "note=reset scenarios restart from identical initial state per call; stateful scenarios advance one evolving match state across calls; sparse workload commands player 1 only; no pitch boundaries, rules, tactical AI, or full-match orchestration; wall-clock only; no allocation attribution; compare on the same machine/build configuration\\n";
     return 0;
 }
