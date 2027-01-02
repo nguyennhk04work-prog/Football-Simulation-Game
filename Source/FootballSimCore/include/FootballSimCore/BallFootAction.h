@@ -26,9 +26,10 @@ struct BallFootActionResult {
     const BallFootActionInput& input
 );
 
-// Sweeps a ball sphere from startPosition to endPosition against a capsule foot
-// proxy with optional linear translation. The action is evaluated at earliest hit;
-// on a miss, the returned ball position is endPosition and velocity is unchanged.
+// Sweeps a ball sphere against a translating capsule foot proxy. With
+// durationSeconds == 0, the original linear start/end sweep is used. With a
+// positive duration, action.ball.velocity and ballAcceleration define an exact
+// constant-acceleration segment; the action is evaluated at the earliest hit.
 struct SweptBallFootActionInput {
     BallActionInput action{};
     Vec3 startPosition{};

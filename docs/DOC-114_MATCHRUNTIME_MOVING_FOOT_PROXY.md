@@ -1,7 +1,7 @@
 # DOC-114 — MatchRuntime Moving Foot Proxy and Piecewise Ball TOI
 
 - **Version:** 0.1.0
-- **Status:** IMPLEMENTED PROTOTYPE — EXACT-HEAD CI PENDING; GAMEPLAY CALIBRATION OPEN
+- **Status:** IMPLEMENTED PROTOTYPE — EXACT-HEAD CI VERIFIED; GAMEPLAY CALIBRATION OPEN
 - **Scope:** Optional caller-authored moving capsule proxy for a single MatchRuntime Kick/Pass/Trap request.
 
 ## Purpose
@@ -32,7 +32,7 @@ Connect the existing swept ball-foot action primitive to MatchRuntime's authorit
 The MatchRuntime regression test covers:
 - A yaw-driven local-offset sweep that reaches a stationary ball after the beginning of the fixed step.
 - A miss that leaves ball velocity and possession unchanged.
-- A ball that first collides with the ground, then contacts the moving foot proxy on a later WorldStep trajectory segment; the test checks pre-impact, post-bounce/pre-foot and post-action segments.
+- A ball that first collides with a static opponent capsule, then contacts the moving foot proxy on a later WorldStep trajectory segment; the test checks the collision event and the post-collision/pre-foot and post-action segments.
 - Prefix/suffix trajectory assembly and Kick possession release.
 
 ## Explicit limitations

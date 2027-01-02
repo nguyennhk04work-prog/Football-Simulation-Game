@@ -1,6 +1,88 @@
-## CURRENT AUTHORITATIVE STATE — CYCLE 54 UPDATE — 2027-01-02
+## CURRENT AUTHORITATIVE STATE — CYCLE 55 UPDATE — 2027-01-02
 
-This block supersedes earlier portfolio/status snapshots below. GitHub is authoritative for live PR/CI state. The active protocol and standing delegation were reread this cycle.
+This block supersedes all earlier live-status snapshots below. GitHub remains authoritative for PR, branch, commit, issue and CI state. The 9-workstream protocol, current default-branch Handoff, and latest delegated decision state were reread before this cycle.
+
+### Strategic objective and hard gates
+- Gameplay-First Playable Football Vertical Slice remains the owner-approved strategy under #374.
+- Active execution order remains Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Experience/Input. Character, Season Card and Artwork streams remain maintenance/evidence-gated unless they directly unblock the playable slice or address critical rights, security, data-loss or provenance risk.
+- UE 5.9 remains HOLD. Career Mode remains DEFERRED.
+- AUD-002 Option 2 remains locked: Sheet 27 is the sole authoritative measurement-definition source; Sheet 36 is non-authoritative duplicate. Controlled V2.3 workbook is unchanged.
+- Sheet 29 gates remain unchanged: G02 CHỜ DUYỆT; G03 CHỜ KIỂM TRA SCHEMA; G04 ĐÃ TẠO ĐỀ XUẤT — CHƯA THỬ; G05–G09 not completed; G10 KHÓA. No OVR/G10 unlock or invented weights.
+- No workstream percentage changes without reproducible product acceptance evidence.
+
+### Live portfolio — refreshed from GitHub on 2027-01-02
+- **35 OPEN, UNMERGED PRs.**
+- **5 Draft:** #348, #358, #361, #365, #375.
+- **30 Ready for review:** all other open PRs, including #382.
+- Review submissions: **0/35**. Inline review threads: **0/35**. Reviews and inline threads were queried for all 35 open PRs; no independent review has been recorded.
+- Open non-PR issues: #351, #352, #353, #354 and #374; all five refreshed and remain open.
+- No PR merged or closed. CI success is not authorization to merge.
+- Existing exact-head workflow inventory was refreshed for the 34 pre-existing PRs. Four pre-existing PRs (#342, #346, #348, #358) returned no PR-event workflow runs at their current heads; #375 has Artwork Validation only and no browser/viewer-specific validation. Existing runs returned for the other pre-existing PR heads were successful.
+- #358 remains Draft and Gate B NOT_ACCEPTED. #375 remains Draft because actual viewer/browser validation is absent.
+- Portfolio progress baseline remains unchanged: 01 AI 45%, 02 Simulation 55%, 03 Character 28%, 04 Season Card 32%, 05 Integration 20%, 06 Tactical 55%, 07 Experience 48%, 08 Artwork 43%, 09 Input 32% (mean 40%).
+
+### Cycle 55 — moving foot proxy and piecewise ball time-of-impact
+- **#382 — MatchRuntime moving foot proxy + piecewise ball TOI** (Ready for review; unmerged): https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/382
+  - Branch: feat/matchruntime-moving-foot-proxy-cycle55.
+  - Base: #381 branch feat/matchruntime-ball-carry-anchor-cycle54 at a62f1f81321e7f7f6377106b6aac39c1bc237455.
+  - Exact tested C++ source head: 39315557dfeae52ef3c6b8f22ba418d945903bd8.
+  - Seven changed files: BallFootAction API/header/implementation, MatchRuntime API/implementation, MatchRuntime tests, README, DOC-114 (plus Handoff updates are docs-only follow-up).
+- Adds optional caller-authored BallFootProxyConfig: player-local XY offset, center height, vertical capsule half-segment and radius. No production foot dimensions, animation timing or calibrated defaults are inferred.
+- SweptBallFootAction retains its linear mode for zero-acceleration segments and uses exact constant-acceleration sphere-vs-translating-capsule CCD for accelerated segments.
+- MatchRuntime performs a no-action WorldStep preflight, scans every positive-duration piecewise ball trajectory segment, selects the earliest foot TOI, replays the prefix to that TOI, applies the action to the prefix's exact ball/player state, and re-simulates the suffix from the post-action velocity.
+- Prefix/suffix contact events and ball trajectory segments are reassembled on the original fixed-step time axis. A WorldStep collision at the same timestamp is resolved before the foot action. If the action player's own ball collision changes its motion before the candidate foot TOI, the action is conservatively deferred rather than using a stale proxy path.
+- Regression coverage: yaw-driven local-offset contact; miss preserves ball velocity and possession; an opponent-capsule collision precedes a later moving-foot contact; prefix/suffix trajectory and possession-release checks.
+- Exact-head C++ Simulation Core run **53257370037 SUCCESS** on GCC, Clang and MSVC. All three compilers report **41/41 CTest passing**. GCC/Clang and MSVC diagnostic simulation benchmarks passed.
+- Exact-head Artwork Validation run **53257370046 SUCCESS**.
+- Correction history is preserved in PR #382: initial nested BallFootActionInput/BallActionInput compile mismatch fixed; the possession test explicitly configures reacquisition cooldown; an unstable ground-contact test was replaced with a deterministic static-opponent-capsule collision scenario. Intermediate failed CI runs were not hidden.
+- **Limits:** this is a kinematic vertical lower-foot/ankle capsule proxy, not skeletal animation, a calibrated foot model, physical dribbling, repeated taps, sole deformation or full football behavior. Proxy geometry and strike/trap parameters remain caller supplied. No gameplay/product acceptance, full-match performance, browser validation or Unreal readiness is claimed.
+- DOC-114: docs/DOC-114_MATCHRUNTIME_MOVING_FOOT_PROXY.md.
+
+### Prior vertical-slice chain — refreshed heads
+- #375 viewer shell — Draft; head 44293f527f623a538db0205a3d1bb06c5b357ed1; no browser/viewer-specific CI.
+- #376 PresentationSnapshot JSON exporter — Ready; head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c.
+- #377 MatchCore public type collision fix — Ready; head ebb5467a3f6082597d0691d466f55caf851a90f3.
+- #378 flexible roster profiles — Ready; head f3600be09d2d94a7d083165930b89e1f12f20076.
+- #379 controlled MatchRuntime debug replay — Ready; head b6d9f0448992f0ad547f7ec081e774b1ca375db6.
+- #380 observer-limited AI 1v1 viewer fixture — Ready; head cf69fc095a7633dea8faf731a532ceada787bfa8.
+- #381 opt-in player-local ball carry anchor — Ready; head a62f1f81321e7f7f6377106b6aac39c1bc237455. C++ run 53253704236 SUCCESS on GCC/Clang/MSVC, 41/41 CTest each; Artwork Validation run 53253704216 SUCCESS.
+- #382 moving foot proxy — Ready; exact tested source head and CI above. No PR in this vertical-slice chain has independent review yet. Keep unmerged and preserve chain order.
+
+### Nine-workstream cycle reconciliation
+1. **AI & Difficulty:** #380 remains a synthetic observer-limited 1v1 path (perception → candidate → command → MatchRuntime). #382 adds a runtime foot-proxy option but is not wired into production AI or calibrated. No production difficulty calibration, real-player behavior ground truth or gameplay acceptance.
+2. **Simulation Core & Performance:** #381 carry anchor and #382 moving foot proxy are implemented as opt-in caller-configured prototypes with exact-head C++ CI. No representative 11v11/full-match performance claim; no physical dribble solver or foot animation.
+3. **Character Visual Production:** no new implementation this cycle. #348/#365 remain Draft; #372 current head CI passes, but topology candidate still lacks rig/anatomy/deformation acceptance.
+4. **Season Card Design:** #351 remains open. 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent visual review remain absent. No feature expansion.
+5. **Project Integration:** #352 remains Gate B NOT_ACCEPTED because second adapter and cross-adapter parity evidence are absent. #375 browser validation remains absent. UE 5.9 HOLD. No new engine integration claim.
+6. **Tactical System Design:** #353 remains open; coordinated team-policy ground truth and adversarial opponent-response traces remain absent. #355/#373 CI passes do not constitute tactical acceptance.
+7. **Game Experience & Player Controls:** no new live control layer or product UI was added. Keep minimum viewer/control needs active only.
+8. **Artwork Discovery & Player Card Automation:** #354 remains open; rights-cleared real-player benchmark, identity ground truth, dual independent reviewers and adjudication metrics remain absent.
+9. **Input Control & Accessibility:** #342/#362 refreshed; advanced chord/accessibility expansion remains deferred until directly required by the playable slice. No new input feature.
+
+### Acceptance issues and blockers
+- #351: 72 real PNG artifacts, per-render provenance/hash manifest and blind independent visual review not delivered.
+- #352: portable adapter Gate B NOT_ACCEPTED; second adapter and cross-adapter parity evidence absent; UE 5.9 remains HOLD.
+- #353: coordinated team-policy and adversarial opponent-response evidence absent.
+- #354: real-player benchmark, rights/provenance and dual-review adjudication absent.
+- #374: strategic pivot remains active; viewer/browser and gameplay acceptance still outstanding.
+
+### Next actionable work
+1. Wire the opt-in moving foot proxy into a controlled synthetic MatchRuntime replay with a verified Kick/Pass contact and export PresentationSnapshot JSON. Keep synthetic fixtures explicitly labelled; do not call them AI gameplay or product acceptance.
+2. Run #375 viewer in an actual browser and validate JSON import, frame playback, pitch scaling and interaction; generic Artwork Validation is not browser validation.
+3. Preserve the current review gate: #382 and the rest of the vertical-slice chain stay unmerged until independent review and exact-head CI/acceptance conditions are satisfied.
+4. Keep #358 Gate B blocked, #375 Draft until browser evidence exists, UE 5.9 HOLD, Career Mode DEFERRED, and all legal/rights/privacy/security gates non-waivable.
+5. Continue maintenance-only refresh for deferred workstreams; do not inflate percentages based on PR count or CI activity.
+
+### Owner delegation and decisions
+- Routine project decisions within delegated authority are OWNER-APPROVED BY STANDING DELEGATION when supported by evidence. #382 is reversible and opt-in; all geometry/impulse parameters are caller-supplied and no production default was introduced.
+- Independent review, exact-head CI, rights/privacy/security, branch protection and product acceptance remain non-waivable.
+- No change to OVR/G10, AI scan/perception constants, tactical weights, difficulty presets, physics-model winner, performance budgets, persistence retention/platform guarantees, player facts, image rights or decoded-output limits.
+
+---
+
+## HISTORICAL SNAPSHOT — CYCLE 54 — SUPERSEDED BY CYCLE 55
+
+This historical snapshot is retained for audit context only. Its live portfolio and next-action statements are superseded by the Cycle 55 authoritative block above.
 
 ### Strategic objective and hard gates
 - Gameplay-First Playable Football Vertical Slice remains the active owner-approved direction under #374.
