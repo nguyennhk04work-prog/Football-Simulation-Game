@@ -5,6 +5,8 @@
 #include "FootballSimCore/PresentationSnapshot.h"
 #include "FootballSimCore/PresentationSnapshotJson.h"
 #include "FootballSimCore/MatchRuntime.h"
+#include "FootballSimCore/MatchRuntimeFrameDriver.h"
+#include "FootballSimCore/EnginePresentationAdapter.h"
 
 #include <algorithm>
 #include <array>
@@ -90,6 +92,13 @@ int main(int argc, char** argv) {
     // Synthetic fixture offset only; this exercises the opt-in kinematic carry anchor.
     runtimeConfig.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
     runtimeConfig.possession.reacquisitionCooldownSeconds = 0.5;
+    constexpr double footLeadAngle = 0.4;
+    runtimeConfig.ballFootProxy = BallFootProxyConfig{
+        {0.6 * std::cos(footLeadAngle), 0.6 * std::sin(footLeadAngle)},
+        0.11, 0.0, 0.1
+    };
+    MatchRuntimeFrameDriver runtimeDriver(state, runtimeConfig);
+    std::uint64_t nextCommandId = 1U;
 
     std::vector<MatchPresentationSnapshot> snapshots;
     snapshots.reserve(31U);
@@ -205,16 +214,9 @@ int main(int argc, char** argv) {
             if (!syntheticKickCompleted && player.id == home.id &&
                 hasPossession && tick >= 30U) {
                 if (!syntheticKickFixtureEnabled) {
-                    // Stop the carry anchor before the strike. The ball keeps its
-                    // last authoritative state while the local foot proxy sweeps
-                    // toward it as the player's heading changes.
-                    runtimeConfig.ballCarryAnchor.reset();
-                    constexpr double footLeadAngle = 0.4;
-                    runtimeConfig.ballFootProxy = BallFootProxyConfig{
-                        {0.6 * std::cos(footLeadAngle),
-                         0.6 * std::sin(footLeadAngle)},
-                        0.11, 0.0, 0.1
-                    };
+                    // The proxy is configured from the start but only receives an
+                    // action at this tick; the frame driver keeps one immutable
+                    // runtime configuration throughout the controlled fixture.
                     syntheticKickFixtureEnabled = true;
                 }
                 command.movement.desiredHeadingRadians = -0.4;
@@ -224,8 +226,22 @@ int main(int argc, char** argv) {
             commands.push_back(command);
         }
 
-        const auto advanced = advanceMatch(
-            state, runtimeConfig.fixedStepSeconds, commands, runtimeConfig);
+        std::vector<TickBoundPlayerCommand> tickCommands;
+        tickCommands.reserve(commands.size());
+        const std::uint64_t targetTick = runtimeDriver.currentTick() + 1U;
+        for (const auto& command : commands) {
+            tickCommands.push_back({
+                nextCommandId++, targetTick, command.playerId,
+                CommandOwner::ArtificialIntelligence, command
+            });
+        }
+        const auto frame = runtimeDriver.advanceFrame(
+            runtimeConfig.fixedStepSeconds, {tickCommands});
+        if (frame.plannedSubsteps != 1U || frame.ticks.size() != 1U) {
+            std::cerr << "Host frame driver did not complete exactly one fixture tick\\n";
+            return 1;
+        }
+        const auto& advanced = frame.ticks.front().advance;
         possessionTransitions += advanced.possessionEvents.size();
         if (!syntheticKickCompleted &&
             std::any_of(advanced.ballActionEvents.begin(), advanced.ballActionEvents.end(),
@@ -236,6 +252,14 @@ int main(int argc, char** argv) {
             syntheticKickCompleted = true;
         }
         state = advanced.state;
+        const auto engineSnapshot = makeEnginePresentationSnapshot(
+            frame.ticks.front().tick, state, PresentationCoordinateConfig{1.0, {}},
+            runtimeConfig.groundHeight);
+        if (engineSnapshot.tick != frame.ticks.front().tick ||
+            engineSnapshot.players.size() != state.players.size()) {
+            std::cerr << "Engine presentation snapshot lost its tick or roster identity\\n";
+            return 1;
+        }
 
         if (tick % 6U == 0U) {
             snapshots.push_back(makePresentationSnapshot(state));
