@@ -286,18 +286,18 @@ MatchAdvanceResult advanceMatch(
     world.ballTrajectory.reserve(config.maxContactIterations + 1U);
 
     bool ballActionConsumed = false;
-    long double remainingSeconds =
+    long double remainingAccumulatorSeconds =
         static_cast<long double>(result.state.accumulatedSeconds);
     const long double fixedStep =
         static_cast<long double>(config.fixedStepSeconds);
     const long double stepTolerance =
         4.0L * static_cast<long double>(std::numeric_limits<double>::epsilon()) *
         fixedStep;
-    while (remainingSeconds + stepTolerance >= fixedStep &&
+    while (remainingAccumulatorSeconds + stepTolerance >= fixedStep &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
-        const long double nextRemainder = remainingSeconds - fixedStep;
-        if (remainingSeconds >= fixedStep &&
-            static_cast<double>(nextRemainder) == static_cast<double>(remainingSeconds)) {
+        const long double nextRemainder = remainingAccumulatorSeconds - fixedStep;
+        if (remainingAccumulatorSeconds >= fixedStep &&
+            static_cast<double>(nextRemainder) == static_cast<double>(remainingAccumulatorSeconds)) {
             throw std::overflow_error("match accumulator cannot represent a fixed-step subtraction");
         }
         proposedMotion.clear();
@@ -774,10 +774,10 @@ MatchAdvanceResult advanceMatch(
             throw std::overflow_error("match clock cannot advance by one fixed step");
         }
         result.state.timeSeconds = nextTimeSeconds;
-        remainingSeconds -= fixedStep;
-        if (remainingSeconds < 0.0L) {
-            if (remainingSeconds >= -stepTolerance) {
-                remainingSeconds = 0.0L;
+        remainingAccumulatorSeconds -= fixedStep;
+        if (remainingAccumulatorSeconds < 0.0L) {
+            if (remainingAccumulatorSeconds >= -stepTolerance) {
+                remainingAccumulatorSeconds = 0.0L;
             } else {
                 throw std::overflow_error("match accumulator remainder became negative");
             }
@@ -785,7 +785,7 @@ MatchAdvanceResult advanceMatch(
         ++result.substepsExecuted;
     }
 
-    result.state.accumulatedSeconds = static_cast<double>(remainingSeconds);
+    result.state.accumulatedSeconds = static_cast<double>(remainingAccumulatorSeconds);
 
     // Duplicate (goal, time) events are removed above, so this total key order
     // does not require stable_sort's temporary allocation.
