@@ -17,7 +17,7 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - Existing progress baseline remains unchanged: 01 AI 45%, 02 Simulation 55%, 03 Character 28%, 04 Season Card 32%, 05 Integration 20%, 06 Tactical 55%, 07 Experience 48%, 08 Artwork 43%, 09 Input 32%.
 
 ### Cycle 54 — Simulation Core ball-follow implementation
-- **#381 — opt-in player-local ball carry anchor** (Ready for review): branch feat/matchruntime-ball-carry-anchor-cycle54; latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`; base #380 branch at `cf69fc095a7633dea8faf731a532ceada787bfa8`. Four source/doc commits plus AI demo/README follow-up; changed files: MatchRuntime public config, MatchRuntime fixed-step integration, MatchRuntime tests, DOC-113, MatchAiViewerDemo and README.
+- **#381 — opt-in player-local ball carry anchor** (Ready for review): branch feat/matchruntime-ball-carry-anchor-cycle54; latest head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`; base #380 branch at `cf69fc095a7633dea8faf731a532ceada787bfa8`. Four source/doc commits plus AI demo/README follow-up; changed files: MatchRuntime public config, MatchRuntime fixed-step integration, MatchRuntime tests, DOC-113, MatchAiViewerDemo, README and this Master Handoff.
 - Adds optional `BallCarryAnchorConfig` to MatchRuntime. When configured and a possession owner exists, the ball is placed at a caller-supplied player-local XY offset rotated by player heading. The runtime derives anchor start/end from current/proposed motion and passes the corresponding velocity through the normal WorldStep. The option is absent by default, preserving prior behavior.
 - A successful existing contact-gated Kick/Pass overrides anchor velocity and releases possession. A missed action does not release possession. Existing possession retention remains authoritative after WorldStep; collisions can displace the ball and end ownership.
 - Anchor geometry is validated against a conservative owner capsule clearance and configured possession retention. Offset remains caller-supplied; no production or calibrated default was introduced.
@@ -31,7 +31,7 @@ This block supersedes earlier portfolio/status snapshots below. GitHub is author
 - Corrected source head `24247727885d1fbc6e965b3de865341cbd6b2b2c`: GCC and Clang Build/Test succeeded, each with 41/41 CTest; MSVC was still running when the branch was advanced with the AI-demo integration.
 - Corrected source head `4e772dcb121641b6d4bd1be49b9ad9a760fa6d44`: C++ Simulation Core run 53253255458 SUCCESS on GCC, Clang and MSVC; all three report 41/41 CTest passing, including MatchRuntime carry-anchor regressions and AI viewer smoke. MSVC diagnostic benchmarks also completed successfully.
 - Exact-source-head Artwork Validation run 53253255440 SUCCESS.
-- Documentation-only Handoff head `e52d69570c416aa32bfadb2ca5ed74eb3b010d46` C++ run 53253358453 SUCCESS on all three compilers; its Artwork Validation run 53253358474 SUCCESS. Latest branch head `f711db674361ae0179b4fbb3b3f0328ce0e682e4` is a further Handoff-only correction; no C++ source changed after the tested head.
+- Documentation-only Handoff head `e52d69570c416aa32bfadb2ca5ed74eb3b010d46` C++ run 53253358453 SUCCESS on all three compilers; its Artwork Validation run 53253358474 SUCCESS. Subsequent Handoff-only commits do not alter C++ source after the tested head.
 - No local build or browser execution was performed through the GitHub connector.
 
 ### Current vertical-slice chain
