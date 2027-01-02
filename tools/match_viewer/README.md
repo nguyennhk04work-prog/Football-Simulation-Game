@@ -5,7 +5,9 @@ A dependency-free browser viewer for inspecting FootballSimCore presentation sna
 ## Current status
 - Viewer UI: implemented as a static HTML file.
 - Input: caller-provided JSON export conforming to the contract below.
-- C++ snapshot JSON serializer and controlled MatchRuntime debug replay executable: implemented.
+- C++ snapshot JSON serializer and controlled MatchRuntime replay executables: implemented.
+- Full-roster 11v11 replay: 31 frames generated through MatchRuntimeFrameDriver and EnginePresentationAdapter.
+- Observer-limited AI 1v1 replay: Carry/Press/Kick fixture runs through MatchRuntimeFrameDriver and the same snapshot export contract.
 - A production host's continuous/live MatchRuntime capture path: NOT YET IMPLEMENTED.
 - AI perception/intent overlays: not yet available in PresentationSnapshot V1.
 - The viewer does not simulate players, synthesize a match, or verify imported-file provenance.
@@ -35,7 +37,7 @@ The producer must obtain data from makePresentationSnapshot(const MatchState&) a
 - ballId, position, velocity, radius from PresentationBallPose
 - possessionPlayerId from the snapshot
 
-The C++ serializer/export API is implemented. A production host can capture snapshots and serialize them; the bundled demo generates a clearly labelled controlled debug fixture. Do not hand-author runtime snapshots and describe them as simulator output. The runtime's default full-match profile remains 11v11. A caller may configure smaller scenario profiles (for example 1v1, 2v2 or 5v5); the presentation snapshot/export contract accepts any roster with at least one player per team.
+The C++ serializer/export API and portable host tick/frame drivers are implemented. The bundled 22-player demo advances the real MatchRuntime through MatchRuntimeFrameDriver, validates the engine-facing value snapshot, and serializes the canonical Core PresentationSnapshot values. It is still a clearly labelled controlled debug fixture with synthetic starting positions and scripted commands; it is not a production live-match capture. Do not hand-author runtime snapshots and describe them as simulator output. The runtime's default full-match profile is 11v11. A caller may configure smaller scenario profiles (for example 1v1, 2v2 or 5v5); the presentation snapshot/export contract accepts any roster with at least one player per team.
 
 ## Visible overlays
 - Team 0 / Team 1 player markers and IDs.
@@ -46,16 +48,29 @@ The C++ serializer/export API is implemented. A production host can capture snap
 
 Not represented: player-player collisions, AI intent/perception, goalkeeper state, referee/rules, finite pitch boundaries, tactical shape semantics or animation.
 
-## Generate a controlled MatchRuntime debug replay
+## Generate the full-roster 22-player host replay
 
-Build the C++ demo target:
+Build and run the C++ demo target:
 
 ```sh
-cmake -S . -B build
+cmake -S . -B build -DFOOTBALLSIM_BUILD_BENCHMARKS=ON
 cmake --build build --target match_viewer_demo
 ./build/match_viewer_demo match_viewer_demo.json
 ```
 
-On a multi-configuration Windows generator, the executable may be under build/Debug; run it with an output path such as .\\match_viewer_demo.json.
+On a multi-configuration Windows generator, the executable may be under build/Release; run it with an output path such as .\\match_viewer_demo.json.
 
-Then open index.html in a browser and load the generated JSON. This scenario starts from synthetic 1v1 positions but advances the real MatchRuntime fixed-step simulation and serializes its PresentationSnapshot values. The file is explicitly marked controlled_debug_fixture. It is a tooling/physics smoke scenario, not AI gameplay, a real player-data match, or product acceptance.
+The demo creates synthetic 11v11 starting positions, then advances 30 render frames with two tick-bound command batches per frame through MatchRuntimeFrameDriver. It validates a 22-player EnginePresentationAdapter snapshot and exports 31 canonical Core PresentationSnapshot frames. The JSON is explicitly marked controlled_debug_fixture. It is a host/runtime/viewer integration smoke, not licensed player data, a production live-match capture, calibrated AI/gameplay or product acceptance.
+
+## Generate the observer-limited AI replay
+
+```sh
+cmake --build build --target match_ai_viewer_demo
+./build/match_ai_viewer_demo match_ai_viewer_demo.json
+```
+
+This 1v1 fixture exercises observer-limited perception, candidate generation, Carry/Press/Kick commands and the portable MatchRuntimeFrameDriver. Its provenance is explicitly observer_limited_ai_fixture. It remains a synthetic AI integration fixture, not production AI acceptance.
+
+## CI evidence artifact
+
+The Chromium viewer workflow publishes an artifact named `pitchs-legends-2d-viewer-22-player-smoke` containing the exact 22-player JSON replay and a browser screenshot. The browser smoke checks 22-player import, playback controls, malformed JSON rejection and duplicate-ID import cleanup.
