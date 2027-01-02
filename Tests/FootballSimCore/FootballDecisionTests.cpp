@@ -1,5 +1,6 @@
 #include "FootballSimCore/FootballDecision.h"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -250,6 +251,46 @@ void passCandidatePredictsReceiverPositionAtArrival() {
     }
 }
 
+void invalidObserverIdentityAndSelfBeliefsAreRejected() {
+    auto c = context();
+    auto invalidActor = c;
+    invalidActor.actor.entityId = 0U;
+    bool rejected = false;
+    try { (void)generateFootballActionCandidates(profile(), invalidActor, {}, config()); }
+    catch (const std::exception&) { rejected = true; }
+    expect(rejected, "zero actor identity is rejected");
+
+    invalidActor = c;
+    invalidActor.actor.teamId = 2U;
+    rejected = false;
+    try { (void)generateFootballActionCandidates(profile(), invalidActor, {}, config()); }
+    catch (const std::exception&) { rejected = true; }
+    expect(rejected, "team IDs outside the two-team match contract are rejected");
+
+    const EntityBelief self{c.actor.entityId, c.actor.teamId,
+        c.actor.position, c.actor.position, {}, c.decisionTimeSeconds, 1.0, true};
+    const auto selfOnly = generateFootballActionCandidates(profile(), c, {self}, config());
+    expect(std::none_of(selfOnly.begin(), selfOnly.end(), [](const auto& option) {
+        return option.intent == FootballIntentType::Pass ||
+            option.intent == FootballIntentType::Press ||
+            option.intent == FootballIntentType::Cover;
+    }), "actor's own perception record is ignored as a receiver or opponent target");
+
+    const EntityBelief invalidTeam{2U, 2U, {20.0, 10.0}, {20.0, 10.0},
+        {}, c.decisionTimeSeconds, 0.9, true};
+    rejected = false;
+    try { (void)generateFootballActionCandidates(profile(), c, {invalidTeam}, config()); }
+    catch (const std::exception&) { rejected = true; }
+    expect(rejected, "beliefs with an invalid team identity are rejected");
+
+    const EntityBelief duplicate{2U, 0U, {20.0, 10.0}, {20.0, 10.0},
+        {}, c.decisionTimeSeconds, 0.9, true};
+    rejected = false;
+    try { (void)generateFootballActionCandidates(profile(), c, {duplicate, duplicate}, config()); }
+    catch (const std::exception&) { rejected = true; }
+    expect(rejected, "duplicate entity IDs cannot create ambiguous candidate ownership");
+}
+
 void invalidContextIsRejected() {
     auto c = context();
     c.attackDirection = {2.0, 0.0};
@@ -265,6 +306,7 @@ int main() {
     candidateBudgetIsEnforced();
     lowConfidenceBeliefsDoNotCreateOptions();
     invalidContextIsRejected();
+    invalidObserverIdentityAndSelfBeliefsAreRejected();
     malformedBeliefIsRejected();
     invalidCandidateConfigIsRejected();
     candidateOrderingIsDeterministic();
