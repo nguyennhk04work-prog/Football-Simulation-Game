@@ -55,6 +55,18 @@ void serializesViewerContractWithStableNumericPrecision() {
            "serialization is deterministic for the same snapshot");
 }
 
+void serializesSmallSidedRuntimeSnapshots() {
+    auto snapshot = makeSnapshot();
+    snapshot.players.resize(2U);
+    snapshot.players[1].teamId = 1U;
+    const auto json = serializePresentationSnapshotJson(snapshot);
+    expect(json.find("\\"playerId\\":1,\\"teamId\\":0") != std::string::npos &&
+           json.find("\\"playerId\\":2,\\"teamId\\":1") != std::string::npos,
+           "1v1 snapshot exports both teams and stable player identities");
+    expect(json.find("\\"playerId\\":3") == std::string::npos,
+           "small-sided export contains only the authoritative roster");
+}
+
 void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
     auto snapshot = makeSnapshot();
     snapshot.possessionPlayerId.reset();
@@ -72,19 +84,20 @@ void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
     expect(rejected, "non-finite player values are rejected before export");
 
     snapshot = makeSnapshot();
-    snapshot.players.pop_back();
+    snapshot.players.erase(snapshot.players.begin() + 11, snapshot.players.end());
     rejected = false;
     try {
         (void)serializePresentationSnapshotJson(snapshot);
     } catch (const std::invalid_argument&) {
         rejected = true;
     }
-    expect(rejected, "incomplete roster is rejected by the current full-match export profile");
+    expect(rejected, "snapshot with one team missing is rejected");
 }
 }  // namespace
 
 int main() {
     serializesViewerContractWithStableNumericPrecision();
+    serializesSmallSidedRuntimeSnapshots();
     serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots();
     if (failures != 0) {
         std::cerr << failures << " presentation snapshot JSON assertion(s) failed\n";
