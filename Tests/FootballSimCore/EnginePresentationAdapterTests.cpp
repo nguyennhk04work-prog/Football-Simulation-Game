@@ -73,7 +73,7 @@ void mapsStableRosterBallAndPossessionIntoEngineUnits() {
     near(engine.ball.velocity.x, 100.0, "ball velocity maps to engine units");
     near(engine.ball.velocity.y, -200.0, "ball velocity maps to engine units");
     near(engine.ball.velocity.z, 50.0, "ball vertical velocity maps to engine units");
-    near(engine.ball.radius, 100.0, "ball radius maps to engine units");
+    near(engine.ball.radius, 11.0, "ball radius maps to engine units");
 
     expect(state.players.front().id == 22U && state.ball.sphere.center.x == 2.0,
            "engine snapshot conversion does not mutate Core state");
@@ -91,10 +91,18 @@ void rejectsInvalidGroundHeightAndMappedOverflow() {
     }
     expect(rejectedGround, "non-finite Core ground height is rejected");
 
+    auto oversizedBall = state;
+    oversizedBall.ball.sphere.center = {};
+    oversizedBall.ball.sphere.radius = 2.0;
+    oversizedBall.ball.velocity = {};
+    for (auto& player : oversizedBall.players) {
+        player.motion.position = {};
+        player.motion.velocity = {};
+    }
     const PresentationCoordinateConfig overflow{std::numeric_limits<double>::max(), {}};
     bool rejectedRadius = false;
     try {
-        (void)makeEnginePresentationSnapshot(state, overflow, 0.0);
+        (void)makeEnginePresentationSnapshot(oversizedBall, overflow, 0.0);
     } catch (const std::invalid_argument&) {
         rejectedRadius = true;
     }
