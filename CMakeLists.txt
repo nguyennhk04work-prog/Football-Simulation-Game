@@ -28,6 +28,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/MatchCore.cpp
     Source/FootballSimCore/src/Goal.cpp
     Source/FootballSimCore/src/PresentationSnapshot.cpp
+    Source/FootballSimCore/src/PresentationSnapshotJson.cpp
     Source/FootballSimCore/src/EngineAdapterContract.cpp
     Source/FootballSimCore/src/MatchSessionPause.cpp
     Source/FootballSimCore/src/TacticalCommand.cpp
@@ -298,6 +299,16 @@ target_compile_options(presentation_snapshot_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME presentation_snapshot_tests COMMAND presentation_snapshot_tests)
+
+add_executable(presentation_snapshot_json_tests
+    Tests/FootballSimCore/PresentationSnapshotJsonTests.cpp
+)
+target_link_libraries(presentation_snapshot_json_tests PRIVATE football_sim_core)
+target_compile_options(presentation_snapshot_json_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME presentation_snapshot_json_tests COMMAND presentation_snapshot_json_tests)
 
 option(FOOTBALLSIM_BUILD_BENCHMARKS "Build diagnostic Simulation Core benchmarks" OFF)
 if(FOOTBALLSIM_BUILD_BENCHMARKS)
