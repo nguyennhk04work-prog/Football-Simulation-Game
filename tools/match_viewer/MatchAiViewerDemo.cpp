@@ -85,6 +85,8 @@ int main(int argc, char** argv) {
     runtimeConfig.maxSubstepsPerAdvance = 1U;
     // Keep this intent-pipeline fixture free of uncalibrated free-flight gravity.
     runtimeConfig.gravityAcceleration = 0.0;
+    // Synthetic fixture offset only; this exercises the opt-in kinematic carry anchor.
+    runtimeConfig.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
 
     std::vector<MatchPresentationSnapshot> snapshots;
     snapshots.reserve(31U);
@@ -225,7 +227,8 @@ int main(int argc, char** argv) {
     std::cout << "AI commands: Carry=" << carryCommands
               << ", Press=" << pressCommands
               << ", possession transitions=" << possessionTransitions << '\n';
-    std::cout << "Synthetic 1v1 fixture only: no production tuning, player data, "
-                 "kick/pass execution or full football rules are implied.\n";
+    std::cout << "Synthetic 1v1 fixture only: kinematic carry anchor uses a fixture offset; "
+                 "no production tuning, physical dribble, kick/pass execution, player data "
+                 "or full football rules are implied.\n";
     return 0;
 }
