@@ -1,14 +1,17 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 48
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 50
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.
-Protocol reread in full this session; latest Master Handoff read before implementation. Refreshed live metadata, exact head/base SHAs, changed-file inventories, review submissions, inline review threads, exact-head pull_request workflow runs and all open repository issues. 25 PRs (#342–#370, excluding unused numbers) are OPEN/UNMERGED. Review submissions 0/25; inline review threads 0/25. Issues #351–#354 remain OPEN.
+Active protocol reread in full. Latest Handoff read before work. Live GitHub state refreshed for all 25 open PRs, exact head/base SHAs, review submissions, inline review threads, exact-head PR-event CI and all open issues. This is the current snapshot; historical entries below are not current status.
 
-### Standing Owner Delegation
-OWNER-APPROVED BY STANDING DELEGATION remains active for routine Owner-authority decisions with substantiated recommendations. Record rationale, alternatives, trade-offs, assumptions, confidence, validation and rollback. Hard gates remain: licensing/privacy, safety/security, platform guarantees, specialist/independent review, CI, branch protection, merge controls, product acceptance and explicit HOLD/DEFERRED gates. Approval is not implementation, test, review, merge or acceptance.
+### Portfolio summary
+- 25 original PRs (#342–#370 excluding unused numbers) remain OPEN/UNMERGED.
+- 21 PRs are marked Ready for review (draft=false); 4 remain draft: #348, #358, #361, #365.
+- Review submissions: 0/25. Inline review threads: 0/25.
+- Four open acceptance issues: #351, #352, #353, #354.
+- PR #371 was closed unmerged as a duplicate/superseded report branch; its report content is already committed on #358. It is not counted among the 25 open PRs.
+- No PR was merged. Do not merge without independent review, exact-head relevant CI, dependency reconciliation and acceptance gates.
 
-### Live portfolio state
-All 25 PRs OPEN and UNMERGED. Review submissions: 0/25. Inline review threads: 0/25. Issues #351–#354 OPEN. Mergeability is metadata only.
-
+### Live PR state — exact heads and bases
 | PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
 |---|---:|---|---|---|---|---|---|
 | #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
@@ -16,28 +19,76 @@ All 25 PRs OPEN and UNMERGED. Review submissions: 0/25. Inline review threads: 0
 | #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
+| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #348 | 03 | characters/verify-whole-face-topology-connectivity | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
-| #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e | #347 branch | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
-| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | No |
-| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | Yes | No |
-| #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | Yes | No |
-| #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | #356 branch | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
-| #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | #342 branch | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | Yes | Yes |
-| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | Yes | No |
-| #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | #357 branch | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | Yes | Yes |
-| #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | #348 branch | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
-| #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | #356 branch | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
-| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
-| #368 | 05 + 02 support | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | Yes | Yes |
-| #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | Yes | Yes |
-| #370 | 05 + 02 support | integration/match-runtime-frame-driver-cycle47 | 53f13e5507a5010da0fc816d8e03db173f1b3b45 | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | Yes | Yes |
+| #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
+| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | Yes |
+| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
+| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
+| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
+| #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | cdd839b4417ad5ab7f31dd9eb6e6f9966aa06145 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
+| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | No | Yes |
+| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | No | Yes |
+| #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
+| #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | No | Yes |
+| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | No | Yes |
+| #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | No | Yes |
+| #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
+| #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | No | Yes |
+| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | No | Yes |
+| #368 | 05 + 02 support | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | No | Yes |
+| #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | No | Yes |
+| #370 | 05 + 02 support | integration/match-runtime-frame-driver-cycle47 | 53f13e5507a5010da0fc816d8e03db173f1b3b45 | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | No | Yes |
 
-Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356, #368→#358, #369→#368 and #370→#369 base SHAs match. Do not blindly rebase/force-push.
+### Exact-head pull_request CI — Cycle 50
+- #342: NOT RUN.
+- #343: Artwork Validation SUCCESS run 53236613909.
+- #344: Artwork Validation SUCCESS run 52903602657.
+- #345: Artwork Validation SUCCESS run 52902530326.
+- #346: NOT RUN.
+- #347: C++ Simulation Core SUCCESS run 52905518925; Artwork Validation SUCCESS run 52905518953.
+- #348: NOT RUN.
+- #349: C++ Simulation Core SUCCESS run 53234938674; Artwork Validation SUCCESS run 53234938664.
+- #350: Artwork Validation SUCCESS run 52929088331.
+- #355: C++ Simulation Core SUCCESS run 53141607523; Artwork Validation SUCCESS run 53141607463.
+- #356: Workstream Acceptance Utilities SUCCESS run 53156006891; Artwork Validation SUCCESS run 53156006723.
+- #357: Artwork Validation SUCCESS run 53097471117.
+- #358: exact-head C++ pull_request NOT RUN. Its current report commit cdd839... is docs-only; Artwork Validation push run 53243321922 SUCCESS. Do not substitute push CI for Gate B/C++ acceptance.
+- #359: C++ Simulation Core SUCCESS run 52935401576; Artwork Validation SUCCESS run 52935401561.
+- #360: C++ Simulation Core SUCCESS run 53134685805; Artwork Validation SUCCESS run 53134685538.
+- #361: Workstream Acceptance Utilities SUCCESS run 53112413352; Artwork Validation SUCCESS run 53112413346.
+- #362: C++ Simulation Core SUCCESS run 52976625909; Artwork Validation SUCCESS run 52976625887.
+- #363: C++ Simulation Core SUCCESS run 53141775948; Artwork Validation SUCCESS run 53141775954.
+- #364: Artwork Validation SUCCESS run 53164296593.
+- #365: Workstream Acceptance Utilities SUCCESS run 53141921070; Artwork Validation SUCCESS run 53141920852.
+- #366: Workstream Acceptance Utilities SUCCESS run 53231502794; Artwork Validation SUCCESS run 53231502829.
+- #367: Artwork Validation SUCCESS run 53241409161.
+- #368: C++ Simulation Core SUCCESS run 53238385483; Artwork Validation SUCCESS run 53238385489.
+- #369: C++ Simulation Core SUCCESS run 53239885914; Artwork Validation SUCCESS run 53239885881.
+- #370: C++ Simulation Core SUCCESS run 53242274570: GCC job 164880130481, Clang job 164880130274, MSVC job 164880130503 all SUCCESS; CTest 42/42 on all three. Artwork Validation SUCCESS run 53242274437.
+
+### Dependency and merge blockers
+- Stale/diverged child bases confirmed with compare_commits: #361 is 5 commits ahead / 13 behind current #356; #362 is 4 ahead / 1 behind current #342; #365 is 8 ahead / 3 behind current #348. Do not blindly overwrite overlapping changes.
+- #368 is 5 commits ahead / 1 behind current #358 after the Gate B report commit; merge base remains old #358 head 525132.... This is a docs-only base advance but still requires deliberate dependency reconciliation before merge.
+- #369→#368 and #370→#369 remain directly based on their current parent heads.
+- #349→#347, #364→#357, #366→#356 remain correctly stacked.
+- No independent reviews/threads on any of the 25 open PRs. Mergeability=true is metadata, not approval.
+
+### Open acceptance issues
+- #351 Season Card: validators #356/#361/#366 green; still missing 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent review of all 72.
+- #352 Integration: PR #358 now contains `docs/gates/GATE_B_PORTABLE_ADAPTER_REPORT.json` (Gate B explicitly NOT_ACCEPTED, second adapter unavailable, missing serialized fixtures/parity/CI NOT_RUN); #368–#370 portable host/tick/presentation work is green; Gate B still blocked on second adapter, canonical fixtures, full negative matrix, cross-adapter parity and exact-head C++ CI.
+- #353 Tactical: #355 exact-head C++/Artwork green; no coordinated team-policy ground-truth or opponent-response/adversarial traces.
+- #354 Artwork: #357/#364 integrity and Windows path-safety validators green; no rights-cleared real-player benchmark, identity ground truth, dual independent reviewers or adjudication metrics.
+All four issues remain OPEN; no acceptance is fabricated.
+
+### Cycle 50 actions completed
+- Reconciled the Cycle 49 #370 head and exact-head C++/Artwork CI; added backlog-mismatch regression test and updated PR #370 body.
+- Marked #347, #355, #356, #357, #359, #360, #362, #363, #364, #366, #367, #368, #369 and #370 Ready for review after exact-head relevant CI passed. #343/#344/#345/#349/#350 were already non-draft. Total 21/25 PRs ready; 4 remain draft for CI/dependency blockers.
+- Added machine-readable Gate B report to #358 branch; closed duplicate PR #371 unmerged because the same report was already committed on #358. Updated #358 description and issue #352 evidence.
+- Added current evidence/blocker comments to issues #351–#354 (comment IDs 8298039160, 8298039648, 8298040184, 8298040605).
+- All 25 PR review submissions remain 0; all 25 inline review threads remain 0. No PR merged.
+- Progress unchanged: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%; portfolio mean 40%.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED.
 
 ### Cycle 49 incremental live-state correction — 2027-01-02
 
