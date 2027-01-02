@@ -454,6 +454,44 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
            "missed moving-foot action preserves possession");
 }
 
+void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[1].motion.position = {0.0, 2.0};
+    state.players[1].inverseMass = 0.0;
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {-2.0, 2.0, 0.9};
+    state.ball.velocity = {100.0, 0.0, 0.0};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {5.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.ballFootProxy = BallFootProxyConfig{{0.0, 2.0}, 0.9, 0.55, 0.35};
+
+    const auto result = advanceMatch(
+        state, 1.0 / 60.0, {{state.players[0].id, {}, action}}, config);
+    const auto opponentContact = std::find_if(
+        result.contactEvents.begin(), result.contactEvents.end(),
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == state.players[1].id;
+        });
+    expect(opponentContact != result.contactEvents.end(),
+           "exact WorldStep/foot TOI tie resolves the authoritative opponent collision");
+    expect(result.ballActionEvents.size() == 1U &&
+           !result.ballActionEvents.front().action.applied,
+           "world-first tie does not apply a foot action to the separating post-impact overlap");
+    expect(result.state.possession.playerId == state.players[0].id,
+           "rejected zero-time separating foot overlap preserves possession");
+}
+
 void testRuntimeKickAppliesOnceAndReleasesPossession() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.5, 0.0, 0.11};
@@ -515,6 +553,7 @@ int main() {
     testSuccessfulKickOverridesCarryAnchorAndReleasesOwner();
     testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
     testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep();
+    testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap();
     testRuntimeKickAppliesOnceAndReleasesPossession();
     testRuntimeMissedPassDoesNotReleasePossession();
     testRuntimeRejectsCompetingBallActions();
