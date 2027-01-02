@@ -263,6 +263,102 @@ void testCommandValidation() {
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");
 }
+
+void testConfiguredCarryAnchorFollowsPlayerTranslation() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[0].movement = {1.0, 2.0, 8.0, 1.0};
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.0, 0.11};
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {{1.0, 0.0}, 0.0, 0.0}}}, config);
+    const auto& owner = result.state.players[0];
+    near(result.state.ball.sphere.center.x - owner.motion.position.x, 0.6,
+         "carry anchor preserves its configured forward offset while the player moves");
+    near(result.state.ball.sphere.center.y - owner.motion.position.y, 0.0,
+         "carry anchor preserves its configured lateral offset");
+    near(result.state.ball.velocity.x, owner.motion.velocity.x,
+         "ball inherits owner translation velocity through the anchor");
+    near(result.state.ball.sphere.center.z, config.groundHeight + result.state.ball.sphere.radius,
+         "carry anchor keeps ball center on the configured ground plane");
+}
+
+void testConfiguredCarryAnchorRotatesWithPlayerHeading() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[0].movement = {0.0, 1.0, 6.2831853071795864769, 1.0};
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.0, 0.11};
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}}}, config);
+    const double expectedHeading = 6.2831853071795864769 / 60.0;
+    const double relativeX = result.state.ball.sphere.center.x -
+        result.state.players[0].motion.position.x;
+    const double relativeY = result.state.ball.sphere.center.y -
+        result.state.players[0].motion.position.y;
+    near(relativeX, 0.6 * std::cos(expectedHeading),
+         "carry anchor rotates its local forward offset with player heading");
+    near(relativeY, 0.6 * std::sin(expectedHeading),
+         "carry anchor rotation produces the expected lateral offset");
+}
+
+void testSuccessfulKickOverridesCarryAnchorAndReleasesOwner() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.0, 0.11};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {2.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+    action.foot = {{0.6, 0.0, 0.11}, {0.6, 0.0, 0.11}, 0.2};
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.possession.reacquisitionCooldownSeconds = 0.5;
+    config.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
+
+    const auto result = advanceMatch(state, 1.0 / 60.0,
+        {{state.players[0].id, {}, action}}, config);
+    expect(result.ballActionEvents.size() == 1U &&
+           result.ballActionEvents.front().action.applied,
+           "foot-contact kick applies while carry anchor is enabled");
+    expect(!result.state.possession.playerId,
+           "successful kick releases possession instead of reattaching the carry anchor");
+    expect(result.state.possession.recentlyReleasedPlayerId == state.players[0].id,
+           "successful kick records the releasing owner");
+    expect(result.state.ball.velocity.x > 0.0,
+           "kick impulse overrides the kinematic carry velocity");
+}
+
+void testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.possession.playerId = state.players[0].id;
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.ballCarryAnchor = BallCarryAnchorConfig{{0.2, 0.0}};
+    throws([&] { (void)advanceMatch(state, 0.0, {}, config); },
+           "carry anchor inside owner capsule clearance is rejected");
+
+    config.ballCarryAnchor = BallCarryAnchorConfig{{2.0, 0.0}};
+    throws([&] { (void)advanceMatch(state, 0.0, {}, config); },
+           "carry anchor outside possession retention radius is rejected");
+}
+
 void testRuntimeKickAppliesOnceAndReleasesPossession() {
     MatchState state = makeState();
     state.ball.sphere.center = {0.5, 0.0, 0.11};
@@ -319,6 +415,10 @@ int main() {
     testClockRejectsFixedStepThatCannotAdvanceRepresentableTime();
     testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup();
     testCommandValidation();
+    testConfiguredCarryAnchorFollowsPlayerTranslation();
+    testConfiguredCarryAnchorRotatesWithPlayerHeading();
+    testSuccessfulKickOverridesCarryAnchorAndReleasesOwner();
+    testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
     testRuntimeKickAppliesOnceAndReleasesPossession();
     testRuntimeMissedPassDoesNotReleasePossession();
     testRuntimeRejectsCompetingBallActions();
