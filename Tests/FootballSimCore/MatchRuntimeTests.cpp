@@ -237,8 +237,7 @@ void testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup() {
            "subnormal inverse mass leaves finite ball velocity");
 }
 
-void testRuntimeRejectsPossessionOwnerOutsideRoster() {
-    MatchState state = makeState();
+void testRuntimeRejectsPossessionOwnerOutsideRoster() {    MatchState state = makeState();
     state.possession.playerId = 999U;
     throws([&] { (void)advanceMatch(state, 0.0, {}); },
            "runtime rejects possession owner outside roster");
@@ -477,8 +476,7 @@ void testMovingFootActionPrecedesAndRecomputesLaterWorldCollision() {
         {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}},
         config);
     const auto laterOpponentContact = std::find_if(
-        result.contactEvents.begin(), result.contactEvents.end(),
-        [&](const WorldContactEvent& event) {
+        result.contactEvents.begin(), result.contactEvents.end(),        [&](const WorldContactEvent& event) {
             return event.target == WorldContactTarget::Player &&
                    event.playerId == state.players[1].id;
         });
@@ -679,6 +677,7 @@ int main() {
     testSuccessfulKickOverridesCarryAnchorAndReleasesOwner();
     testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
     testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep();
+    testMovingFootActionPrecedesAndRecomputesLaterWorldCollision();
     testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap();
     testRuntimeKickAppliesOnceAndReleasesPossession();
     testRuntimeMissedPassDoesNotReleasePossession();
