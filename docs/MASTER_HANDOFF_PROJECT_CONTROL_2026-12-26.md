@@ -58,7 +58,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #364 Artwork Validation SUCCESS run 53164296593.
 - #365 Workstream Acceptance Utilities SUCCESS run 53141921070; Artwork Validation SUCCESS run 53141920852.
 - #366 Workstream Acceptance Utilities SUCCESS run 53231502794; Artwork Validation SUCCESS run 53231502829.
-- #367 updated readiness document exact head 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c: Artwork Validation run 53241409161 IN_PROGRESS at latest refresh; no C++/Gate B run.
+- #367 updated readiness document exact head 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c: Artwork Validation run 53241409161 SUCCESS (job 164877318941); no C++/Gate B run.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core SUCCESS run 53238385483, GCC/Clang/MSVC each CTest 40/40; Artwork Validation SUCCESS run 53238385489.
 - #369 exact head 0b92dc4041b405c8daacb38b0e8da6c1ea35264d: C++ Simulation Core SUCCESS run 53239885914, GCC/Clang/MSVC all jobs SUCCESS; Artwork Validation SUCCESS run 53239885881.
 - #370 exact head d5f1f098f591b339e1e1c1eaccfcedb6228096a3: Artwork Validation SUCCESS run 53240676806. C++ Simulation Core SUCCESS run 53240676807: GCC job 164874976896, Clang job 164874976574 and MSVC job 164874976923 all SUCCESS; each CTest 42/42. New match_runtime_frame_driver_tests passed as test 30/42 on all three compilers. MSVC Configure/Build/diagnostic benchmark/Test all SUCCESS.
@@ -80,7 +80,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - PR #370 created OPEN/DRAFT/UNMERGED, head d5f1f098f591b339e1e1c1eaccfcedb6228096a3, base #369 exact head 0b92dc4041b405c8daacb38b0e8da6c1ea35264d, 4 changed files, 324 additions, mergeable metadata true, 0 reviews, 0 inline threads.
 - Exact-head Artwork Validation run 53240676806 SUCCESS. Exact-head C++ run 53240676807 SUCCESS: GCC job 164874976896, Clang job 164874976574 and MSVC job 164874976923 all SUCCESS, each CTest 42/42; match_runtime_frame_driver_tests passed as test 30/42 on all three. MSVC Configure/Build/diagnostic benchmark/Test all SUCCESS.
 - Updated PR #370 description with exact-head CI status and issue #352 comments 8297646795 and 8297678163.
-- Updated PR #367 readiness specification to reflect #369 tick-aligned snapshots and #370 host frame scheduling; PR #367 exact head is now 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c and Artwork Validation run 53241409161 was IN_PROGRESS at latest refresh.
+- Updated PR #367 readiness specification to reflect #369 tick-aligned snapshots and #370 host frame scheduling; exact-head Artwork Validation run 53241409161 SUCCESS (job 164877318941).
 - This is portable host orchestration, not an Unreal module or engine test. No UBT/Automation/PIE/packaged build. UE 5.9 remains HOLD.
 
 **Stream 05 + 02 — parent #369 CI completion**
