@@ -310,6 +310,15 @@ target_compile_options(presentation_snapshot_json_tests PRIVATE
 )
 add_test(NAME presentation_snapshot_json_tests COMMAND presentation_snapshot_json_tests)
 
+add_executable(match_viewer_demo
+    tools/match_viewer/MatchViewerDemo.cpp
+)
+target_link_libraries(match_viewer_demo PRIVATE football_sim_core)
+target_compile_options(match_viewer_demo PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+
 option(FOOTBALLSIM_BUILD_BENCHMARKS "Build diagnostic Simulation Core benchmarks" OFF)
 if(FOOTBALLSIM_BUILD_BENCHMARKS)
     add_executable(match_runtime_benchmark
