@@ -25,7 +25,8 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 
 ## Quản lý và nguồn thông tin chính thức
 - [Quy chế quản lý dự án](docs/QUY_CHE_QUAN_LY_DU_AN.md)
-- [Project Working Protocol — quy tắc triển khai đang có hiệu lực](docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md)\n- [Master Handoff — trạng thái và điểm tiếp tục mới nhất](docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md)
+- [Project Working Protocol — quy tắc triển khai đang có hiệu lực](docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md)
+- [Master Handoff — trạng thái và điểm tiếp tục mới nhất](docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md)
 - [Sổ đăng ký quyết định](docs/SO_DANG_KY_QUYET_DINH.md)
 - [Quy chuẩn mã định danh, trạng thái và phiên bản](docs/QUY_CHUAN_MA_VA_PHAN_LOAI.md)
 - [Nhật ký thay đổi](docs/NHAT_KY_THAY_DOI.md)
@@ -45,6 +46,12 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - Build/test nhanh bằng CMake: `cmake -S . -B build`, `cmake --build build`, `ctest --test-dir build --output-on-failure`.
 - CI build/test: [C++ Simulation Core](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/workflows/cpp-core-tests.yml).
 - Slice hiện tại có tích phân chuyển động, heading/turn-rate, braking, ball free-flight/ground impact, rolling resistance, sphere/capsule contact, swept CCD với capsule tịnh tiến, kick/pass/trap contact gate và swept ball-player normal/friction response. Đây vẫn là các primitive độc lập; chưa phải world collision manager, Unreal project hoặc gameplay hoàn chỉnh. Xem DOC-075 đến DOC-086 trong danh mục tài liệu.
+
+## Gameplay-first debug viewer
+
+- Mở tools/match_viewer/index.html bằng trình duyệt và nạp JSON snapshot/replay theo hợp đồng trong tools/match_viewer/README.md.
+- Tạo controlled 1v1 MatchRuntime debug replay bằng target match_viewer_demo; xem hướng dẫn trong tools/match_viewer/README.md.
+- Replay demo dùng vị trí/command khởi tạo tổng hợp, nhưng các frame được tạo từ MatchRuntime thật; không phải AI gameplay hoặc product acceptance.
 
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
