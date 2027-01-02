@@ -23,6 +23,8 @@ add_library(football_sim_core
     Source/FootballSimCore/src/BallInteraction.cpp
     Source/FootballSimCore/src/BallPossession.cpp
     Source/FootballSimCore/src/MatchRuntime.cpp
+    Source/FootballSimCore/src/MatchRuntimeTickDriver.cpp
+    Source/FootballSimCore/src/MatchRuntimeFrameDriver.cpp
     Source/FootballSimCore/src/BallFootAction.cpp
     Source/FootballSimCore/src/WorldStep.cpp
     Source/FootballSimCore/src/MatchCore.cpp
@@ -30,6 +32,7 @@ add_library(football_sim_core
     Source/FootballSimCore/src/PresentationSnapshot.cpp
     Source/FootballSimCore/src/PresentationSnapshotJson.cpp
     Source/FootballSimCore/src/EngineAdapterContract.cpp
+    Source/FootballSimCore/src/EnginePresentationAdapter.cpp
     Source/FootballSimCore/src/MatchSessionPause.cpp
     Source/FootballSimCore/src/TacticalCommand.cpp
     Source/FootballSimCore/src/ReplayPlaybackController.cpp
@@ -217,7 +220,6 @@ target_compile_options(ball_surface_config_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
 add_test(NAME ball_surface_config_tests COMMAND ball_surface_config_tests)
-
 add_executable(match_core_tests
     Tests/FootballSimCore/MatchCoreTests.cpp
 )
@@ -396,6 +398,36 @@ target_compile_options(engine_adapter_contract_tests PRIVATE
 )
 add_test(NAME engine_adapter_contract_tests COMMAND engine_adapter_contract_tests)
 
+add_executable(match_runtime_tick_driver_tests
+    Tests/FootballSimCore/MatchRuntimeTickDriverTests.cpp
+)
+target_link_libraries(match_runtime_tick_driver_tests PRIVATE football_sim_core)
+target_compile_options(match_runtime_tick_driver_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_runtime_tick_driver_tests COMMAND match_runtime_tick_driver_tests)
+
+add_executable(engine_presentation_adapter_tests
+    Tests/FootballSimCore/EnginePresentationAdapterTests.cpp
+)
+target_link_libraries(engine_presentation_adapter_tests PRIVATE football_sim_core)
+target_compile_options(engine_presentation_adapter_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME engine_presentation_adapter_tests COMMAND engine_presentation_adapter_tests)
+
+add_executable(match_runtime_frame_driver_tests
+    Tests/FootballSimCore/MatchRuntimeFrameDriverTests.cpp
+)
+target_link_libraries(match_runtime_frame_driver_tests PRIVATE football_sim_core)
+target_compile_options(match_runtime_frame_driver_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
+)
+add_test(NAME match_runtime_frame_driver_tests COMMAND match_runtime_frame_driver_tests)
+
 add_executable(match_replay_integration_tests
     Tests/FootballSimCore/MatchReplayIntegrationTests.cpp
 )
@@ -438,7 +470,6 @@ target_compile_options(match_runtime_sustained_contact_replay_tests PRIVATE
 )
 add_test(NAME match_runtime_sustained_contact_replay_tests
     COMMAND match_runtime_sustained_contact_replay_tests)
-
 add_executable(football_ai_multi_phase_observation_scenario_tests
     Tests/FootballSimCore/FootballAiMultiPhaseObservationScenarioTests.cpp
 )
@@ -520,4 +551,3 @@ target_compile_options(tactical_command_runtime_integration_tests PRIVATE
 )
 add_test(NAME tactical_command_runtime_integration_tests
     COMMAND tactical_command_runtime_integration_tests)
-
