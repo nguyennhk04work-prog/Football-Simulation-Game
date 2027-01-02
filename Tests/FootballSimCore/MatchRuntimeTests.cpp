@@ -197,8 +197,7 @@ void testRestingBallRemainsSupportedAcrossConsecutiveFixedSteps() {
     MatchState state = makeState();
     state.ball.sphere.center = {100.0, 100.0, state.ball.sphere.radius};
     state.ball.velocity = {1.0, 0.0, 0.0};
-    const auto result = advanceMatch(state, 2.0 / 60.0, {});
-    expect(result.substepsExecuted == 2U,
+    const auto result = advanceMatch(state, 2.0 / 60.0, {});    expect(result.substepsExecuted == 2U,
            "runtime executes consecutive steps while ball rests on the pitch");
     near(result.state.ball.sphere.center.z, state.ball.sphere.radius,
          "ground support prevents gravity from pushing a resting ball into the plane");
@@ -397,7 +396,6 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
         expect(result.ballTrajectory.back().startTimeSeconds > 0.0,
                "post-impact trajectory starts at the swept contact time");
     }
-
     MatchState bouncedState = makeScenarioState(1U, 1U);
     bouncedState.players[0].motion.velocity = {-20.0, 0.0};
     bouncedState.players[0].movement = {0.0, 20.0, 0.0, 0.0};
@@ -525,6 +523,84 @@ void testRuntimeMissedPassDoesNotReleasePossession() {
     const auto result = advanceMatch(state, 1.0 / 60.0, {{state.players.front().id, {}, action}});
     expect(result.ballActionEvents.size() == 1U && !result.ballActionEvents.front().action.applied, "missed pass is retained as rejected attempt");
     expect(result.state.possession.playerId == state.players.front().id, "missed pass does not release possession");
+}
+
+void testMovingFootSchedulerIsDeterministicAcrossAdvancePartitioning() {
+    MatchState initial = makeScenarioState(1U, 1U);
+    initial.players[0].movement = {0.0, 0.0, 8.0, 0.0};
+    initial.possession.playerId = initial.players[0].id;
+    initial.ball.sphere.center = {0.6, 0.22, 0.11};
+    initial.ball.velocity = {};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {2.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 2U;
+    config.gravityAcceleration = 0.0;
+    config.possession.reacquisitionCooldownSeconds = 0.5;
+    config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.11, 0.0, 0.1};
+
+    const MatchPlayerCommand kickCommand{
+        initial.players[0].id, {{}, 1.5707963267948966192, 0.0}, action
+    };
+    const MatchPlayerCommand moveOnlyCommand{
+        initial.players[0].id, {{}, 1.5707963267948966192, 0.0}, std::nullopt
+    };
+    const double twoSteps = 2.0 * config.fixedStepSeconds;
+
+    const auto combined = advanceMatch(initial, twoSteps, {kickCommand}, config);
+    const auto first = advanceMatch(initial, config.fixedStepSeconds, {kickCommand}, config);
+    const auto partitioned = advanceMatch(
+        first.state, config.fixedStepSeconds, {moveOnlyCommand}, config);
+
+    expect(combined.substepsExecuted == 2U &&
+           first.substepsExecuted == 1U &&
+           partitioned.substepsExecuted == 1U,
+           "combined and partitioned calls execute the same fixed-step count");
+    expect(combined.ballActionEvents.size() == 1U &&
+           combined.ballActionEvents.front().action.applied &&
+           first.ballActionEvents.size() == 1U &&
+           first.ballActionEvents.front().action.applied &&
+           partitioned.ballActionEvents.empty(),
+           "a kick is consumed once at the same first-step boundary under either partition");
+
+    near(combined.state.timeSeconds, partitioned.state.timeSeconds,
+         "partitioned scheduler preserves match clock");
+    near(combined.state.ball.sphere.center.x, partitioned.state.ball.sphere.center.x,
+         "partitioned scheduler preserves final ball X");
+    near(combined.state.ball.sphere.center.y, partitioned.state.ball.sphere.center.y,
+         "partitioned scheduler preserves final ball Y");
+    near(combined.state.ball.sphere.center.z, partitioned.state.ball.sphere.center.z,
+         "partitioned scheduler preserves final ball Z");
+    near(combined.state.ball.velocity.x, partitioned.state.ball.velocity.x,
+         "partitioned scheduler preserves final ball velocity X");
+    near(combined.state.ball.velocity.y, partitioned.state.ball.velocity.y,
+         "partitioned scheduler preserves final ball velocity Y");
+    near(combined.state.players[0].motion.position.x,
+         partitioned.state.players[0].motion.position.x,
+         "partitioned scheduler preserves owner position X");
+    near(combined.state.players[0].motion.position.y,
+         partitioned.state.players[0].motion.position.y,
+         "partitioned scheduler preserves owner position Y");
+    near(combined.state.players[0].motion.headingRadians,
+         partitioned.state.players[0].motion.headingRadians,
+         "partitioned scheduler preserves owner heading");
+    expect(combined.state.possession.playerId == partitioned.state.possession.playerId &&
+           combined.state.possession.recentlyReleasedPlayerId ==
+               partitioned.state.possession.recentlyReleasedPlayerId,
+           "partitioned scheduler preserves possession and release identity");
+    expect(combined.contactEvents.size() ==
+               first.contactEvents.size() + partitioned.contactEvents.size(),
+           "partitioned scheduler preserves world-contact event count");
+    if (!combined.contactEvents.empty() && !partitioned.contactEvents.empty()) {
+        near(combined.contactEvents.back().timeSeconds,
+             partitioned.contactEvents.back().timeSeconds,
+             "partitioned scheduler preserves final world-contact timestamp");
+    }
 }
 
 void testRuntimeRejectsCompetingBallActions() {
