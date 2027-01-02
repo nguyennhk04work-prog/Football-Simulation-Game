@@ -47,6 +47,10 @@ void serializesOrderedSnapshotSequenceWithExplicitProvenanceKind() {
            "sequence marks controlled synthetic debug fixtures explicitly");
     expect(json.find("\"frames\":[") != std::string::npos,
            "sequence exports viewer frames");
+    const auto aiJson = serializePresentationSnapshotSequenceJson(
+        frames, PresentationSnapshotSequenceKind::ObserverLimitedAiFixture);
+    expect(aiJson.find("\"scenarioType\":\"observer_limited_ai_fixture\"") != std::string::npos,
+           "sequence distinguishes observer-limited AI fixtures from manual debug fixtures");
     expect(json.find("\"timeSeconds\":12.516") != std::string::npos,
            "sequence preserves the later frame timestamp");
 
