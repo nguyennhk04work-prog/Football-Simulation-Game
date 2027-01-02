@@ -146,3 +146,29 @@ No gate is implicitly passed by this document. The current state remains **desig
 5. Whether profile export/import is in scope for the first persistence release.
 
 Until these decisions are reviewed, do not implement guessed product behavior or claim durable persistence is complete.
+
+
+## 12. Project Control P0 decisions — 2027-01-02
+
+**Status: OWNER-APPROVED BY STANDING DELEGATION.** These are reversible project defaults for the portable contract. They do not assert that any platform provides the required filesystem guarantees, and they do not pass P2–P5.
+
+| Decision | Selected default | Rationale / trade-off |
+|---|---|---|
+| Retention | Keep exactly the current committed generation and its one committed predecessor. | Smallest useful recovery window; bounds storage and garbage collection. A longer history can be added later without changing the envelope. |
+| Global/Profile store | Use the same envelope, digest, manifest and CAS protocol, with distinct typed namespaces. | Reduces duplicated persistence logic while preserving isolation. Match scope remains session-only. |
+| Payload digest | SHA-256 over the exact serialized PLSETTINGS payload bytes. | Widely implemented and deterministic; detects accidental corruption but is not authentication. |
+| Generation | Unsigned 64-bit monotonically increasing generation per namespace; overflow is a hard error. | Provides explicit CAS/recovery ordering without timestamp dependence. Never wrap or infer order from filenames. |
+| Recovery | Automatically recover from the one recorded predecessor only when the current committed generation is invalid and the predecessor is fully valid. Preserve all bytes and return NoRecoverableSnapshot or RecoveryAmbiguous otherwise; never reset to defaults. | Deterministic and least-surprise for a single unambiguous recovery path. Ambiguity remains explicit. |
+| Profile import/export | Out of scope for the first persistence slice. | Avoids introducing an unreviewed portability, identity-transfer or privacy contract. |
+| Concurrency | Require namespace-scoped inter-process serialization around read-current / compare / allocate / publish / manifest replace. | In-process locking alone cannot protect concurrent game instances. |
+| Unsupported durability | If a platform cannot demonstrate the required file flush, atomic replace and directory metadata durability, return UnsupportedDurability (or a separately named weaker status); do not report Saved. | Prevents overstating platform guarantees. |
+
+### Validation and rollback
+
+- **Assumptions:** the initial supported local-store implementation can expose a stable opaque namespace and an inter-process lock; no cloud/account identity is needed.
+- **Confidence:** high for the portable protocol defaults; low/undetermined for platform-specific atomicity and crash guarantees until measured and documented per target.
+- **Validation:** unit-test envelope framing, SHA-256, monotonic generation, CAS conflict preservation, recovery selection and error paths; then run process-crash/failure-injection tests on every supported platform before claiming durable acceptance.
+- **Rollback:** these choices are isolated in the storage boundary. Before any persisted production data exists, changing retention or recovery UX requires only a contract/version update. After data exists, migration must preserve both committed generations and must never silently discard user settings.
+- **Still not approved by evidence:** specific OS/API implementation, directory-flush guarantees, permission model, profile identity provisioning, user-facing recovery UI, and platform release acceptance. Those remain P2–P5 gates.
+
+These defaults authorize the next platform-independent interface slice only. They do not authorize guessed filesystem code or a claim of durable persistence.
