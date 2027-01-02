@@ -43,11 +43,12 @@ MatchState makeState() {
     return state;
 }
 
-void mapsStableRosterBallAndPossessionIntoEngineUnits() {
+void mapsTickRosterBallAndPossessionIntoEngineUnits() {
     const MatchState state = makeState();
     const PresentationCoordinateConfig coordinates{100.0, {1000.0, -2000.0, 50.0}};
-    const auto engine = makeEnginePresentationSnapshot(state, coordinates, -0.25);
+    const auto engine = makeEnginePresentationSnapshot(42U, state, coordinates, -0.25);
 
+    expect(engine.tick == 42U, "fixed-step tick identity is preserved");
     expect(engine.players.size() == 22U, "engine snapshot contains all 22 players");
     expect(engine.players.front().playerId == 1U &&
            engine.players.back().playerId == 22U,
@@ -85,7 +86,7 @@ void rejectsInvalidGroundHeightAndMappedOverflow() {
     bool rejectedGround = false;
     try {
         (void)makeEnginePresentationSnapshot(
-            state, coordinates, std::numeric_limits<double>::infinity());
+            1U, state, coordinates, std::numeric_limits<double>::infinity());
     } catch (const std::invalid_argument&) {
         rejectedGround = true;
     }
@@ -102,7 +103,7 @@ void rejectsInvalidGroundHeightAndMappedOverflow() {
     const PresentationCoordinateConfig overflow{std::numeric_limits<double>::max(), {}};
     bool rejectedRadius = false;
     try {
-        (void)makeEnginePresentationSnapshot(oversizedBall, overflow, 0.0);
+        (void)makeEnginePresentationSnapshot(2U, oversizedBall, overflow, 0.0);
     } catch (const std::invalid_argument&) {
         rejectedRadius = true;
     }
@@ -112,7 +113,7 @@ void rejectsInvalidGroundHeightAndMappedOverflow() {
 }  // namespace
 
 int main() {
-    mapsStableRosterBallAndPossessionIntoEngineUnits();
+    mapsTickRosterBallAndPossessionIntoEngineUnits();
     rejectsInvalidGroundHeightAndMappedOverflow();
     if (failures != 0) {
         std::cerr << failures << " EnginePresentationAdapter test(s) failed\n";
