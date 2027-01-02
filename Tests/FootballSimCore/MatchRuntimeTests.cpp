@@ -217,8 +217,7 @@ void testRuntimeAcquiresPossessionAndEmitsFirstTouchEvent() {
            "runtime emits one possession transition event");
     expect(result.possessionEvents.front().event == PossessionEventType::Acquired,
            "runtime reports possession acquisition");
-    near(result.state.ball.velocity.x, 0.0,
-         "first touch adjusts ball velocity to the receiving player");
+    near(result.state.ball.velocity.x, 0.0,         "first touch adjusts ball velocity to the receiving player");
 }
 
 void testClockRejectsFixedStepThatCannotAdvanceRepresentableTime() {
@@ -437,8 +436,7 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     missState.players[0].movement = {0.0, 0.0, 8.0, 0.0};
     missState.possession.playerId = missState.players[0].id;
     missState.ball.sphere.center = {0.6, 0.4, 0.11};
-    missState.ball.velocity = {};
-    const auto miss = advanceMatch(missState, 1.0 / 60.0,
+    missState.ball.velocity = {};    const auto miss = advanceMatch(missState, 1.0 / 60.0,
         {{missState.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}}, config);
     expect(miss.ballActionEvents.size() == 1U &&
            !miss.ballActionEvents.front().contact &&
@@ -448,6 +446,58 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
          "missed moving-foot action leaves ball velocity unchanged");
     expect(miss.state.possession.playerId == missState.players[0].id,
            "missed moving-foot action preserves possession");
+}
+
+void testMovingFootActionPrecedesAndRecomputesLaterWorldCollision() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[0].movement = {0.0, 0.0, 8.0, 0.0};
+    state.players[1].motion.position = {1.1, 0.205};
+    state.players[1].inverseMass = 0.0;
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.205, 0.9};
+    state.ball.velocity = {};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {100.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.maxContactIterations = 8U;
+    config.gravityAcceleration = 0.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.possession.reacquisitionCooldownSeconds = 0.5;
+    config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.9, 0.0, 0.1};
+
+    const auto result = advanceMatch(
+        state, config.fixedStepSeconds,
+        {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}},
+        config);
+    const auto laterOpponentContact = std::find_if(
+        result.contactEvents.begin(), result.contactEvents.end(),
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == state.players[1].id;
+        });
+
+    expect(result.ballActionEvents.size() == 1U &&
+           result.ballActionEvents.front().contact.has_value() &&
+           result.ballActionEvents.front().action.applied,
+           "moving-foot kick applies before the later WorldStep opponent collision");
+    expect(laterOpponentContact != result.contactEvents.end(),
+           "post-kick remainder is resimulated and detects the later opponent collision");
+    if (laterOpponentContact != result.contactEvents.end()) {
+        expect(laterOpponentContact->timeSeconds > 0.0,
+               "later opponent collision retains its original fixed-step timestamp");
+    }
+    expect(result.state.ball.velocity.x < 0.0,
+           "later WorldStep collision responds to the post-kick ball velocity");
+    expect(!result.state.possession.playerId &&
+           result.state.possession.recentlyReleasedPlayerId == state.players[0].id,
+           "kick releases possession once before the later collision is resolved");
 }
 
 void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
