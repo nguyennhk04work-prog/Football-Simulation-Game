@@ -26,6 +26,19 @@ try {
   assert.equal(await page.locator("#play").isDisabled(), false);
   assert.equal((await page.locator("#players").textContent()).trim(), "22");
 
+  await page.locator("#timeline").evaluate((input) => {
+    input.value = "15";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.screenshot({
+    path: "build/match_viewer_full_roster.png",
+    fullPage: true,
+  });
+  await page.locator("#timeline").evaluate((input) => {
+    input.value = "0";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
   const canvasState = await page.locator("#pitch").evaluate((canvas) => {
     const context = canvas.getContext("2d");
     return {
