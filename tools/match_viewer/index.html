@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:min(66vh,680px);min-height:360px;backgrou
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id),canvas=$("pitch"),ctx=canvas.getContext("2d");
-let frames=[],index=0,playing=false,lastTick=0,tickAccumulator=0,activeBounds=null;
+let frames=[],index=0,playing=false,lastTick=0,tickAccumulator=0,activeBounds=null,drawPitchMarkings=false;
 const finite=n=>typeof n==="number"&&Number.isFinite(n);
 function validateFrame(f){
  if(!f||!finite(f.timeSeconds)||!Array.isArray(f.players)||!f.ball)throw Error("Frame needs timeSeconds, players[] and ball.");
@@ -35,7 +35,15 @@ function normalize(data){
  const list=Array.isArray(data.frames)?data.frames:[data.snapshot||data];if(!list.length)throw Error("No frames found.");list.forEach(validateFrame);
  for(let i=1;i<list.length;i++)if(list[i].timeSeconds<=list[i-1].timeSeconds)throw Error("Frame times must be strictly increasing.");
  const b=data.pitchBounds;if(b&&!(finite(b.minX)&&finite(b.maxX)&&finite(b.minY)&&finite(b.maxY)&&b.maxX>b.minX&&b.maxY>b.minY))throw Error("pitchBounds must contain finite increasing min/max values.");
- return {list,bounds:b||null};
+ let viewBounds=b||null;
+ if(!viewBounds){
+  const xs=[],ys=[];
+  for(const frame of list){for(const player of frame.players){xs.push(player.position.x);ys.push(player.position.y);}xs.push(frame.ball.position.x);ys.push(frame.ball.position.y);}
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const dx=Math.max(10,maxX-minX),dy=Math.max(10,maxY-minY);
+  viewBounds={minX:minX-dx*.2,maxX:maxX+dx*.2,minY:minY-dy*.2,maxY:maxY+dy*.2};
+ }
+ return {list,bounds:viewBounds,explicitPitchBounds:!!b,scenarioType:data.scenarioType||"unspecified"};
 }
 function setStatus(message){$("status").textContent=message;}
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
@@ -45,7 +53,7 @@ function draw(){
  if(!frames.length){ctx.fillStyle="#d5e4d8";ctx.font="16px system-ui";ctx.textAlign="center";ctx.fillText("Load a PresentationSnapshot JSON file",w/2,h/2);return;}
  const f=frames[index],b=boundsFor(f),pad=28,scale=Math.min((w-2*pad)/(b.maxX-b.minX),(h-2*pad)/(b.maxY-b.minY)),pw=(b.maxX-b.minX)*scale,ph=(b.maxY-b.minY)*scale,ox=(w-pw)/2,oy=(h-ph)/2,pt=(x,y)=>({x:ox+(x-b.minX)*scale,y:oy+(b.maxY-y)*scale});
  ctx.strokeStyle="#b7d3bf";ctx.lineWidth=2;ctx.strokeRect(ox,oy,pw,ph);
- if(activeBounds){ctx.beginPath();ctx.moveTo(ox+pw/2,oy);ctx.lineTo(ox+pw/2,oy+ph);ctx.stroke();ctx.beginPath();ctx.arc(ox+pw/2,oy+ph/2,Math.min(pw,ph)*.11,0,Math.PI*2);ctx.stroke();}
+ if(drawPitchMarkings){ctx.beginPath();ctx.moveTo(ox+pw/2,oy);ctx.lineTo(ox+pw/2,oy+ph);ctx.stroke();ctx.beginPath();ctx.arc(ox+pw/2,oy+ph/2,Math.min(pw,ph)*.11,0,Math.PI*2);ctx.stroke();}
  for(const p of f.players){const q=pt(p.position.x,p.position.y),team=p.teamId===0?"#f3f6f4":"#f0bd57",radius=Math.max(5,Math.min(12,scale*.42));
  ctx.strokeStyle=p.playerId===f.possessionPlayerId?"#a8e063":"#26372d";ctx.lineWidth=p.playerId===f.possessionPlayerId?3:1;ctx.beginPath();ctx.arc(q.x,q.y,radius+3,0,Math.PI*2);ctx.stroke();ctx.fillStyle=team;ctx.beginPath();ctx.arc(q.x,q.y,radius,0,Math.PI*2);ctx.fill();
  const vx=p.velocity.x,vy=p.velocity.y,mag=Math.hypot(vx,vy);if(mag>1e-8){const len=Math.min(36,Math.max(8,mag*scale*.35)),ex=q.x+vx/mag*len,ey=q.y-vy/mag*len;ctx.strokeStyle=team;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(ex,ey);ctx.stroke();}
@@ -56,6 +64,6 @@ function draw(){
 function selectFrame(i){index=Math.max(0,Math.min(frames.length-1,i));draw();}
 function stop(){playing=false;lastTick=0;}
 function tick(now){if(!playing)return;if(!lastTick)lastTick=now;const elapsed=(now-lastTick)/1000;lastTick=now;const next=frames[index+1];if(next){tickAccumulator+=elapsed;const duration=next.timeSeconds-frames[index].timeSeconds;if(tickAccumulator>=duration){tickAccumulator=0;index++;draw();}}else stop();if(playing)requestAnimationFrame(tick);}
-$("file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;stop();try{const parsed=normalize(JSON.parse(await file.text()));frames=parsed.list;activeBounds=parsed.bounds;index=0;tickAccumulator=0;$("timeline").max=String(frames.length-1);$("timeline").disabled=frames.length<2;["play","pause","prev","next"].forEach(id=>$(id).disabled=frames.length<2);setStatus("Loaded "+frames.length+" frame(s) from "+file.name+". Source label is not independently verified.");draw();}catch(err){frames=[];activeBounds=null;draw();setStatus("Cannot load snapshot: "+err.message);}});
+$("file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;stop();try{const parsed=normalize(JSON.parse(await file.text()));frames=parsed.list;activeBounds=parsed.bounds;drawPitchMarkings=parsed.explicitPitchBounds;index=0;tickAccumulator=0;$("timeline").max=String(frames.length-1);$("timeline").disabled=frames.length<2;["play","pause","prev","next"].forEach(id=>$(id).disabled=frames.length<2);setStatus("Loaded "+frames.length+" frame(s) from "+file.name+". Scenario: "+parsed.scenarioType+". File provenance is not independently verified.");draw();}catch(err){frames=[];activeBounds=null;drawPitchMarkings=false;draw();setStatus("Cannot load snapshot: "+err.message);}});
 $("play").addEventListener("click",()=>{if(index>=frames.length-1)index=0;playing=true;lastTick=0;requestAnimationFrame(tick);});$("pause").addEventListener("click",stop);$("prev").addEventListener("click",()=>{stop();selectFrame(index-1);});$("next").addEventListener("click",()=>{stop();selectFrame(index+1);});$("timeline").addEventListener("input",e=>{stop();selectFrame(Number(e.target.value));});window.addEventListener("resize",resize);resize();
 </script></body></html>
