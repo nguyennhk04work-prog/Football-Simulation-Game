@@ -473,6 +473,8 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
     config.gravityAcceleration = 0.0;
     config.restitution = 1.0;
     config.frictionCoefficient = 0.0;
+    config.possession.retentionRadius = 3.0;
+    config.possession.maxRelativeSpeed = 200.0;
     config.ballFootProxy = BallFootProxyConfig{{0.0, 2.0}, 0.9, 0.55, 0.35};
 
     const auto result = advanceMatch(
