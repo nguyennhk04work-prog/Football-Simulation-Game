@@ -51,7 +51,9 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 
 - Mở tools/match_viewer/index.html bằng trình duyệt và nạp JSON snapshot/replay theo hợp đồng trong tools/match_viewer/README.md.
 - Tạo controlled 1v1 MatchRuntime debug replay bằng target match_viewer_demo; xem hướng dẫn trong tools/match_viewer/README.md.
-- Replay demo dùng vị trí/command khởi tạo tổng hợp, nhưng các frame được tạo từ MatchRuntime thật; không phải AI gameplay hoặc product acceptance.
+- Tạo observer-limited AI 1v1 replay bằng target match_ai_viewer_demo: `cmake --build build --target match_ai_viewer_demo`, sau đó chạy `./build/match_ai_viewer_demo match_ai_viewer_demo.json` và nạp JSON vào viewer.
+- AI demo nối perception/memory -> candidate -> command adapter -> MatchRuntime; fixture synthetic, Carry chưa có dribble anchor, không đại diện kick/pass, contact calibration hoặc product acceptance.
+- Cả hai replay demo dùng điều kiện khởi tạo tổng hợp; không phải một trận bóng đá hoàn chỉnh hoặc bằng chứng browser validation.
 
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
