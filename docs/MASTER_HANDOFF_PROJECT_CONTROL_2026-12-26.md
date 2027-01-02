@@ -38,7 +38,7 @@ All 23 PRs OPEN and UNMERGED. Review submissions: 0/23. Inline review threads: 0
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356 base SHAs match. Do not blindly rebase/force-push.
 
 ### Exact-head pull_request CI — refreshed Cycle 46
-- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN. #367 exact head 74a3687461dee2992686d96288d42e76fc723023: pull_request workflow lookup NOT RUN at handoff refresh. Previous-head Artwork Validation run 53237564447 (head 7e833e1bd97fb577efea627e1c9df295315064da) is not transferred; no C++/Gate B workflow run.
+- #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN. #367 exact head 74a3687461dee2992686d96288d42e76fc723023: Card Seasons Artwork Validation run 53238856185 SUCCESS (job 164869160615); no C++/Gate B workflow run. Previous-head run 53237564447 is historical only.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core PR run 53238385483 SUCCESS; GCC job 164867652575, Clang job 164867652585 and MSVC job 164867652308 all SUCCESS. Each compiler's build/CTest passed 40/40; test 29/40 was match_runtime_tick_driver_tests. Card Seasons Artwork Validation PR run 53238385489 SUCCESS. These are portable tests, not UE tests.
 - #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 SUCCESS. Previous-head run 52902238675 is not transferred.
 - #344 Artwork Validation SUCCESS 52903602657.
@@ -58,7 +58,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #365 Acceptance Utilities SUCCESS 53141921070; Artwork Validation SUCCESS 53141920852.
 - #366 Acceptance Utilities SUCCESS 53231502794 (4/4); Artwork Validation SUCCESS 53231502829.
 - #358 exact-head push C++ 53234130286 and push Artwork 53234130272 are distinct from PR CI; missing PR event remains UNKNOWN despite matching workflow trigger/path filters.
-- #367 updated in Cycle 46 to reflect #368; current exact head 74a3687461dee2992686d96288d42e76fc723023 has no PR workflow run returned yet. Previous-head Artwork run 53237564447 is historical only; no C++/Gate B run.
+- #367 updated in Cycle 46 to reflect #368; exact-head Artwork Validation run 53238856185 SUCCESS (artwork-validator job 164869160615); no C++/Gate B run.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core PR run 53238385483 SUCCESS (GCC/Clang/MSVC; 40/40 CTest on each); Artwork Validation PR run 53238385489 SUCCESS.
 
 ### Cycle 46 — per-tick host-driver implementation for earliest Unreal vertical slice (2027-01-02)
