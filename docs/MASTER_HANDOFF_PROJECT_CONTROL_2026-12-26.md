@@ -47,8 +47,8 @@ Owner explicitly approved the strategic pivot to Gameplay-First Playable Footbal
 - No mass close or merge. Independent review, exact-head CI, branch protection and product acceptance remain mandatory.
 
 ### Immediate next actions
-1. All GCC, Clang and MSVC C++ jobs now pass on code heads for #378 and #379; Artwork Validation also passes on both. Keep this evidence tied to the recorded code heads.
-2. Confirm the #379 merge ref includes the latest #378 fixed-capacity roster commit; resolve any base drift if necessary.
+1. #378 passes GCC/Clang/MSVC and Artwork Validation. #379's synchronized code head dbd8 passes GCC/Clang; finish its MSVC configure/build/test and retain exact-head evidence.
+2. Confirmed: #379 merge commit dbd8 has latest #378 head f360 as second parent; compare is 9 ahead / 0 behind with only viewer/exporter files in the PR diff.
 3. Obtain independent review for #375–#379. Do not merge the stack out of order.
 4. Run match_viewer_demo in an actual build/browser environment and capture evidence; connector-only work cannot claim this.
 5. Next gameplay work: ball-player contact/possession and kick/pass in the controlled 1v1; then 2v2/5v5 team behaviors and goalkeeper. Keep AI overlays deferred until real snapshot state exposes them.
