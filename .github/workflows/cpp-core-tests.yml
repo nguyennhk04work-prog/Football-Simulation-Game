@@ -57,11 +57,13 @@ jobs:
         run: |
           ./build/match_runtime_benchmark
           ./build/layered_simulation_benchmark
+          ./build/match_runtime_workload_corpus
       - name: Run diagnostic simulation benchmarks (MSVC)
         if: matrix.compiler == 'cl'
         run: |
           ./build/Release/match_runtime_benchmark.exe
           ./build/Release/layered_simulation_benchmark.exe
+          ./build/Release/match_runtime_workload_corpus.exe
       - name: Test (GCC/Clang)
         if: matrix.compiler != 'cl'
         run: ctest --test-dir build --output-on-failure
