@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
@@ -23,6 +24,7 @@ try {
   assert.equal((await page.locator("#frameLabel").textContent()).trim(), "1 / 31");
   assert.equal(await page.locator("#timeline").getAttribute("max"), "30");
   assert.equal(await page.locator("#play").isDisabled(), false);
+  assert.equal((await page.locator("#players").textContent()).trim(), "2");
 
   const canvasState = await page.locator("#pitch").evaluate((canvas) => {
     const context = canvas.getContext("2d");
@@ -75,6 +77,21 @@ try {
   });
   await page.waitForFunction(() =>
     document.querySelector("#status")?.textContent?.includes("Cannot load snapshot"),
+  );
+  assert.equal(await page.locator("#play").isDisabled(), true);
+
+  const duplicateIds = JSON.parse(await readFile(replayPath, "utf8"));
+  duplicateIds.frames[0].players[1].playerId =
+    duplicateIds.frames[0].players[0].playerId;
+  await fileInput.setInputFiles({
+    name: "duplicate-player-ids.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(duplicateIds)),
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("#status")?.textContent?.includes(
+      "Player IDs must be unique in each frame",
+    ),
   );
   assert.equal(await page.locator("#play").isDisabled(), true);
 

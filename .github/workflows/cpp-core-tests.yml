@@ -87,7 +87,7 @@ jobs:
       - name: Generate synthetic replay JSON
         run: ./build/match_ai_viewer_demo build/match_ai_viewer_demo.json
       - name: Install Playwright
-        run: npm install --no-save --no-package-lock playwright@1.52.0
+        run: npm install --no-save --no-package-lock playwright@1.66.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start static viewer server
