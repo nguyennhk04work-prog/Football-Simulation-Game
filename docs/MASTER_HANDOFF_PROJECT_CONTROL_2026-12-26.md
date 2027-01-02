@@ -12,7 +12,7 @@ All 21 PRs OPEN and UNMERGED. Review submissions: 0/21. Inline review threads: 0
 | PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
 |---|---:|---|---|---|---|---|---|
 | #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 735bdee8a388266ebee9f85b42d61cf02b53d91c | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
+| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 0b5c80455905e59597bba4530569eb13dcfc6758 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
 | #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
 | #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
@@ -37,7 +37,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 
 ### Exact-head pull_request CI — refreshed Cycle 44
 - #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN.
-- #343 Artwork Validation SUCCESS 52902238675.
+- #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 IN_PROGRESS at last poll (validator job; upload editable review board still running). Previous-head run 52902238675 is not transferable.
 - #344 Artwork Validation SUCCESS 52903602657.
 - #345 Artwork Validation SUCCESS 52902530326.
 - #347 C++ Simulation Core SUCCESS 52905518925; Artwork Validation SUCCESS 52905518953.
@@ -57,6 +57,11 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #358 exact-head push C++ 53234130286 and push Artwork 53234130272 are distinct from PR CI; missing PR event remains UNKNOWN despite matching workflow trigger/path filters.
 
 ### Cycle 44 implementation and evidence
+**Stream 07 — PR #343**
+- Under the active standing Owner Delegation, recorded P0 contract defaults in §12 of SETTINGS_DURABLE_PERSISTENCE_RECOVERY_CONTRACT_V0_1_2026-12-31.md.
+- Commit/head: 0b5c80455905e59597bba4530569eb13dcfc6758. Decisions: retain current + one predecessor; same envelope/CAS protocol for Global and Profile with distinct namespaces; SHA-256 over exact payload bytes; uint64 monotonic generation; deterministic recovery only to a fully valid recorded predecessor; Match remains session-only; profile import/export out of first slice; inter-process namespace serialization; UnsupportedDurability where platform guarantees cannot be evidenced.
+- This is OWNER-APPROVED BY STANDING DELEGATION project policy, not filesystem implementation or platform durability acceptance. Exact-head PR Artwork Validation 53236613909 was IN_PROGRESS at last poll; previous-head CI is not transferred. PR remains OPEN, unmerged and unreviewed.
+
 **Stream 02 — PR #349**
 - No new code commit in Cycle 44. Rechecked exact current source, workflow, run metadata, job steps and Linux job logs.
 - Exact-head C++ PR run 53234938674 completed successfully across GCC, Clang and MSVC; Clang CTest 39/39. Exact-head Artwork run 53234938664 success. New output formatting is correct.
@@ -77,7 +82,7 @@ All percentages unchanged; no product acceptance milestone achieved.
 
 ### Changed-file inventory refreshed
 - #342: cpp workflow, CMake, InputBinding header/source/tests, input feature inventory, input architecture, Master Handoff.
-- #343: settings durable persistence/recovery contract.
+- #343: settings durable persistence/recovery contract; latest commit records P0 policy defaults.
 - #344: MatchRuntime workload allocation attribution plan.
 - #345: AI football-domain trace review protocol.
 - #346: workstream acceptance workflow and domain-review record validator/tests.
