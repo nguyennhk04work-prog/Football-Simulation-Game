@@ -53,6 +53,15 @@ struct BallCarryAnchorConfig {
     Vec2 localOffset{};
 };
 
+// Optional caller-authored moving lower-foot/ankle proxy. The capsule axis is
+// vertical so yaw rotates only its local XY offset; its dimensions are never inferred.
+struct BallFootProxyConfig {
+    Vec2 localOffset{};
+    double centerHeight{};
+    double halfSegmentLength{};
+    double radius{};
+};
+
 struct MatchRuntimeConfig {
     // Expected player counts for team 0 and team 1. Defaults preserve 11v11.
     std::array<std::size_t, 2U> expectedTeamPlayerCounts{11U, 11U};
@@ -65,6 +74,7 @@ struct MatchRuntimeConfig {
     std::size_t maxContactIterations{32U};
     BallPossessionConfig possession{};
     std::optional<BallCarryAnchorConfig> ballCarryAnchor{};
+    std::optional<BallFootProxyConfig> ballFootProxy{};
     // Optional caller-defined goal geometry. Empty preserves geometry-only runtime behavior.
     std::vector<GoalDefinition> goals{};
     // Optional shared surface authoring; when set, its restitution and dynamic

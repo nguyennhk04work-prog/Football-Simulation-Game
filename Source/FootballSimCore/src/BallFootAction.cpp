@@ -32,30 +32,65 @@ BallFootActionResult applyBallFootAction(const BallFootActionInput& input) {
 SweptBallFootActionResult applySweptBallFootAction(
     const SweptBallFootActionInput& input
 ) {
-    if (!std::isfinite(input.ballRadius) || input.ballRadius <= 0.0) {
-        throw std::invalid_argument("ballRadius must be finite and positive");
+    if (!std::isfinite(input.ballRadius) || input.ballRadius <= 0.0 ||
+        !std::isfinite(input.durationSeconds) || input.durationSeconds < 0.0 ||
+        !input.ballAcceleration.isFinite() ||
+        !input.startPosition.isFinite() || !input.endPosition.isFinite() ||
+        !input.footDisplacement.isFinite()) {
+        throw std::invalid_argument("swept foot-action geometry and timing must be finite and valid");
     }
 
-    const auto hit = sweepSphereAgainstTranslatingCapsule(
-        input.startPosition,
-        input.endPosition,
-        input.ballRadius,
-        input.foot,
-        input.footDisplacement
-    );
-
     SweptBallFootActionResult result{};
-    result.hit = hit;
     result.action.type = input.action.type;
     result.action.ball = input.action.ball;
-    result.action.ball.position = input.endPosition;
 
-    if (!hit) {
+    if (input.durationSeconds > 0.0) {
+        const BallMotionState startState{input.startPosition, input.action.ball.velocity};
+        const Vec3 footVelocity{
+            input.footDisplacement.x / input.durationSeconds,
+            input.footDisplacement.y / input.durationSeconds,
+            input.footDisplacement.z / input.durationSeconds
+        };
+        if (!footVelocity.isFinite()) {
+            throw std::overflow_error("swept foot proxy velocity overflowed");
+        }
+        result.hit = sweepAcceleratedSphereAgainstTranslatingCapsule(
+            input.startPosition, input.action.ball.velocity, input.ballAcceleration,
+            input.durationSeconds, input.ballRadius, input.foot, footVelocity
+        );
+        const BallMotionState endState = integrateConstantAcceleration(
+            startState, input.ballAcceleration, input.durationSeconds
+        );
+        result.action.ball = endState;
+        if (!result.hit) {
+            (void)applyBallAction(input.action);
+            return result;
+        }
+        const double impactSeconds =
+            input.durationSeconds * result.hit->timeFraction;
+        BallActionInput impactAction = input.action;
+        impactAction.ball = integrateConstantAcceleration(
+            startState, input.ballAcceleration, impactSeconds
+        );
+        if (!impactAction.ball.position.isFinite() ||
+            !impactAction.ball.velocity.isFinite()) {
+            throw std::overflow_error("accelerated swept ball impact state overflowed");
+        }
+        result.action = applyBallAction(impactAction);
+        return result;
+    }
+
+    result.hit = sweepSphereAgainstTranslatingCapsule(
+        input.startPosition, input.endPosition, input.ballRadius,
+        input.foot, input.footDisplacement
+    );
+    result.action.ball.position = input.endPosition;
+    if (!result.hit) {
         (void)applyBallAction(input.action);
         return result;
     }
 
-    const long double time = static_cast<long double>(hit->timeFraction);
+    const long double time = static_cast<long double>(result.hit->timeFraction);
     const auto interpolate = [time](double start, double end) {
         return static_cast<double>(
             static_cast<long double>(start) +
@@ -71,7 +106,6 @@ SweptBallFootActionResult applySweptBallFootAction(
     if (!impactAction.ball.position.isFinite()) {
         throw std::overflow_error("swept ball impact position overflowed");
     }
-
     result.action = applyBallAction(impactAction);
     return result;
 }
