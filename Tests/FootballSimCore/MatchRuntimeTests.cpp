@@ -317,8 +317,7 @@ void testSuccessfulKickOverridesCarryAnchorAndReleasesOwner() {
     action.action.ballMass = 1.0;
     action.foot = {{0.6, 0.0, 0.11}, {0.6, 0.0, 0.11}, 0.2};
 
-    MatchRuntimeConfig config{};
-    config.expectedTeamPlayerCounts = {1U, 1U};
+    MatchRuntimeConfig config{};    config.expectedTeamPlayerCounts = {1U, 1U};
     config.maxSubstepsPerAdvance = 1U;
     config.gravityAcceleration = 0.0;
     config.possession.reacquisitionCooldownSeconds = 0.5;
@@ -631,6 +630,8 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
     state.players[1].motion.position = {0.0, 2.0};
     state.players[1].inverseMass = 0.0;
     state.possession.playerId = state.players[0].id;
+    state.possession.recentlyReleasedPlayerId = state.players[1].id;
+    state.possession.lastReleaseTimeSeconds = 0.0;
     state.ball.sphere.center = {-2.0, 2.0, 0.9};
     state.ball.velocity = {100.0, 0.0, 0.0};
 
@@ -638,7 +639,6 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
     action.action.type = BallActionType::Kick;
     action.action.strikeImpulse = {5.0, 0.0, 0.0};
     action.action.ballMass = 1.0;
-
     MatchRuntimeConfig config{};
     config.expectedTeamPlayerCounts = {1U, 1U};
     config.maxSubstepsPerAdvance = 1U;
@@ -647,8 +647,10 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
     config.frictionCoefficient = 0.0;
     config.possession.retentionRadius = 3.0;
     config.possession.maxRelativeSpeed = 200.0;
+    config.possession.reacquisitionCooldownSeconds = 0.5;
     config.ballFootProxy = BallFootProxyConfig{{0.0, 2.0}, 0.9, 0.6, 0.3};
 
+    const auto noActionReference = advanceMatch(state, 1.0 / 60.0, {}, config);
     const auto result = advanceMatch(
         state, 1.0 / 60.0, {{state.players[0].id, {}, action}}, config);
     const auto opponentContact = std::find_if(
@@ -664,6 +666,15 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
            "world-first tie does not apply a foot action to the separating post-impact overlap");
     expect(result.state.possession.playerId == state.players[0].id,
            "rejected zero-time separating foot overlap preserves possession");
+    near(result.state.ball.velocity.x, noActionReference.state.ball.velocity.x,
+         "rejected foot contact does not add an impulse beyond authoritative world collision");
+    near(result.state.ball.velocity.y, noActionReference.state.ball.velocity.y,
+         "rejected foot contact preserves the no-action tangential ball response");
+    expect(result.state.possession.recentlyReleasedPlayerId ==
+               noActionReference.state.possession.recentlyReleasedPlayerId &&
+           result.state.possession.lastReleaseTimeSeconds ==
+               noActionReference.state.possession.lastReleaseTimeSeconds,
+           "rejected foot contact leaves release and reacquisition cooldown state unchanged");
 }
 
 void testRuntimeKickAppliesOnceAndReleasesPossession() {
@@ -763,6 +774,13 @@ void testMovingFootSchedulerIsDeterministicAcrossAdvancePartitioning() {
     near(combined.state.players[0].motion.headingRadians,
          partitioned.state.players[0].motion.headingRadians,
          "partitioned scheduler preserves owner heading");
+    const auto releasedCount = std::count_if(
+        combined.possessionEvents.begin(), combined.possessionEvents.end(),
+        [](const BallPossessionResult& event) {
+            return event.event == PossessionEventType::Released;
+        });
+    expect(releasedCount == 1U,
+           "combined multi-step scheduler emits exactly one release transition");
     expect(combined.state.possession.playerId == partitioned.state.possession.playerId &&
            combined.state.possession.recentlyReleasedPlayerId ==
                partitioned.state.possession.recentlyReleasedPlayerId,
