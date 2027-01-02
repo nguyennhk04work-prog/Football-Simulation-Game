@@ -258,7 +258,6 @@ void testCommandValidation() {
         (void)advanceMatch(state, 0.0,
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
     }, "runtime validates commands even when no fixed substep is ready");}
-
 void testConfiguredCarryAnchorFollowsPlayerTranslation() {
     MatchState state = makeScenarioState(1U, 1U);
     state.players[0].movement = {1.0, 2.0, 8.0, 1.0};
@@ -495,6 +494,68 @@ void testMovingFootActionPrecedesAndRecomputesLaterWorldCollision() {
            "kick releases possession once before the later collision is resolved");
 }
 
+void testMultipleWorldCollisionsAreResolvedBeforeMovingFootContact() {
+    MatchState state = makeScenarioState(1U, 2U);
+    state.players[0].motion.position = {-0.6, 0.0};
+    state.players[1].motion.position = {0.6, 0.25};
+    state.players[2].motion.position = {-0.6, 0.25};
+    state.players[1].inverseMass = 0.0;
+    state.players[2].inverseMass = 0.0;
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.0, 0.25, 0.9};
+    state.ball.velocity = {100.0, 0.0, 0.0};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {2.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 2U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.maxContactIterations = 8U;
+    config.gravityAcceleration = 0.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.possession.retentionRadius = 2.0;
+    config.possession.maxRelativeSpeed = 200.0;
+    config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.9, 0.0, 0.1};
+
+    const auto result = advanceMatch(
+        state, config.fixedStepSeconds,
+        {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}},
+        config);
+    const auto firstBlocker = std::find_if(
+        result.contactEvents.begin(), result.contactEvents.end(),
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == state.players[1].id;
+        });
+    const auto secondBlocker = std::find_if(
+        result.contactEvents.begin(), result.contactEvents.end(),
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == state.players[2].id;
+        });
+
+    expect(firstBlocker != result.contactEvents.end() &&
+           secondBlocker != result.contactEvents.end(),
+           "scheduler resolves both opposing player collisions before the foot TOI");
+    if (firstBlocker != result.contactEvents.end() &&
+        secondBlocker != result.contactEvents.end()) {
+        expect(firstBlocker->timeSeconds < secondBlocker->timeSeconds,
+               "multiple world contacts retain their chronological order");
+        expect(result.ballTrajectory.size() >= 3U &&
+               result.ballTrajectory.back().startTimeSeconds >
+                   secondBlocker->timeSeconds,
+               "moving-foot contact is evaluated on the post-second-collision trajectory");
+    }
+    expect(result.ballActionEvents.size() == 1U &&
+           result.ballActionEvents.front().contact.has_value() &&
+           result.ballActionEvents.front().action.applied,
+           "moving-foot action remains eligible after multiple world collisions");
+}
+
 void testOwnerCollisionRecomputesItsMovingFootPath() {
     MatchState state = makeScenarioState(1U, 1U);
     state.players[0].motion.velocity = {20.0, 0.0};
@@ -517,8 +578,7 @@ void testOwnerCollisionRecomputesItsMovingFootPath() {
     config.ballFootProxy = BallFootProxyConfig{{0.0, 0.3}, 0.9, 0.0, 0.1};
 
     const auto result = advanceMatch(        state, config.fixedStepSeconds,
-        {{state.players[0].id, {{}, std::nullopt, 0.0}, action}}, config);
-    const auto ownerContact = std::find_if(
+        {{state.players[0].id, {{}, std::nullopt, 0.0}, action}}, config);    const auto ownerContact = std::find_if(
         result.contactEvents.begin(), result.contactEvents.end(),
         [&](const WorldContactEvent& event) {
             return event.target == WorldContactTarget::Player &&
