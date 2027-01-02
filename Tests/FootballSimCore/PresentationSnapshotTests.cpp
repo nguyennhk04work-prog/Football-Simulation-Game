@@ -100,7 +100,7 @@ void smallSidedProfilesProduceInterpolatableAuthoritativeSnapshots() {
            "small-sided snapshots interpolate continuous player poses");
 
     auto invalidTeams = state;
-    invalidTeams.players[1].teamId = 0U;
+    invalidTeams.players[0].teamId = 0U;
     bool rejected = false;
     try {
         (void)makePresentationSnapshot(invalidTeams);
