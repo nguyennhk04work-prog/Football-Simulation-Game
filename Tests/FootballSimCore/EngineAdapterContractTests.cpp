@@ -111,6 +111,46 @@ void coordinateMappingRejectsInvalidInputs() {
     expect(rejectedHeading, "non-finite Core heading is rejected");
 }
 
+void coordinateMappingRejectsInverseAndVelocityOverflow() {
+    const double largest = std::numeric_limits<double>::max();
+
+    bool rejectedPositionAdd = false;
+    try {
+        (void)toEnginePosition({largest, 0.0, 0.0}, {1.0, {largest, 0.0, 0.0}});
+    } catch (const std::invalid_argument&) {
+        rejectedPositionAdd = true;
+    }
+    expect(rejectedPositionAdd,
+           "finite position and origin whose addition overflows are rejected");
+
+    bool rejectedPositionSubtract = false;
+    try {
+        (void)fromEnginePosition({largest, 0.0, 0.0}, {1.0, {-largest, 0.0, 0.0}});
+    } catch (const std::invalid_argument&) {
+        rejectedPositionSubtract = true;
+    }
+    expect(rejectedPositionSubtract,
+           "finite engine position and origin whose subtraction overflows are rejected");
+
+    bool rejectedVelocityScale = false;
+    try {
+        (void)toEngineVelocity({largest, 0.0, 0.0}, {2.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedVelocityScale = true;
+    }
+    expect(rejectedVelocityScale,
+           "finite Core velocity whose engine-unit scaling overflows is rejected");
+
+    bool rejectedInverseVelocityScale = false;
+    try {
+        (void)fromEngineVelocity({largest, 0.0, 0.0}, {0.5, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedInverseVelocityScale = true;
+    }
+    expect(rejectedInverseVelocityScale,
+           "finite engine velocity whose inverse scaling overflows is rejected");
+}
+
 void commandEnvelopePreservesTickIdentityAndOwnership() {
     TickBoundPlayerCommand envelope{};
     envelope.commandId = 7U;
@@ -300,6 +340,7 @@ int main() {
     coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins();
     approvedUnrealConventionUsesExactlyOneHundredCentimetersPerCoreMeter();
     coordinateMappingRejectsInvalidInputs();
+    coordinateMappingRejectsInverseAndVelocityOverflow();
     commandEnvelopePreservesTickIdentityAndOwnership();
     commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();
     fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas();
