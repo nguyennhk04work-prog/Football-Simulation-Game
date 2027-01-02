@@ -105,7 +105,9 @@ std::string serializePresentationSnapshotSequenceJson(
          << "\"source\":\"FootballSimCore.PresentationSnapshot\","
          << "\"scenarioType\":\""
          << (kind == PresentationSnapshotSequenceKind::ControlledDebugFixture
-                 ? "controlled_debug_fixture" : "runtime_capture")
+                 ? "controlled_debug_fixture"
+                 : (kind == PresentationSnapshotSequenceKind::ObserverLimitedAiFixture
+                        ? "observer_limited_ai_fixture" : "runtime_capture"))
          << "\",\"frames\":[";
     for (std::size_t index = 0U; index < snapshots.size(); ++index) {
         if (index != 0U) json << ',';
