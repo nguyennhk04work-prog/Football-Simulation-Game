@@ -196,6 +196,12 @@ int main(int argc, char** argv) {
         }
     }
 
+    if (snapshots.size() != 31U || carryCommands == 0U ||
+        pressCommands == 0U || possessionTransitions == 0U) {
+        std::cerr << "AI fixture did not exercise the expected possession, Carry, Press and snapshot paths\n";
+        return 1;
+    }
+
     const auto json = serializePresentationSnapshotSequenceJson(
         snapshots, PresentationSnapshotSequenceKind::ObserverLimitedAiFixture);
     std::ofstream output(outputPath, std::ios::binary);
