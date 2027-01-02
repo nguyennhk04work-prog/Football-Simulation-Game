@@ -4,9 +4,11 @@
 #include "FootballSimCore/PerceptionSensor.h"
 #include "FootballSimCore/PresentationSnapshot.h"
 #include "FootballSimCore/PresentationSnapshotJson.h"
+#include "FootballSimCore/MatchRuntime.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -87,6 +89,7 @@ int main(int argc, char** argv) {
     runtimeConfig.gravityAcceleration = 0.0;
     // Synthetic fixture offset only; this exercises the opt-in kinematic carry anchor.
     runtimeConfig.ballCarryAnchor = BallCarryAnchorConfig{{0.6, 0.0}};
+    runtimeConfig.possession.reacquisitionCooldownSeconds = 0.5;
 
     std::vector<MatchPresentationSnapshot> snapshots;
     snapshots.reserve(31U);
@@ -95,6 +98,14 @@ int main(int argc, char** argv) {
     std::size_t carryCommands = 0U;
     std::size_t pressCommands = 0U;
     std::size_t possessionTransitions = 0U;
+    std::size_t syntheticKickAttempts = 0U;
+    std::size_t syntheticKickContacts = 0U;
+    bool syntheticKickFixtureEnabled = false;
+    bool syntheticKickCompleted = false;
+    BallFootActionInput syntheticKick{};
+    syntheticKick.action.type = BallActionType::Kick;
+    syntheticKick.action.strikeImpulse = {4.0, 0.0, 0.0};
+    syntheticKick.action.ballMass = 1.0;
     for (std::size_t tick = 1U; tick <= 180U; ++tick) {
         std::vector<PerceptionTarget> targets;
         targets.reserve(state.players.size() + 1U);
@@ -190,12 +201,40 @@ int main(int argc, char** argv) {
                 adapter,
                 hasPossession
             };
-            commands.push_back(translateFootballCandidate(selected, commandContext));
+            auto command = translateFootballCandidate(selected, commandContext);
+            if (!syntheticKickCompleted && player.id == home.id &&
+                hasPossession && tick >= 30U) {
+                if (!syntheticKickFixtureEnabled) {
+                    // Stop the carry anchor before the strike. The ball keeps its
+                    // last authoritative state while the local foot proxy sweeps
+                    // toward it as the player's heading changes.
+                    runtimeConfig.ballCarryAnchor.reset();
+                    constexpr double footLeadAngle = 0.4;
+                    runtimeConfig.ballFootProxy = BallFootProxyConfig{
+                        {0.6 * std::cos(footLeadAngle),
+                         0.6 * std::sin(footLeadAngle)},
+                        0.11, 0.0, 0.1
+                    };
+                    syntheticKickFixtureEnabled = true;
+                }
+                command.movement.desiredHeadingRadians = -0.4;
+                command.ballAction = syntheticKick;
+                ++syntheticKickAttempts;
+            }
+            commands.push_back(command);
         }
 
         const auto advanced = advanceMatch(
             state, runtimeConfig.fixedStepSeconds, commands, runtimeConfig);
         possessionTransitions += advanced.possessionEvents.size();
+        if (!syntheticKickCompleted &&
+            std::any_of(advanced.ballActionEvents.begin(), advanced.ballActionEvents.end(),
+                [](const BallFootActionResult& event) {
+                    return event.contact.has_value() && event.action.applied;
+                })) {
+            ++syntheticKickContacts;
+            syntheticKickCompleted = true;
+        }
         state = advanced.state;
 
         if (tick % 6U == 0U) {
@@ -204,7 +243,8 @@ int main(int argc, char** argv) {
     }
 
     if (snapshots.size() != 31U || carryCommands == 0U ||
-        pressCommands == 0U || possessionTransitions == 0U) {
+        pressCommands == 0U || possessionTransitions == 0U ||
+        syntheticKickAttempts == 0U || syntheticKickContacts == 0U) {
         std::cerr << "AI fixture did not exercise the expected possession, Carry, Press and snapshot paths\n";
         return 1;
     }
@@ -227,8 +267,10 @@ int main(int argc, char** argv) {
     std::cout << "AI commands: Carry=" << carryCommands
               << ", Press=" << pressCommands
               << ", possession transitions=" << possessionTransitions << '\n';
-    std::cout << "Synthetic 1v1 fixture only: kinematic carry anchor uses a fixture offset; "
-                 "no production tuning, physical dribble, kick/pass execution, player data "
-                 "or full football rules are implied.\n";
+    std::cout << "Synthetic moving-foot Kick: attempts=" << syntheticKickAttempts
+              << ", verified contacts=" << syntheticKickContacts << '\n';
+    std::cout << "Synthetic 1v1 fixture only: carry and foot proxies use caller-authored "
+                 "fixture geometry; one scripted Kick exercises swept contact. No production "
+                 "calibration, physical dribble, player data or full football rules are implied.\n";
     return 0;
 }
