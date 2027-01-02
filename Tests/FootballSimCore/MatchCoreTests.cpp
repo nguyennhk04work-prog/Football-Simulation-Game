@@ -1,4 +1,5 @@
 #include "FootballSimCore/MatchCore.h"
+#include "FootballSimCore/MatchRuntime.h"
 
 #include <cmath>
 #include <exception>
