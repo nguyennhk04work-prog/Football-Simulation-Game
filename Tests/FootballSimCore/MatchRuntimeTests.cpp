@@ -475,7 +475,7 @@ void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
     config.frictionCoefficient = 0.0;
     config.possession.retentionRadius = 3.0;
     config.possession.maxRelativeSpeed = 200.0;
-    config.ballFootProxy = BallFootProxyConfig{{0.0, 2.0}, 0.9, 0.55, 0.35};
+    config.ballFootProxy = BallFootProxyConfig{{0.0, 2.0}, 0.9, 0.6, 0.3};
 
     const auto result = advanceMatch(
         state, 1.0 / 60.0, {{state.players[0].id, {}, action}}, config);
