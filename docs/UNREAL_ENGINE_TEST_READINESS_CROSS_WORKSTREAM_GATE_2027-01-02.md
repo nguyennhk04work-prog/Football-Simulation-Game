@@ -33,10 +33,10 @@ The target architecture must preserve the following ownership boundaries:
 | Stream | What must be testable in Unreal | Portable prerequisite / current gap | Readiness |
 |---|---|---|---|
 | 01 AI & Difficulty | 22-agent observation/decision loop; AI command handoff; human-vs-AI ownership; trace capture and replay; explainable first divergence | Need simulator-originated paired traces and independent football-domain adjudication. Record validator alone does not prove AI quality. Do not invent OVR/DDA/difficulty constants. | BLOCKED |
-| 02 Simulation Core & Performance | Fixed-step host driver; stable 11v11 identity; player/ball snapshot presentation; event delivery; replay determinism; packaged-build profiling | Current runtime is a bounded slice; no player-player collision, finite pitch boundaries, tactical AI, full rules or full-match orchestration. Existing sparse benchmark is diagnostic, not a full-match workload. | PARTIAL / BLOCKED |
+| 02 Simulation Core & Performance | Fixed-step host driver; stable 11v11 identity; player/ball snapshot presentation; event delivery; replay determinism; packaged-build profiling | Portable one-tick driver is now implemented/tested in child PR #368. Host frame accumulator/command queue and UE scheduling remain unimplemented; no player-player collision, finite pitch boundaries, tactical AI, full rules or full-match orchestration. | PARTIAL / BLOCKED |
 | 03 Character Visual Production | Import and render approved skeletal mesh; skeleton/retarget compatibility; skin weights; animation pose/deformation; LOD/material and packaged asset checks | Need approved art direction, connected topology, anatomy/rig references and accepted source assets. Validator-only topology evidence is not production character readiness. | BLOCKED |
 | 04 Season Card Design | Import/render the actual card outputs in UI; verify layout, crop, text, badges, clipping, DPI/resolution and asset packaging | Need 72/72 real PNGs, manifest/provenance, rights and blind independent visual review. Validator fixtures are not render evidence. | BLOCKED |
-| 05 Project Integration | UBT build, module load, Core↔host conversion, command/tick scheduling, event/snapshot parity, Automation tests, PIE and packaged smoke test | Current inspected integration is portable CMake contract only. No UE module/Build.cs/Blueprint bridge/Automation target was found in inspected paths. Gate B lacks a second supported adapter and machine-readable parity evidence. | BLOCKED — CRITICAL PATH |
+| 05 Project Integration | UBT build, module load, Core↔host conversion, command/tick scheduling, event/snapshot parity, Automation tests, PIE and packaged smoke test | Portable adapter contract and per-tick driver exist in #358/#368; no UE module/Build.cs/Blueprint bridge/Automation target. Gate B still lacks a second supported adapter and machine-readable parity evidence. | BLOCKED — CRITICAL PATH |
 | 06 Tactical System Design | Team policy emits legal multi-actor commands; opponent-response scenarios; only commanded actors move; trace/replay | Existing multi-actor runtime scenario is not proof of coordinated team policy or calibrated role/spacing. Need deterministic successful and adversarial fixtures. | BLOCKED |
 | 07 Game Experience & Player Controls | Settings UI, pause/resume, replay, profile/global scope, save/load/recovery UX and packaged persistence behavior | SettingsRegistry is in-memory. Durable atomic storage/recovery is not implemented; P0 policy must be translated into code and failure-injection tests. | BLOCKED |
 | 08 Artwork Discovery & Player Card Automation | Rights-cleared image ingestion; identity/crop candidate evaluation; asset metadata import; deterministic output and abstention review | Need a verifiable real-player benchmark, rights/provenance and two independent reviewer judgments. Hash/decode validation alone is insufficient. | BLOCKED |
@@ -63,6 +63,7 @@ Each stream must supply both portable CI evidence and the relevant engine-side e
 - Complete the supported-adapter inventory. Name each adapter and its exact capability set; do not call a contract a supported adapter unless executable.
 - Add canonical fixtures with explicit schema/version and fixture hashes.
 - Test stable IDs, coordinate basis/units/origin, heading/angular units, velocity conversion, command owner, target tick, event ordering, snapshot serialization and error propagation.
+- Use the new `MatchRuntimeTickDriver` (#368) to enforce one command batch per authoritative fixed tick; keep host frame accumulation/queueing separate and test catch-up frames with different batches on successive ticks.
 - Add negative fixtures for duplicate/zero IDs, unknown enum, invalid numeric range, stale/future tick, unsupported capability, malformed/missing/null/unknown fields and overflow.
 - Ensure the exact-head PR workflow runs for all changed C++ and test paths. PR #358 previously had a missing exact-head C++ PR-event; current live refresh still returns no PR-event run. Push-event success must not be substituted.
 - Publish a machine-readable Gate B report with per-check status, fixture count, test count, exact commit SHA, workflow/run/job IDs and explicit `NOT_RUN` values.
@@ -78,7 +79,7 @@ Create a dedicated host integration module/plugin, isolated from the portable Co
 - STL/UE type conversion policy; no STL containers or `std::variant` cross reflected/UObject/Blueprint boundaries.
 - Ownership/lifetime rules for Core state, host snapshots and command buffers.
 - Fixed-step scheduling against Unreal frame delta, pause/time dilation/world teardown, catch-up limits and retained backlog.
-- Per-tick command queue/consumption semantics: integer tick identity, duplicate/stale/future command policy, one command set per authoritative tick, and explicit behavior when a frame contains multiple catch-up steps. The current envelope validator and MatchRuntime API do not supply this orchestration.
+- Per-tick command queue/consumption semantics: integer tick identity, duplicate/stale/future command policy, one command set per authoritative tick, and explicit behavior when a frame contains multiple catch-up steps. The portable #368 driver now owns monotonic tick identity and consumes exactly one batch/one step per call; Unreal still must own frame-time accumulation and queue/select a distinct batch for each catch-up step.
 - Coordinate transform and pitch/world origin mapping, including axis orientation; do not assume identity orientation from the current unit conversion helper.
 - Thread and task-graph policy.
 - Logging/telemetry and deterministic trace capture.
@@ -98,18 +99,20 @@ Create a dedicated host integration module/plugin, isolated from the portable Co
 ## 5. Current implementation facts and non-claims
 
 - The inspected root `CMakeLists.txt` builds a C++20 portable library and standalone CTest executables.
-- The inspected `EngineAdapterContract` contains coordinate/velocity/heading helpers, tick-bound command-envelope validation and a pure fixed-step frame planner. It does not dispatch commands into MatchRuntime or own a host tick queue. The envelope check receives expectedTick from its caller; MatchState has no integer tick identity. MatchRuntime applies one supplied command vector to every substep in a call, so per-tick command changes across catch-up substeps require a separate serialized host driver or an explicit Core API extension.
+- The inspected `EngineAdapterContract` contains coordinate/velocity/heading helpers, tick-bound command-envelope validation and a pure fixed-step frame planner. The envelope check receives expectedTick from its caller; MatchState itself has no integer tick identity, and MatchRuntime applies one supplied command vector to every substep in a call.
+- Child PR #368 adds `MatchRuntimeTickDriver`, which owns a monotonic tick counter and invokes MatchRuntime for exactly one fixed step with one validated batch. This closes the portable per-tick execution gap but does not implement the host frame accumulator or command queue; the host must call the driver once for each planned catch-up substep.
 - `MatchRuntime` accepts a validated 11-v-11 state and command vector, and returns state plus contact/trajectory/possession/ball-action/goal events. Its documented feature exclusions remain exclusions.
 - The README explicitly describes the current physics as primitives and says they are not a world collision manager, Unreal project or complete gameplay.
 - Current exact-head PR #349 C++ and Artwork workflows pass; this is portable benchmark/formatting evidence only.
 - Current exact-head PR #358 has **no `pull_request` workflow run returned**. Its source changes do not establish UBT or UE behavior.
+- Child PR #368 exact head `cc839c279e82ac89c6c1ac85499c10ac502dad34` passes C++ Simulation Core PR run `53238385483` on GCC/Clang/MSVC (40/40 CTest on each) and Artwork Validation run `53238385489`. This is portable CI only, not UBT/UE evidence.
 - No Unreal test, UBT build, PIE session, packaged build, Unreal Automation test, or UE performance capture was run or is claimed in this cycle.
 
 ## 6. Sequenced execution plan
 
 ### Phase A — close portable blockers while UE remains HOLD
-1. Stream 05: close Gate B portable adapter inventory, executable fixtures, negative cases, CI trigger reliability and machine-readable report.
-2. Stream 02: define and test the Core host-driver boundary; add full output-derived replay workloads only where the corresponding simulation features exist.
+1. Stream 05: close Gate B portable adapter inventory, executable fixtures, negative cases, CI trigger reliability and machine-readable report; PR #358 exact-head CI gap remains unresolved.
+2. Stream 02: per-tick Core host-driver boundary is implemented/tested in #368; next implement/verify host frame accumulator, queue selection and catch-up replay contract without importing Unreal dependencies. Add full output-derived replay workloads only where the corresponding simulation features exist.
 3. Stream 01 + 06: produce simulator-originated deterministic AI/tactical traces and independent domain review; preserve legal-command boundary.
 4. Stream 07 + 09: implement/test portable persistence and semantic input contracts; no guessed device timing or platform durability.
 5. Stream 03 + 04 + 08: obtain approved, rights-cleared source assets/references and complete real asset/render evidence.
@@ -135,6 +138,17 @@ The project may be labelled **READY FOR UE TEST EXECUTION** only when all are tr
 - Independent review and project acceptance evidence are recorded.
 
 Until then the status is **NOT READY — PREPARATION IN PROGRESS**. UE 5.9 remains HOLD.
+
+## 8. Cycle 46 implementation update
+
+Date: 2027-01-02. Status remains **NOT READY — PREPARATION IN PROGRESS**; UE 5.9 HOLD unchanged.
+
+- Implemented portable `MatchRuntimeTickDriver` in child PR #368 based on #358. It enforces monotonic tick identity, one validated command batch per call, exactly one MatchRuntime fixed step and commit-after-success semantics.
+- Added tests for different command batches on consecutive ticks, stale/future ticks, duplicate command IDs, duplicate player commands, zero identity, initial non-boundary backlog and tick overflow.
+- Exact-head #368 C++ Simulation Core run `53238385483` SUCCESS: GCC `164867652575`, Clang `164867652585`, MSVC `164867652308`; 40/40 CTest passed on each compiler. New test `match_runtime_tick_driver_tests` passed on all three. Artwork Validation run `53238385489` SUCCESS.
+- PR #368 is OPEN, DRAFT, UNMERGED, with no independent review. It is a child of #358; it does not close Gate B or retroactively verify #358.
+- Remaining immediate integration tasks: portable host frame accumulator/command queue contract, snapshot-to-engine transform parity fixture, UBT host module after explicit UE HOLD release, Automation/PIE and packaged smoke.
+- No UBT, Unreal Automation, PIE, packaged build or Unreal runtime test was run. No progress percentage is increased.
 
 ## 8. Cycle 45 audit snapshot
 
