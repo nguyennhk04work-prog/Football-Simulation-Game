@@ -47,6 +47,12 @@ Engine được đề xuất cho prototype; quyết định khóa engine cuối 
 - CI build/test: [C++ Simulation Core](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/workflows/cpp-core-tests.yml).
 - Slice hiện tại có tích phân chuyển động, heading/turn-rate, braking, ball free-flight/ground impact, rolling resistance, sphere/capsule contact, swept CCD với capsule tịnh tiến, kick/pass/trap contact gate và swept ball-player normal/friction response. Đây vẫn là các primitive độc lập; chưa phải world collision manager, Unreal project hoặc gameplay hoàn chỉnh. Xem DOC-075 đến DOC-086 trong danh mục tài liệu.
 
+## Gameplay-first debug viewer
+
+- Mở tools/match_viewer/index.html bằng trình duyệt và nạp JSON snapshot/replay theo hợp đồng trong tools/match_viewer/README.md.
+- Tạo controlled 1v1 MatchRuntime debug replay bằng target match_viewer_demo; xem hướng dẫn trong tools/match_viewer/README.md.
+- Replay demo dùng vị trí/command khởi tạo tổng hợp, nhưng các frame được tạo từ MatchRuntime thật; không phải AI gameplay hoặc product acceptance.
+
 ## Tài liệu
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Gameplay Systems](docs/GAMEPLAY_SYSTEMS.md)
