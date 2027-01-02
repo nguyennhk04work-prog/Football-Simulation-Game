@@ -9,7 +9,8 @@ namespace footballsim {
 
 enum class PresentationSnapshotSequenceKind {
     RuntimeCapture,
-    ControlledDebugFixture
+    ControlledDebugFixture,
+    ObserverLimitedAiFixture
 };
 
 // Serializes one authoritative presentation snapshot using the version-1
