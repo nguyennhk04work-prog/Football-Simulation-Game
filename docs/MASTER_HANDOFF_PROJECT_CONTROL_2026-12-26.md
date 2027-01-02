@@ -61,7 +61,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #367 Artwork Validation SUCCESS run 53238856185; no C++/Gate B run.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core SUCCESS run 53238385483, GCC/Clang/MSVC each CTest 40/40; Artwork Validation SUCCESS run 53238385489.
 - #369 exact head 0b92dc4041b405c8daacb38b0e8da6c1ea35264d: C++ Simulation Core SUCCESS run 53239885914, GCC/Clang/MSVC all jobs SUCCESS; Artwork Validation SUCCESS run 53239885881.
-- #370 exact head d5f1f098f591b339e1e1c1eaccfcedb6228096a3: Artwork Validation SUCCESS run 53240676806. C++ Simulation Core run 53240676807 IN_PROGRESS at latest refresh: GCC job 164874976896 and Clang job 164874976574 SUCCESS, each CTest 42/42; new match_runtime_frame_driver_tests passed as test 30/42. MSVC job 164874976923 IN_PROGRESS. Do not claim all-compiler pass until MSVC completes.
+- #370 exact head d5f1f098f591b339e1e1c1eaccfcedb6228096a3: Artwork Validation SUCCESS run 53240676806. C++ Simulation Core SUCCESS run 53240676807: GCC job 164874976896, Clang job 164874976574 and MSVC job 164874976923 all SUCCESS; each CTest 42/42. New match_runtime_frame_driver_tests passed as test 30/42 on all three compilers. MSVC Configure/Build/diagnostic benchmark/Test all SUCCESS.
 
 ### Cycle 48 — portable host frame orchestration and portfolio refresh (2027-01-02)
 
@@ -78,7 +78,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - Preserves backlog under max-substep overload. If a tick fails after earlier ticks committed, keeps completed ticks committed and retains only the failed/unexecuted tick time; retry resumes from the first uncommitted tick.
 - Added CMake registration and match_runtime_frame_driver_tests for three tick-specific batches, monotonic tick IDs, overload drain, sub-step accumulation, batch-count preflight, partial-frame failure/retry and invalid initial backlog.
 - PR #370 created OPEN/DRAFT/UNMERGED, head d5f1f098f591b339e1e1c1eaccfcedb6228096a3, base #369 exact head 0b92dc4041b405c8daacb38b0e8da6c1ea35264d, 4 changed files, 324 additions, mergeable metadata true, 0 reviews, 0 inline threads.
-- Exact-head Artwork Validation run 53240676806 SUCCESS. Exact-head C++ run 53240676807: GCC job 164874976896 and Clang job 164874976574 SUCCESS, each CTest 42/42; test 30/42 is match_runtime_frame_driver_tests and passed. MSVC job 164874976923 remained IN_PROGRESS at latest refresh.
+- Exact-head Artwork Validation run 53240676806 SUCCESS. Exact-head C++ run 53240676807 SUCCESS: GCC job 164874976896, Clang job 164874976574 and MSVC job 164874976923 all SUCCESS, each CTest 42/42; match_runtime_frame_driver_tests passed as test 30/42 on all three. MSVC Configure/Build/diagnostic benchmark/Test all SUCCESS.
 - Updated PR #370 description with exact-head CI status and issue #352 comment 8297646795.
 - This is portable host orchestration, not an Unreal module or engine test. No UBT/Automation/PIE/packaged build. UE 5.9 remains HOLD.
 
@@ -99,7 +99,7 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 **Progress and gates**
 - All nine progress percentages unchanged; portfolio mean 40%: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED. No gate waived. No PR merged or independently reviewed.
-- Next: complete exact-head MSVC build/CTest for #370; inspect logs and fix if needed. Then add host queue lifecycle/command ingestion only where semantics are explicit, connect frame result to presentation snapshots with tick identity, pursue #358 Gate B/second adapter evidence, and continue safe READY tasks across remaining streams. Keep all PRs draft/unmerged pending independent review and acceptance.
+- Next: continue host queue lifecycle/command ingestion only where semantics are explicit, connect frame result to presentation snapshots with tick identity, pursue #358 Gate B/second adapter evidence, and continue safe READY tasks across remaining streams. Keep all PRs draft/unmerged pending independent review and acceptance.
 
 ### Cycle 47 — tick-aligned engine presentation handoff and portfolio refresh (2027-01-02)
 
