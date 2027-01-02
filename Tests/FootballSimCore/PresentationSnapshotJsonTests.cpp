@@ -47,7 +47,6 @@ void serializesOrderedSnapshotSequenceWithExplicitProvenanceKind() {
            "sequence marks controlled synthetic debug fixtures explicitly");
     expect(json.find("\"frames\":[") != std::string::npos,
            "sequence exports viewer frames");
-    expect(json.find("\\"timeSeconds\\":12.516666666666667") != std::string::npos ||
     expect(json.find("\"timeSeconds\":12.516") != std::string::npos,
            "sequence preserves the later frame timestamp");
 
