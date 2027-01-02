@@ -1,41 +1,41 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 13:38 UTC+7 — CYCLE 52
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 13:44 UTC+7 — CYCLE 52
 
-Repository: nguyennhk04work-prog/Football-Simulation-Game. Default branch: main. Canonical handoff synchronization branch: docs/project-control-master-handoff-20261226.
-Live state refreshed from GitHub. This block supersedes older portfolio snapshots below; all prior history is retained.
+Repository: nguyennhk04work-prog/Football-Simulation-Game. Canonical handoff branch: docs/project-control-master-handoff-20261226. Live GitHub state refreshed. Prior history follows unchanged.
 
-### Portfolio state
-- 36 open/unmerged PRs. Repository Issues endpoint returned 42 open records, including PRs; these are not 42 standalone backlog issues.
-- Active chain: #378 small-sided roster profiles → #379 controlled MatchRuntime replay → #380 observer-limited AI 1v1 → #381 opt-in player-local carry anchor → #382 moving-foot proxy with piecewise ball TOI → #383 synthetic AI replay exercising swept moving-foot kick. All remain OPEN/UNMERGED.
-- Latest observed heads: #383 282cecb98ab794489b807b7925947f4cac0b28c5; #382 65dd3cd31c623d41cc4f4d8f5d4a41bb3b6e3be3; #381 a62f1f81321e7f7f6377106b6aac39c1bc237455; #380 cf69fc095a7633dea8faf731a532ceada787bfa8; #379 b6d9f0448992f0ad547f7ec081e774b1ca375db6; #378 f3600be09d2d94a7d083165930b89e1f12f20076.
-- PR #383 description records exact-source-head C++ CI SUCCESS on GCC/Clang/MSVC, 41/41 CTest per compiler, and Artwork Validation SUCCESS. PR #382 description records latest-head C++ Simulation Core SUCCESS on GCC/Clang/MSVC and Artwork Validation SUCCESS. These are PR-recorded claims; this cycle did not independently refresh every workflow/job record.
-- #367 is a readiness specification, not Unreal implementation. UE 5.9 remains HOLD; no UBT, Unreal Automation, PIE or packaged-build evidence is established here.
-- Workstream clusters observed: AI (#346, #360, #380); Simulation (#363, #377–383); Character (#348, #365, #372); Season Card (#356, #361, #366); Integration (#358, #367–370, #375–376); Tactical (#353, #355, #373); Game Experience/settings (#343, #359); Artwork (#354, #357); Input/accessibility (#342, #362). Routing summary only, not a complete implementation review.
-- No merge authorized by CI alone. Independent review and unresolved-thread/branch-policy checks remain required.
+### Portfolio / strategic state
+- 36 OPEN/UNMERGED PRs; 42 open records from the issues endpoint (includes PRs).
+- Owner-approved pivot is issue #374: Gameplay-First Playable Football Vertical Slice. Priority: Simulation Core → Integration/viewer → AI → Tactical → minimum Game Experience/Input → maintenance-only other streams.
+- UE 5.9 remains HOLD; Career Mode DEFERRED. No merge is authorized by CI alone. Product progress percentages unchanged.
+- Active chain: #378 roster profiles → #379 controlled MatchRuntime replay → #380 observer-limited AI 1v1 → #381 carry anchor → #382 moving-foot proxy/piecewise TOI → #383 synthetic AI viewer kick fixture. All remain open/unmerged.
+- #383 latest observed head 282cecb98ab794489b807b7925947f4cac0b28c5; #382 65dd3cd31c623d41cc4f4d8f5d4a41bb3b6e3be3; #381 a62f1f81321e7f7f6377106b6aac39c1bc237455; #380 cf69fc095a7633dea8faf731a532ceada787bfa8; #379 b6d9f0448992f0ad547f7ec081e774b1ca375db6; #378 f3600be09d2d94a7d083165930b89e1f12f20076.
+- Workstream PR clusters: AI (#346,#360,#380); Simulation (#363,#377–383); Character (#348,#365,#372); Season Card (#356,#361,#366); Integration (#358,#367–370,#375–376); Tactical (#353,#355,#373); Game Experience/settings (#343,#359); Artwork (#354,#357); Input/accessibility (#342,#362). Routing view, not complete source review.
 
-### Strategy and critical path
-- Issue #374 “STRATEGY: Pivot to Gameplay-First Playable Football Vertical Slice” is OWNER-APPROVED BY STANDING DELEGATION and supersedes broad parallel feature expansion as the primary delivery objective.
-- Priority: (1) Simulation Core match loop and authoritative output; (2) Integration and real-data 2D viewer; (3) AI loop against MatchRuntime; (4) Tactical legal commands; (5) minimum Game Experience/Input for inspection/control; (6) maintenance-only work in remaining streams.
-- Target milestone: reproducible running 2D match viewer driven by real FootballSimCore / PresentationSnapshot data, showing pitch, players, ball, movement/velocity and relevant AI state. No synthetic state presented as runtime output. Percentages remain unchanged until observable acceptance.
-- Immediate Simulation Core dependency is issue #385: integrate moving-foot swept contact into the authoritative WorldStep event schedule. Current gap: MatchRuntime applies non-swept foot action before WorldStep; correct TOI handling must share authoritative event ordering, including post-collision trajectory segments, miss semantics, suffix resimulation, deterministic simultaneous-event ordering and replay.
-- #383's kick is scripted in a synthetic fixture, not AI-selected shooting or product gameplay acceptance.
-- Freeze new feature expansion in deferred streams unless it directly unblocks the vertical slice or protects existing assets/data. UE 5.9 HOLD and Career Mode DEFERRED remain.
+### Cycle 52 source inspection and findings
+- Inspected #375 viewer README/UI, #376 presentation JSON serializer, #382 MatchRuntime/WorldStep integration, and #383 MatchAiViewerDemo/browser smoke test at exact PR heads.
+- Viewer UI is a static, dependency-free HTML/canvas importer with frame controls, replay, player/ball markers, velocity vectors and possession display. #383 adds Playwright smoke coverage for JSON import, invalid/duplicate-ID rejection, rendering, playback and mobile layout. PR descriptions record browser/C++ CI results; this session did not execute a local build or browser.
+- #376's initial single-snapshot serializer enforced exactly 22 players. #383 updates the serializer to accept at least one player per team, and the demo exports an explicitly labelled ObserverLimitedAiFixture sequence. This resolves the apparent 1v1 export incompatibility on the #383 head. Viewer/serializer contract remains explicitly distinguishable between runtime capture and synthetic fixture.
+- #383's MatchAiViewerDemo runs a real fixed-step MatchRuntime loop with perception, memory, candidate generation and command translation for Carry/Press. Its moving-foot Kick is deliberately scripted by the fixture, and starting positions/proxy dimensions are synthetic. This is useful integration/debug evidence, not AI-selected shooting, calibrated physical dribbling, production 11v11 or product acceptance.
+- Critical issue #385 remains valid. In #382 MatchRuntime.cpp, the current moving-foot path first calls stepWorld for the full fixed step (around line 391), scans the resulting piecewise ballTrajectory for earliest foot TOI (around lines 429–474), replays a prefix to impact (around lines 488–499), applies the action, then replays the suffix (around lines 523–532). It also conservatively defers when the action player's collision event precedes the candidate impact. This is a deterministic prefix/suffix reconstruction, but not the single authoritative event scheduler requested by #385; preserve event ordering and avoid treating this approximation as final.
+- #385 acceptance must cover moving player/foot vs stationary ball, moving ball vs foot, misses preserving velocity/possession, TOI after earlier ball/player/ground collision, foot contact before later collision with correct suffix, deterministic simultaneous/near-equal TOI, single release semantics, replay/partition determinism and GCC/Clang/MSVC regressions.
+- #367 remains a readiness specification only. Portable CMake/CTest and browser smoke do not establish UBT, Unreal Automation, PIE or packaged build readiness.
 
-### Nine-workstream reconciliation
-1. AI & Difficulty — observed #346 domain-review validator, #360 observer identity hardening, #380 observer-limited 1v1 MatchRuntime loop. Need inspect real-match trace quality, decision coverage and AI-selected action evidence; #383 kick remains scripted. No percentage change.
-2. Simulation Core & Performance — inspected #378–383 metadata and #385 requirements. Moving-foot TOI is active dependency; physical dribbling, full 11v11 acceptance and representative full-match performance remain unproven. No percentage change.
-3. Character Visual Production — observed #348/#365/#372 topology validation chain; #372 hardens oversized integer input. No production topology, rig, deformation or animation acceptance established. Maintenance only under pivot.
-4. Season Card Design — observed #356 render-evidence gate, #361 bounded PNG decompression, #366 POSIX path-race hardening. No 72-render human/art-direction acceptance established. Maintenance/security only.
-5. Project Integration — observed #367 readiness gate, #368 tick driver, #369 snapshot mapping, #370 frame driver, #375 viewer shell, #376 real snapshot JSON export. Critical gap: reproducible viewer launch on real runtime output; portable adapter tests are not Unreal acceptance.
-6. Tactical System Design — observed #353 scenario suite, #355 multi-actor command runtime scenario, #373 disabled-budget validation. Continue only work directly needed for legal tactical commands in vertical slice.
-7. Game Experience & Player Controls — observed #343 durable settings/recovery contract and #359 snapshot import scope isolation. Minimum inspection/control needs only; broader menus/settings deferred.
-8. Artwork Discovery & Player Card Automation — observed #354 real-player image benchmark/dual-review issue and #357 canonical SHA-256 validation. No artwork discovery expansion during pivot; preserve rights/provenance and asset safety.
-9. Input Control & Accessibility — observed #342 safe binding validation and #362 distinct-chord handling. Maintenance only unless required by vertical-slice controls.
+### Nine-workstream disposition under the pivot
+1. AI & Difficulty — #346/#360/#380 observed; continue real MatchRuntime decision/trace evidence; scripted #383 Kick is not AI action evidence.
+2. Simulation Core & Performance — #378–383 inspected; #385 unified event scheduler is immediate blocker. No physical dribble, 11v11 or representative full-match performance acceptance.
+3. Character Visual Production — #348/#365/#372 observed; maintenance only; no production topology/rig/deformation acceptance.
+4. Season Card Design — #356/#361/#366 observed; maintenance/security only; no 72-render art acceptance.
+5. Project Integration — #367–370/#375/#376 observed; viewer path is implemented as static UI plus JSON export/import; next evidence must be reproducible end-to-end real runtime capture/replay. No UE acceptance.
+6. Tactical System Design — #353/#355/#373 observed; continue only legal command behavior needed for vertical slice.
+7. Game Experience & Player Controls — #343/#359 observed; only minimum inspection/control needs during pivot.
+8. Artwork Discovery & Player Card Automation — #354/#357 observed; freeze expansion, preserve provenance/rights/asset safety.
+9. Input Control & Accessibility — #342/#362 observed; maintenance unless vertical slice requires controls.
 
-### Verification limitations and next actions
-- This cycle refreshed repository metadata, open PR/issue lists, recent commits, root/docs inventories, strategy issue #374, blocker issue #385 and selected PR metadata (#367, #382, #383). It did NOT complete full diff/source/test/review-thread/job-log review for all 36 PRs or all nine streams. Do not describe this as a complete portfolio audit.
-- Main received commits through 2027-01-02 06:31:07Z (13:31:07 UTC+7). Recent commits include cycle 51 status and cross-PR overlap/stale-base risk notes.
-- Next: (1) inspect #375/#376 viewer code and #378–383 dependency chain against #374; (2) implement/isolate #385 authoritative event scheduler with deterministic TOI regression tests; (3) map every open PR to merge/close/rebase/hold under pivot, checking overlap/stale bases; (4) refresh all PR reviews, threads and exact-head CI before merge recommendation; (5) produce observable real-runtime viewer evidence before changing percentages.
-- Implementation, test/CI, merge and product acceptance remain separate. No local build, browser execution, Unreal build or product demo is claimed in this cycle.
+### Verification limits and next actions
+- Refreshed repository metadata, open PR/issue lists, recent commits, root/docs inventories, issues #374/#385, PR metadata and changed-file inventories for #375/#376/#382/#383. Inspected selected source files. Did NOT review all 36 PR diffs, all review threads/submissions, all exact-head workflow jobs/logs, or all nine streams' full acceptance evidence.
+- PR #383 description records C++ Simulation Core success on GCC/Clang/MSVC (41/41 CTest each) and Artwork Validation success; PR #382 description records latest-head C++ and Artwork Validation success. These are PR-authored records, not independently refreshed run evidence in this cycle.
+- Next: implement #385 as a single deterministic event scheduler; then expand the real-runtime viewer scenario toward 5v5 and actual AI-selected passing/shooting; reclassify every open PR as critical-path / maintenance / hold / superseded; refresh independent reviews and exact-head CI before any merge.
+- No local build, browser run, Unreal build, product demo or acceptance is claimed. No progress percentage changes.
+
 
 # MASTER HANDOFF — PROJECT CONTROL & GAME DIRECTOR
 
