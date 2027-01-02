@@ -12,7 +12,9 @@ import errno
 import hashlib
 import json
 import os
+import re
 import stat
+import warnings
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -28,14 +30,30 @@ DESCRIPTOR_RELATIVE_OPEN = (
 )
 
 
+def _is_reparse_point(path: Path, metadata: os.stat_result) -> bool:
+    """Reject symlinks and Windows junction/reparse-point path components."""
+    if stat.S_ISLNK(metadata.st_mode):
+        return True
+    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if reparse_flag and getattr(metadata, "st_file_attributes", 0) & reparse_flag:
+        return True
+    # pathlib exposes this on supported Python versions on Windows. Keep the
+    # metadata check above as the primary test so lstat results are sufficient.
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction is not None and is_junction())
+
+
 def _open_regular_file(root: Path, relative_name: str):
     if not isinstance(relative_name, str) or not relative_name.strip():
         raise ValueError("sourceImagePath must be a non-empty relative POSIX path")
-    if "\\\\" in relative_name:
+    if "\\" in relative_name:
         raise ValueError("sourceImagePath must use portable POSIX separators")
     relative = PurePosixPath(relative_name)
-    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+    if relative.is_absolute() or ".." in relative.parts:
         raise ValueError("sourceImagePath must not be absolute or traverse parent directories")
+    raw_parts = relative_name.split("/")
+    if any(part in {"", "."} for part in raw_parts):
+        raise ValueError("sourceImagePath must use canonical POSIX path components")
     if not relative.parts:
         raise ValueError("sourceImagePath must identify a file")
 
@@ -105,9 +123,10 @@ def _open_regular_file(root: Path, relative_name: str):
             metadata = current.lstat()
         except FileNotFoundError as exc:
             raise ValueError(f"source image does not exist: {relative_name}") from exc
-        if stat.S_ISLNK(metadata.st_mode):
+        if _is_reparse_point(current, metadata):
             raise ValueError(
-                f"sourceImagePath must not traverse symbolic links: {relative_name}"
+                "sourceImagePath must not traverse symbolic links or junctions: "
+                f"{relative_name}"
             )
     if not stat.S_ISREG(metadata.st_mode):
         raise ValueError(f"source image must be a regular file: {relative_name}")
@@ -139,12 +158,16 @@ def _open_regular_file(root: Path, relative_name: str):
         raise
     return stream
 
-def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
+def verify_sample_asset(root: Path, sample: Any) -> dict[str, Any]:
+    if not isinstance(sample, dict):
+        raise ValueError("sample must be an object")
     candidate_id = sample.get("candidateId", "<unknown>")
     relative_name = sample.get("sourceImagePath")
     expected_hash = sample.get("sourceImageSha256")
-    if not isinstance(expected_hash, str) or len(expected_hash) != 64:
-        raise ValueError(f"{candidate_id}: sourceImageSha256 must be a 64-character SHA-256")
+    if not isinstance(expected_hash, str) or re.fullmatch(r"[0-9a-f]{64}", expected_hash) is None:
+        raise ValueError(
+            f"{candidate_id}: sourceImageSha256 must be 64 lowercase hexadecimal characters"
+        )
 
     with _open_regular_file(root, relative_name) as stream:
         digest = hashlib.sha256()
@@ -162,19 +185,31 @@ def verify_sample_asset(root: Path, sample: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{candidate_id}: source image is empty")
         stream.seek(0)
         try:
-            with Image.open(stream) as image:
-                image_format = image.format
-                if image_format not in ALLOWED_FORMATS:
-                    raise ValueError(
-                        f"{candidate_id}: unsupported source image format {image_format!r}; "
-                        f"expected JPEG, PNG or WEBP"
-                    )
-                width, height = image.size
-                if width < 1 or height < 1:
-                    raise ValueError(f"{candidate_id}: source image dimensions are invalid")
-                image.load()
-        except (UnidentifiedImageError, OSError, SyntaxError) as exc:
-            raise ValueError(f"{candidate_id}: source image cannot be fully decoded") from exc
+            # Treat Pillow's decompression-bomb warning as a rejected asset, not
+            # as a warning that can be ignored before image.load() allocates it.
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(stream) as image:
+                    image_format = image.format
+                    if image_format not in ALLOWED_FORMATS:
+                        raise ValueError(
+                            f"{candidate_id}: unsupported source image format {image_format!r}; "
+                            f"expected JPEG, PNG or WEBP"
+                        )
+                    width, height = image.size
+                    if width < 1 or height < 1:
+                        raise ValueError(f"{candidate_id}: source image dimensions are invalid")
+                    image.load()
+        except (
+            Image.DecompressionBombError,
+            Image.DecompressionBombWarning,
+            UnidentifiedImageError,
+            OSError,
+            SyntaxError,
+        ) as exc:
+            raise ValueError(
+                f"{candidate_id}: source image cannot be fully decoded safely"
+            ) from exc
 
     return {
         "candidateId": candidate_id,

@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import os
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -89,6 +90,52 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "must not be absolute"):
                 VERIFIER.verify_sample_asset(self.root, self.sample(sourceImagePath=path))
 
+    def test_rejects_single_backslash_path_separator(self):
+        with self.assertRaisesRegex(ValueError, "portable POSIX separators"):
+            VERIFIER.verify_sample_asset(
+                self.root, self.sample(sourceImagePath="folder\\player.png")
+            )
+
+    def test_rejects_noncanonical_posix_path_components(self):
+        for path in ("photos//player.png", "photos/./player.png",
+                     "./photos/player.png", "photos/player.png/"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                ValueError, "canonical POSIX path components"
+            ):
+                VERIFIER.verify_sample_asset(
+                    self.root, self.sample(sourceImagePath=path)
+                )
+
+    def test_rejects_windows_junction_metadata_in_fallback_path(self):
+        class JunctionPath:
+            def is_junction(self):
+                return True
+
+        metadata = SimpleNamespace(st_mode=0)
+        self.assertTrue(VERIFIER._is_reparse_point(JunctionPath(), metadata))
+
+        metadata = SimpleNamespace(st_mode=0, st_file_attributes=0x400)
+        with mock.patch.object(
+            VERIFIER.stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400, create=True
+        ):
+            self.assertTrue(VERIFIER._is_reparse_point(Path("junction"), metadata))
+
+    def test_fallback_path_rejects_junction_components(self):
+        linked = self.root / "linked"
+        linked.mkdir()
+        (linked / "player.png").write_bytes(self.image_bytes)
+
+        with mock.patch.object(VERIFIER, "DESCRIPTOR_RELATIVE_OPEN", False), \
+             mock.patch.object(
+                 Path, "is_junction",
+                 new=lambda path: path.name == "linked",
+                 create=True,
+             ):
+            with self.assertRaisesRegex(ValueError, "symbolic links or junctions"):
+                VERIFIER.verify_sample_asset(
+                    self.root, self.sample(sourceImagePath="linked/player.png")
+                )
+
     def test_rejects_symlink_in_any_path_component(self):
         target = self.root / "real"
         target.mkdir()
@@ -147,6 +194,18 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be fully decoded"):
             VERIFIER.verify_sample_asset(self.root, sample)
 
+    def test_rejects_pillow_decompression_bomb_warning_and_error(self):
+        # Use Pillow's own configured safety threshold; no project-specific
+        # image-dimension limit is invented by the benchmark verifier.
+        # 150 triggers the warning path; 100 triggers Pillow's hard error path.
+        for threshold in (150, 100):
+            with self.subTest(max_image_pixels=threshold):
+                with mock.patch.object(Image, "MAX_IMAGE_PIXELS", threshold):
+                    with self.assertRaisesRegex(
+                        ValueError, "cannot be fully decoded safely"
+                    ):
+                        VERIFIER.verify_sample_asset(self.root, self.sample())
+
     def test_rejects_unsupported_image_format(self):
         gif = self.root / "animated.gif"
         Image.new("RGB", (2, 2)).save(gif, format="GIF")
@@ -183,6 +242,19 @@ class ArtworkBenchmarkAssetTests(unittest.TestCase):
         data["samples"][0]["reviewerIds"] = ["reviewer-a", "reviewer-c"]
         with self.assertRaisesRegex(ValueError, "reviewerIds must match"):
             VERIFIER.verify_dataset_assets(data, self.root)
+
+    def test_rejects_non_object_sample_without_attribute_error(self):
+        with self.assertRaisesRegex(ValueError, "sample must be an object"):
+            VERIFIER.verify_sample_asset(self.root, ["not", "a", "sample"])
+
+    def test_rejects_noncanonical_sha256_values(self):
+        invalid_hashes = ["A" * 64, "g" * 64, "0" * 63, True]
+        for value in invalid_hashes:
+            with self.subTest(value=repr(value)):
+                with self.assertRaisesRegex(ValueError, "64 lowercase hexadecimal"):
+                    VERIFIER.verify_sample_asset(
+                        self.root, self.sample(sourceImageSha256=value)
+                    )
 
 
 if __name__ == "__main__":
