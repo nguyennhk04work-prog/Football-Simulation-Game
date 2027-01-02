@@ -1,6 +1,7 @@
 #include "FootballSimCore/EngineAdapterContract.h"
 
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace footballsim {
@@ -133,13 +134,43 @@ FixedStepFramePlan planFixedStepFrame(
     if (!std::isfinite(backlog)) {
         throw std::overflow_error("fixed-step frame backlog overflowed");
     }
+    if (renderDeltaSeconds > 0.0 && backlog == accumulatedSeconds) {
+        // A positive render delta can disappear when the retained backlog is
+        // too large for double to represent that increment.
+        throw std::overflow_error("render delta is below the backlog's representable precision");
+    }
 
     FixedStepFramePlan plan{};
-    while (backlog >= fixedStepSeconds && plan.substepsToExecute < maxSubsteps) {
-        backlog -= fixedStepSeconds;
+    // Repeated binary floating-point subtraction can leave a remainder a few
+    // ULPs below the next fixed step (for example 0.3 / 0.1), delaying a tick.
+    // Use extended intermediate precision where available and a tolerance
+    // bounded to a few ULPs of the fixed step, never of the accumulated backlog.
+    long double remaining = static_cast<long double>(backlog);
+    const long double fixedStep = static_cast<long double>(fixedStepSeconds);
+    const long double stepTolerance =
+        4.0L * static_cast<long double>(std::numeric_limits<double>::epsilon()) *
+        fixedStep;
+    while (remaining + stepTolerance >= fixedStep &&
+           plan.substepsToExecute < maxSubsteps) {
+        const long double nextRemaining = remaining - fixedStep;
+        if (remaining >= fixedStep &&
+            static_cast<double>(nextRemaining) == static_cast<double>(remaining)) {
+            // The presentation contract retains backlog as double. If a
+            // fixed-step subtraction cannot change that stored value, claiming
+            // a substep would replay the same backlog on the next frame.
+            throw std::overflow_error("fixed-step frame backlog cannot represent a fixed-step subtraction");
+        }
+        remaining = nextRemaining;
+        if (remaining < 0.0L) {
+            if (remaining >= -stepTolerance) {
+                remaining = 0.0L;
+            } else {
+                throw std::overflow_error("fixed-step frame remainder became negative");
+            }
+        }
         ++plan.substepsToExecute;
     }
-    plan.retainedBacklogSeconds = backlog;
+    plan.retainedBacklogSeconds = static_cast<double>(remaining);
     return plan;
 }
 

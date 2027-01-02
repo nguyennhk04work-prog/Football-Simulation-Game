@@ -111,6 +111,46 @@ void coordinateMappingRejectsInvalidInputs() {
     expect(rejectedHeading, "non-finite Core heading is rejected");
 }
 
+void coordinateMappingRejectsInverseAndVelocityOverflow() {
+    const double largest = std::numeric_limits<double>::max();
+
+    bool rejectedPositionAdd = false;
+    try {
+        (void)toEnginePosition({largest, 0.0, 0.0}, {1.0, {largest, 0.0, 0.0}});
+    } catch (const std::invalid_argument&) {
+        rejectedPositionAdd = true;
+    }
+    expect(rejectedPositionAdd,
+           "finite position and origin whose addition overflows are rejected");
+
+    bool rejectedPositionSubtract = false;
+    try {
+        (void)fromEnginePosition({largest, 0.0, 0.0}, {1.0, {-largest, 0.0, 0.0}});
+    } catch (const std::invalid_argument&) {
+        rejectedPositionSubtract = true;
+    }
+    expect(rejectedPositionSubtract,
+           "finite engine position and origin whose subtraction overflows are rejected");
+
+    bool rejectedVelocityScale = false;
+    try {
+        (void)toEngineVelocity({largest, 0.0, 0.0}, {2.0, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedVelocityScale = true;
+    }
+    expect(rejectedVelocityScale,
+           "finite Core velocity whose engine-unit scaling overflows is rejected");
+
+    bool rejectedInverseVelocityScale = false;
+    try {
+        (void)fromEngineVelocity({largest, 0.0, 0.0}, {0.5, {}});
+    } catch (const std::invalid_argument&) {
+        rejectedInverseVelocityScale = true;
+    }
+    expect(rejectedInverseVelocityScale,
+           "finite engine velocity whose inverse scaling overflows is rejected");
+}
+
 void commandEnvelopePreservesTickIdentityAndOwnership() {
     TickBoundPlayerCommand envelope{};
     envelope.commandId = 7U;
@@ -190,6 +230,28 @@ void fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas() {
          "jittered sequence drains without silently dropping accumulated time");
 }
 
+void fixedStepPlanningHandlesNonBinaryDecimalStepRatios() {
+    const auto exactDecimal = planFixedStepFrame(0.0, 0.3, 0.1, 3U);
+    expect(exactDecimal.substepsToExecute == 3U,
+           "decimal 0.3 seconds executes three 0.1-second fixed steps");
+    near(exactDecimal.retainedBacklogSeconds, 0.0, 1e-15,
+         "decimal fixed-step remainder is normalized to zero within floating tolerance");
+
+    const auto justBelow = planFixedStepFrame(0.0, 0.299999999, 0.1, 3U);
+    expect(justBelow.substepsToExecute == 2U,
+           "a meaningful interval below three steps is not rounded up");
+    near(justBelow.retainedBacklogSeconds, 0.099999999, 1e-12,
+         "sub-step remainder remains available for the next frame");
+
+    const auto bounded = planFixedStepFrame(0.0, 0.3, 0.1, 2U);
+    expect(bounded.substepsToExecute == 2U,
+           "maximum substep bound remains authoritative for decimal ratios");
+    const auto drained = planFixedStepFrame(
+        bounded.retainedBacklogSeconds, 0.0, 0.1, 2U);
+    expect(drained.substepsToExecute == 1U,
+           "retained decimal backlog drains on a later frame");
+}
+
 void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
     const auto first = planFixedStepFrame(0.0, 0.050, 1.0 / 60.0, 2U);
     expect(first.substepsToExecute == 2U, "catch-up is bounded by the configured substep count");
@@ -205,6 +267,26 @@ void fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep() {
     expect(jittered.substepsToExecute == 0U, "sub-step render delta does not advance Core");
     near(jittered.retainedBacklogSeconds, 1.0 / 120.0, 1e-12,
          "sub-step render delta accumulates without altering fixed dt");
+}
+
+void fixedStepPlanningRejectsUnrepresentableBacklogUpdates() {
+    bool rejectedLostRenderDelta = false;
+    try {
+        (void)planFixedStepFrame(1.0e16, 0.1, 0.1, 4U);
+    } catch (const std::overflow_error&) {
+        rejectedLostRenderDelta = true;
+    }
+    expect(rejectedLostRenderDelta,
+           "positive render delta is not silently rounded away by a large backlog");
+
+    bool rejectedUnrepresentableDrain = false;
+    try {
+        (void)planFixedStepFrame(1.0e16, 0.0, 0.1, 4U);
+    } catch (const std::overflow_error&) {
+        rejectedUnrepresentableDrain = true;
+    }
+    expect(rejectedUnrepresentableDrain,
+           "fixed-step planning rejects a subtraction that cannot change retained double backlog");
 }
 
 void invalidFramePlanInputsAreRejected() {
@@ -226,31 +308,26 @@ void invalidFramePlanInputsAreRejected() {
     }
     expect(rejectedBacklogOverflow, "accumulated render backlog overflow is rejected");
 }
+
 void coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins() {
     const Vec3 positions[] = {
-        {-120.5, 0.0, 3.25},
-        {0.0, -47.125, -1.0},
+        {-120.5, 0.0, 3.25}, {0.0, -47.125, -1.0},
         {250000.0, -175000.0, 0.0}
     };
     const Vec3 origins[] = {
-        {0.0, 0.0, 0.0},
-        {-5250.0, 3400.0, 125.0},
+        {0.0, 0.0, 0.0}, {-5250.0, 3400.0, 125.0},
         {1.0e6, -1.0e6, 500.0}
     };
     const double scales[] = {100.0, 1.0, 0.01};
-
     for (const double scale : scales) {
         for (const auto& origin : origins) {
             const PresentationCoordinateConfig config{scale, origin};
             for (const auto& position : positions) {
                 const auto restored = fromEnginePosition(
                     toEnginePosition(position, config), config);
-                near(restored.x, position.x, 1e-8,
-                     "portable coordinate adapter round-trips signed X");
-                near(restored.y, position.y, 1e-8,
-                     "portable coordinate adapter round-trips signed Y");
-                near(restored.z, position.z, 1e-8,
-                     "portable coordinate adapter round-trips signed Z");
+                near(restored.x, position.x, 1e-8, "signed X round-trips");
+                near(restored.y, position.y, 1e-8, "signed Y round-trips");
+                near(restored.z, position.z, 1e-8, "signed Z round-trips");
             }
         }
     }
@@ -260,12 +337,15 @@ void coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins() {
 
 int main() {
     coordinateMappingRoundTripsPositionAndVelocity();
+    coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins();
     approvedUnrealConventionUsesExactlyOneHundredCentimetersPerCoreMeter();
     coordinateMappingRejectsInvalidInputs();
+    coordinateMappingRejectsInverseAndVelocityOverflow();
     commandEnvelopePreservesTickIdentityAndOwnership();
     commandEnvelopeRejectsInvalidOwnerAndMissingTickIdentity();
-    coordinateRoundTripPreservesSignedAxesAcrossScalesAndOrigins();
     fixedStepPlanningPreservesTotalTimeAcrossJitteredRenderDeltas();
+    fixedStepPlanningHandlesNonBinaryDecimalStepRatios();
+    fixedStepPlanningRejectsUnrepresentableBacklogUpdates();
     fixedStepPlanningRetainsOverloadBacklogWithoutChangingStep();
     invalidFramePlanInputsAreRejected();
     if (failures != 0) {
