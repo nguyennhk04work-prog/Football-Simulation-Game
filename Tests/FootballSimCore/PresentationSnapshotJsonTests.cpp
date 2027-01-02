@@ -61,7 +61,7 @@ void serializesSmallSidedSnapshotProfiles() {
     snapshot.players.resize(2U);
     snapshot.players[1].teamId = 1U;
     const auto json = serializePresentationSnapshotJson(snapshot);
-    expect(json.find("\\"playerId\\":2,\\"teamId\\":1") != std::string::npos,
+    expect(json.find("\\\"playerId\\\":2,\\\"teamId\\\":1") != std::string::npos,
            "serializer accepts a valid small-sided snapshot with both teams");
 }
 
