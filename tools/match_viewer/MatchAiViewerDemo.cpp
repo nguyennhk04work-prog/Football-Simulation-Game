@@ -61,10 +61,10 @@ int main(int argc, char** argv) {
         0.2, 2.0, 30.0, 12.0, 8.0, 5.0, 3.0, 22.0, 1.5, 20.0
     };
     const OnBallCandidateConfig onBallConfig{
-        20.0, 18.0, 1.0, 0.35, 0.0, 5.0, 0.2
+        20.0, 18.0, 1.0, 0.1, 0.0, 5.0, 0.2
     };
-    const MovementConfig movement{20.0, 8.0, 8.0, 12.0, false, 0.0};
-    const FootballCommandAdapterConfig adapter{0.5, 2.0};
+    const MovementConfig movement{1.0, 0.5, 8.0, 1.0, false, 0.0};
+    const FootballCommandAdapterConfig adapter{0.01, 0.05};
 
     MatchState state{};
     state.ball = {99U, {{-0.4, 0.0, 0.11}, 0.11}, {}, 1.0};
@@ -76,13 +76,15 @@ int main(int argc, char** argv) {
     MatchPlayerState away{};
     away.id = 2U;
     away.teamId = 1U;
-    away.motion.position = {2.0, 0.0};
+    away.motion.position = {8.0, 0.0};
     away.movement = movement;
     state.players = {home, away};
 
     MatchRuntimeConfig runtimeConfig{};
     runtimeConfig.expectedTeamPlayerCounts = {1U, 1U};
     runtimeConfig.maxSubstepsPerAdvance = 1U;
+    // Keep this intent-pipeline fixture free of uncalibrated free-flight gravity.
+    runtimeConfig.gravityAcceleration = 0.0;
 
     std::vector<MatchPresentationSnapshot> snapshots;
     snapshots.reserve(31U);
