@@ -23,7 +23,7 @@ void MatchCore::startSecondHalf() {
     state_.periodClockSeconds = 0.0;
 }
 
-MatchAdvanceResult MatchCore::advance(double deltaSeconds) {
+MatchLifecycleAdvanceResult MatchCore::advance(double deltaSeconds) {
     if (!std::isfinite(deltaSeconds) || deltaSeconds <= 0.0)
         throw std::invalid_argument("match clock delta must be finite and positive");
     if (state_.phase != MatchPhase::FirstHalf && state_.phase != MatchPhase::SecondHalf)
@@ -47,7 +47,7 @@ void MatchCore::abandon() {
     state_.phase = MatchPhase::Abandoned;
 }
 
-const MatchState& MatchCore::state() const noexcept { return state_; }
+const MatchLifecycleState& MatchCore::state() const noexcept { return state_; }
 const MatchCoreConfig& MatchCore::config() const noexcept { return config_; }
 
 }  // namespace footballsim
