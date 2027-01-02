@@ -1,94 +1,85 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 50
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 51
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.
-Active protocol reread in full. Latest Handoff read before work. Live GitHub state refreshed for all 25 open PRs, exact head/base SHAs, review submissions, inline review threads, exact-head PR-event CI and all open issues. This is the current snapshot; historical entries below are not current status.
+The active protocol was reread in full. The Cycle 50 handoff was read before work. All 27 open PRs were refreshed for state/draft metadata, review submissions and inline review threads; all four open acceptance issues were fetched. GitHub remains authoritative.
 
 ### Portfolio summary
-- 25 original PRs (#342–#370 excluding unused numbers) remain OPEN/UNMERGED.
-- 21 PRs are marked Ready for review (draft=false); 4 remain draft: #348, #358, #361, #365.
-- Review submissions: 0/25. Inline review threads: 0/25.
-- Four open acceptance issues: #351, #352, #353, #354.
-- PR #371 was closed unmerged as a duplicate/superseded report branch; its report content is already committed on #358. It is not counted among the 25 open PRs.
-- No PR was merged. Do not merge without independent review, exact-head relevant CI, dependency reconciliation and acceptance gates.
+- 27 PRs OPEN/UNMERGED: original 25 PRs (#342–#370 excluding unused numbers and issue-only #351–#354) plus new #372 and #373.
+- 22 Ready for review (draft=false); 5 Draft: #348, #358, #361, #365 and #373. #372 was marked Ready after both relevant exact-head workflows passed.
+- Reviews: 0/27. Inline review threads: 0/27. No PR merged.
+- Four acceptance issues #351–#354 remain OPEN.
+- PR #372 is mergeable=true in the latest mutation response, but still requires independent review and parent/dependency acceptance. PR #373 remains draft and mergeability=false while C++ CI is in progress.
+- No merge is authorized by CI alone. Keep UE 5.9 HOLD and Career Mode DEFERRED.
 
-### Live PR state — exact heads and bases
-| PR | Stream | Head branch | Exact head SHA | Base branch | Base SHA | Draft | Mergeable |
-|---|---:|---|---|---|---|---|---|
-| #342 | 09 | design/input-control-accessibility-workstream-2026-12-31 | eacdaba7fe0e075b6974e242f9e3b0fa36cd2463 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #343 | 07 support | design/settings-durable-persistence-recovery-2026-12-31 | 0b5c80455905e59597bba4530569eb13dcfc6758 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
-| #344 | 02 support | perf/matchruntime-workload-attribution-plan-2026-12-31 | d99e836fe4809fba0cfb6be251d9f982f2ad6b3e | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
-| #345 | 01 support | docs/ai-football-domain-review-protocol-2026-12-31 | 46aefe5cd63e0d0376ff2d0adcbaa6db8e885df5 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
-| #346 | 01 | feat/ai-domain-review-record-validator-2026-12-31 | 0b717dd93bb999e5c9f67ba022457b8ab1cf5ff4 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | No |
-| #347 | 02 | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | No | Yes |
-| #348 | 03 | characters/verify-whole-face-topology-connectivity | b672f3c089790aa1cc2a33173ff80106b82388f9 | main | 480743c43746d67eb764c2fd192c3560493e3a3c | Yes | No |
-| #349 | 02 | workload/match-runtime-sparse-commanded-fixture | 1bdf8ef3c520df3e645bb4525ea78e2b4ea9ec0e | workload/match-runtime-neutral-vs-full-commanded | d951b6f22396d15ec9d3b982dc2945165eee8120 | No | Yes |
-| #350 | 02 support | perf/scoped-allocation-attribution-plan | a0fb4fcd16d733894ff9f824f3ccbaf7ee3248dc | main | 3a1ec43a5713a0aeb89dc88f080b89b1239ef7cf | No | Yes |
-| #355 | 06 | tactical/multi-actor-command-runtime-scenario-2026-12-31 | b2ddbaca51a0afc52646af0e9ac6ee176da55a04 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
-| #356 | 04 | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
-| #357 | 08 | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | main | 738082d5103e4ef0d777311893963031fc27c371 | No | Yes |
-| #358 | 05 | integration/portable-adapter-roundtrip-parity-2026-12-31 | cdd839b4417ad5ab7f31dd9eb6e6f9966aa06145 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | Yes | No |
-| #359 | 07 | settings/global-snapshot-scope-isolation-2026-12-31 | 6bbbf68abe0abeb2bac276219de52a578f881c55 | main | 4055c9532ad7da84fa6c77ae142f09b604973700 | No | Yes |
-| #360 | 01 | ai/reject-invalid-observer-identity-candidates-2026-12-31 | 907c225ca7607eeb982bedc95595ec5af0d49317 | main | 4cdcaa8e9d6c37e734c0e78bbcf04a78bc20cc98 | No | Yes |
-| #361 | 04 child | fix/season-card-png-bounded-decompression-2026-12-31 | 7825a6cab9b9eac830ecd441fdafe39ef12596d5 | cards/72-render-evidence-completeness-gate-2026-12-31 | 0e514d9c943741a50c6d27574bd6b3ae080077e8 | Yes | No |
-| #362 | 09 child | fix/input-binding-distinct-chords-2026-12-31 | 2248af0bd9e21f4ff81bcb73f8bc6bde23229a5d | design/input-control-accessibility-workstream-2026-12-31 | 13ac0965ad48c257ed1a676c4f89ee77f14b8725 | No | Yes |
-| #363 | 02 | fix/match-runtime-decimal-fixed-step-roundoff-2027-01-01 | 260e28817105fb4917728f9ed284555c8a5ccd8d | main | a9105ac56e7bd34ec31ed2ae6d885995f8ae402a | No | Yes |
-| #364 | 08 child | test/artwork-windows-junction-runtime-cycle22 | 07c4d7e59db2fa9dc3ad7ce2398727421a7246fe | fix/artwork-benchmark-canonical-sha256-2026-12-31 | 38b0d6d92d55bd3c22372ca6d118eee7a032f958 | No | Yes |
-| #365 | 03 child | fix/character-topology-candidate-type-cycle22 | a666d30e1308c302267672d6608bdb1eb97b9c6c | characters/verify-whole-face-topology-connectivity | 12c137e992b3d191328877f864263e95e4354b43 | Yes | No |
-| #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | No | Yes |
-| #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 33e6d2521cffd8733e6401ad5c62e3d3b7d59b8c | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | No | Yes |
-| #368 | 05 + 02 support | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | No | Yes |
-| #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | No | Yes |
-| #370 | 05 + 02 support | integration/match-runtime-frame-driver-cycle47 | 53f13e5507a5010da0fc816d8e03db173f1b3b45 | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | No | Yes |
+### Cycle 51 exact implementation and verification
+**Workstream 03 — Character Visual Production**
+- Created child PR #372 from #348 branch `characters/verify-whole-face-topology-connectivity`; base SHA `b672f3c089790aa1cc2a33173ff80106b82388f9`.
+- Head SHA: `cef41eb24e9921b8c44e7d99d9907fafc5fd6d17`.
+- Finding: Python `math.isfinite` may raise `OverflowError` when given an integer too large to convert to float. The topology validator previously treated arbitrary JSON-derived integer coordinates as numeric and could crash instead of returning a validation error.
+- Implemented a guarded finite-number predicate, applied it to `ring_patch` inputs and vertex coordinates, and added a 1001-digit integer regression fixture.
+- Exact-head Workstream Acceptance Utilities pull_request run `53245830310`: SUCCESS, all four jobs SUCCESS, including `facial-topology-tests`.
+- Exact-head Card Seasons Artwork Validation pull_request run `53245830276`: SUCCESS (`artwork-validator`).
+- PR #372 marked Ready for review. Validator robustness only; candidate remains disconnected and `HOLD_FOR_EVIDENCE`. No production topology/rig/deformation acceptance.
 
-### Exact-head pull_request CI — Cycle 50
-- #342: NOT RUN.
-- #343: Artwork Validation SUCCESS run 53236613909.
-- #344: Artwork Validation SUCCESS run 52903602657.
-- #345: Artwork Validation SUCCESS run 52902530326.
-- #346: NOT RUN.
-- #347: C++ Simulation Core SUCCESS run 52905518925; Artwork Validation SUCCESS run 52905518953.
-- #348: NOT RUN.
-- #349: C++ Simulation Core SUCCESS run 53234938674; Artwork Validation SUCCESS run 53234938664.
-- #350: Artwork Validation SUCCESS run 52929088331.
-- #355: C++ Simulation Core SUCCESS run 53141607523; Artwork Validation SUCCESS run 53141607463.
-- #356: Workstream Acceptance Utilities SUCCESS run 53156006891; Artwork Validation SUCCESS run 53156006723.
-- #357: Artwork Validation SUCCESS run 53097471117.
-- #358: exact-head C++ pull_request NOT RUN. Its current report commit cdd839... is docs-only; Artwork Validation push run 53243321922 SUCCESS. Do not substitute push CI for Gate B/C++ acceptance.
-- #359: C++ Simulation Core SUCCESS run 52935401576; Artwork Validation SUCCESS run 52935401561.
-- #360: C++ Simulation Core SUCCESS run 53134685805; Artwork Validation SUCCESS run 53134685538.
-- #361: Workstream Acceptance Utilities SUCCESS run 53112413352; Artwork Validation SUCCESS run 53112413346.
-- #362: C++ Simulation Core SUCCESS run 52976625909; Artwork Validation SUCCESS run 52976625887.
-- #363: C++ Simulation Core SUCCESS run 53141775948; Artwork Validation SUCCESS run 53141775954.
-- #364: Artwork Validation SUCCESS run 53164296593.
-- #365: Workstream Acceptance Utilities SUCCESS run 53141921070; Artwork Validation SUCCESS run 53141920852.
-- #366: Workstream Acceptance Utilities SUCCESS run 53231502794; Artwork Validation SUCCESS run 53231502829.
-- #367: Artwork Validation SUCCESS run 53241409161.
-- #368: C++ Simulation Core SUCCESS run 53238385483; Artwork Validation SUCCESS run 53238385489.
-- #369: C++ Simulation Core SUCCESS run 53239885914; Artwork Validation SUCCESS run 53239885881.
-- #370: C++ Simulation Core SUCCESS run 53242274570: GCC job 164880130481, Clang job 164880130274, MSVC job 164880130503 all SUCCESS; CTest 42/42 on all three. Artwork Validation SUCCESS run 53242274437.
+**Workstream 06 — Tactical System Design**
+- Created child PR #373 from #355 branch `tactical/multi-actor-command-runtime-scenario-2026-12-31`; base SHA `b2ddbaca51a0afc52646af0e9ac6ee176da55a04`.
+- Head SHA: `af1f1e0bd8a64eedd8050b0cbcd6989b61a4a3c3`.
+- Finding: `planTeamCoordinationSignals` returned before validating inputs when `coordinationSignalBudget == 0`. Invalid scores and unknown intents could be silently accepted only when the emission budget was disabled.
+- Moved input validation before the zero-budget return; valid inputs still emit no signals at budget zero. Added regression coverage for invalid scores and unknown intents under zero budget.
+- Exact-head C++ Simulation Core pull_request run `53245932355`: GCC and Clang jobs SUCCESS; MSVC job was still IN_PROGRESS at last poll. Do not claim overall C++ PASS until all three jobs complete.
+- Exact-head Card Seasons Artwork Validation pull_request run `53245932332`: artwork-validator SUCCESS.
+- PR #373 remains Draft pending full exact-head C++ result and review. This does not prove coordinated team policy or opponent-response acceptance. Issue #353 received implementation/evidence comment `8298469688`.
 
-### Dependency and merge blockers
-- Stale/diverged child bases confirmed with compare_commits: #361 is 5 commits ahead / 13 behind current #356; #362 is 4 ahead / 1 behind current #342; #365 is 8 ahead / 3 behind current #348. Do not blindly overwrite overlapping changes.
-- #368 is 5 commits ahead / 1 behind current #358 after the Gate B report commit; merge base remains old #358 head 525132.... This is a docs-only base advance but still requires deliberate dependency reconciliation before merge.
-- #369→#368 and #370→#369 remain directly based on their current parent heads.
-- #349→#347, #364→#357, #366→#356 remain correctly stacked.
-- No independent reviews/threads on any of the 25 open PRs. Mergeability=true is metadata, not approval.
+### Current CI and exact-head limitations
+- #342: PR body reports latest regression/head `d2935ed476267d2134b8384a7530176e38c2969b`; exact-head C++ run `52921747082` SUCCESS and Artwork run `52921747078` SUCCESS. (The connector's PR issue snapshot does not expose the actual head field; this SHA is body-reported, not independently read from PR metadata.)
+- #346: PR body reports head `57ac267ca0605cc16b1bf3e34193cec980d94e91`; exact-head `pull_request` workflow lookup returned no runs. Root cause UNKNOWN.
+- #348: PR body reports `12c137e992b3d191328877f864263e95e4354b43`; exact-head `pull_request` workflow lookup returned no runs. The #372 child is based on the branch tip SHA returned by GitHub as `b672f3c089790aa1cc2a33173ff80106b82388f9`; do not conflate the body-referenced historical SHA with the child base.
+- #358: exact-head `pull_request` lookup for `cdd839b4417ad5ab7f31dd9eb6e6f9966aa06145` returned no runs. The Artwork push run is not a substitute for C++ PR-event CI. Gate B remains NOT_ACCEPTED.
+- Main-branch `.github/workflows/workstream-acceptance.yml` path filters include `tools/ai_scenarios/**` and the exact facial-topology source/test paths; the relevant PRs' changed-file lists intersect these paths. No definitive root cause for missing runs was established; do not add redundant filters or claim a trigger fix.
+- The required cross-workstream UE readiness gate document was attempted at `docs/UNREAL_ENGINE_TEST_READINESS_CROSS_WORKSTREAM_GATE_2027-01-02` and with `.md`; both returned 404. It was NOT read in this cycle. Do not claim otherwise.
+- The GitHub connector's PR issue snapshot does not return head/base SHA fields for all PRs. The historical Cycle 50 PR table below is retained as a prior snapshot and must not be represented as a fully revalidated Cycle 51 exact-head register. New PR #372/#373 head/base SHAs above are returned directly by GitHub create-PR responses.
 
-### Cross-PR changed-file overlap — Cycle 50
-- #342 and #358 both modify `.github/workflows/cpp-core-tests.yml`; #342 also carries an older copy of `docs/MASTER_HANDOFF_PROJECT_CONTROL_2026-12-26.md`. Reconcile the workflow trigger edits deliberately and never let the stale branch copy replace the current Handoff.
-- #342 and #362 both modify `Source/FootballSimCore/src/InputBinding.cpp` and `Tests/FootballSimCore/InputBindingTests.cpp`; #362 is stacked on an older #342 base (1 commit behind).
-- #346 and #348 both modify `.github/workflows/workstream-acceptance.yml` and `tools/ai_scenarios/test_domain_review_record.py`. Merge/rebase requires deliberate shared-workflow and test-import reconciliation.
-- #356, #361 and #366 overlap on `Design/SeasonCards/build_render_evidence_matrix.py` and `Design/SeasonCards/test_render_evidence_matrix.py`; #361 is 13 commits behind #356, while #366 is based on current #356 head.
-- #357 and #364 overlap on `tools/card_seasons/verify_artwork_benchmark_assets.py` and its test file; #364 is correctly stacked on #357 current head.
-- #348 and #365 overlap on facial topology source/tests; #365 is 3 commits behind #348.
-- Do not resolve any overlap by copying a stale full file over a newer parent. Reconcile semantic diffs, then rerun exact-head CI.
+### Live review and acceptance status
+- Refreshed every PR #342–#370 (excluding unused numbers) plus #372/#373: all 27 OPEN, reviews 0, inline threads 0.
+- Draft inventory: #348, #358, #361, #365, #373.
+- Open acceptance issues:
+  - #351 Season Card: 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent review still missing.
+  - #352 Integration: Gate B NOT_ACCEPTED; second supported adapter, canonical serialized fixtures, missing/null/unknown/zero parity, negative matrix and exact-head C++ CI still missing.
+  - #353 Tactical: coordinated team-policy ground truth and adversarial opponent-response traces still missing.
+  - #354 Artwork: rights-cleared real-player benchmark, identity ground truth, dual independent reviewers and adjudication metrics still missing.
+- No reviewer identities were available from the refreshed review data; do not invent or request unknown reviewer accounts.
 
-### Open acceptance issues
-- #351 Season Card: validators #356/#361/#366 green; still missing 72 real rights-cleared PNG renders, per-output provenance/hash manifest and blind independent review of all 72.
-- #352 Integration: PR #358 now contains `docs/gates/GATE_B_PORTABLE_ADAPTER_REPORT.json` (Gate B explicitly NOT_ACCEPTED, second adapter unavailable, missing serialized fixtures/parity/CI NOT_RUN); #368–#370 portable host/tick/presentation work is green; Gate B still blocked on second adapter, canonical fixtures, full negative matrix, cross-adapter parity and exact-head C++ CI.
-- #353 Tactical: #355 exact-head C++/Artwork green; no coordinated team-policy ground-truth or opponent-response/adversarial traces.
-- #354 Artwork: #357/#364 integrity and Windows path-safety validators green; no rights-cleared real-player benchmark, identity ground truth, dual independent reviewers or adjudication metrics.
-All four issues remain OPEN; no acceptance is fabricated.
+### Progress baseline — unchanged
+| Workstream | Completion |
+|---|---:|
+| 01 AI & Difficulty | 45% |
+| 02 Simulation Core & Performance | 55% |
+| 03 Character Visual Production | 28% |
+| 04 Season Card Design | 32% |
+| 05 Project Integration | 20% |
+| 06 Tactical System Design | 55% |
+| 07 Game Experience & Player Controls | 48% |
+| 08 Artwork Discovery & Player Card Automation | 43% |
+| 09 Input Control & Accessibility | 32% |
+| **Portfolio mean** | **40%** |
+
+No percentage increased: the two Cycle 51 changes improve validator/input-boundary robustness, not product acceptance milestones.
+
+### Next executable actions
+1. Poll #373 C++ run `53245932355` until GCC, Clang and MSVC all conclude; update PR body and issue #353 with exact results.
+2. Investigate why #346/#348 Workstream Acceptance pull_request runs are absent despite matching main-branch path filters; preserve NOT RUN until verified.
+3. Obtain exact-head C++ pull_request CI for #358; keep Gate B NOT_ACCEPTED and UE 5.9 HOLD.
+4. Continue independent work on P0 Simulation, Integration and AI; do not let the new character/tactical fixes serialize the remaining workstreams.
+5. Reconcile all stacked branch bases and shared-file overlaps before any merge; require independent review, exact-head CI and acceptance.
+6. Locate the renamed/current UE readiness gate document and read it before any further integration/UE decision.
+
+### Cycle 51 record
+- Two isolated child PRs created: #372 Character validator overflow hardening; #373 Tactical disabled-budget input validation.
+- #372 exact-head Acceptance 4/4 and Artwork Validation passed; marked Ready for review.
+- #373 Artwork Validation passed; C++ matrix partially passed with MSVC still running at last poll; remains Draft.
+- All 27 PRs reviewed for review submissions and inline threads: 0/27 and 0/27. No merge.
+- All four acceptance issues remain open. All nine progress percentages unchanged.
+- No local test execution, Unreal build, Unreal Automation, PIE, packaged build or product acceptance is claimed.
 
 ### Cycle 50 actions completed
 - Reconciled the Cycle 49 #370 head and exact-head C++/Artwork CI; added backlog-mismatch regression test and updated PR #370 body.
