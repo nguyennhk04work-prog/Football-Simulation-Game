@@ -1,0 +1,107 @@
+{
+  "reportVersion": 1,
+  "gate": "B",
+  "title": "Portable adapter contract and parity",
+  "status": "NOT_ACCEPTED",
+  "generatedAt": "2027-01-02",
+  "source": {
+    "pullRequest": 358,
+    "head": "5251326dd2595c8c1487b52b72388ff82a90624d",
+    "evidence": "https://github.com/nguyennhk04work-prog/Football-Simulation-Game/pull/358"
+  },
+  "platform": {
+    "unrealEngine": "5.9",
+    "status": "HOLD",
+    "engineSpecificTests": "NOT_RUN"
+  },
+  "adapterInventory": [
+    {
+      "id": "portable-core-engine-coordinate-command-contract",
+      "availability": "SUPPORTED_PORTABLE_CONTRACT",
+      "implementation": "Source/FootballSimCore/src/EngineAdapterContract.cpp",
+      "declarations": "Source/FootballSimCore/include/FootballSimCore/EngineAdapterContract.h",
+      "capabilities": [
+        "position_mapping",
+        "velocity_mapping",
+        "heading_mapping",
+        "tick_bound_command_envelope",
+        "fixed_step_frame_planning"
+      ],
+      "verification": "TESTS_PRESENT_CI_NOT_VERIFIED_ON_THIS_PR_HEAD"
+    }
+  ],
+  "secondSupportedAdapter": {
+    "status": "NOT_AVAILABLE",
+    "requiredForCrossAdapterParity": true,
+    "note": "No second engine adapter is currently enabled. Unreal Engine 5.9 remains HOLD."
+  },
+  "checks": [
+    {
+      "id": "adapter_inventory",
+      "status": "IMPLEMENTED_SOURCE_REVIEWED",
+      "evidence": [
+        "Source/FootballSimCore/include/FootballSimCore/EngineAdapterContract.h",
+        "Source/FootballSimCore/src/EngineAdapterContract.cpp"
+      ]
+    },
+    {
+      "id": "coordinate_round_trip",
+      "status": "TESTS_PRESENT_CI_NOT_VERIFIED_ON_THIS_PR_HEAD",
+      "evidence": [
+        "Tests/FootballSimCore/EngineAdapterContractTests.cpp"
+      ]
+    },
+    {
+      "id": "stable_identity_and_tick_envelope",
+      "status": "TESTS_PRESENT_CI_NOT_VERIFIED_ON_THIS_PR_HEAD",
+      "evidence": [
+        "Tests/FootballSimCore/EngineAdapterContractTests.cpp"
+      ]
+    },
+    {
+      "id": "canonical_serialized_fixtures",
+      "status": "NOT_RUN",
+      "reason": "No canonical serialized adapter fixture format or second adapter is implemented."
+    },
+    {
+      "id": "missing_null_unknown_zero_parity",
+      "status": "NOT_RUN",
+      "reason": "Cross-adapter serialized values are not yet available to compare."
+    },
+    {
+      "id": "enum_mapping_and_unknown_enum_rejection",
+      "status": "PARTIAL",
+      "reason": "CommandOwner invalid enum is rejected; no serialized adapter enum mapping exists."
+    },
+    {
+      "id": "duplicate_ids_and_invalid_ranges",
+      "status": "PARTIAL",
+      "reason": "Command envelope identity and coordinate numeric validation exist; no cross-adapter fixture suite covers the full requested matrix."
+    },
+    {
+      "id": "unsupported_capability_requests",
+      "status": "NOT_RUN",
+      "reason": "No second adapter capability-negotiation boundary exists."
+    },
+    {
+      "id": "cross_adapter_round_trip_parity",
+      "status": "NOT_RUN",
+      "reason": "Only one supported portable adapter contract exists."
+    },
+    {
+      "id": "exact_head_pull_request_ci",
+      "status": "NOT_RUN",
+      "reason": "No C++ Simulation Core pull_request workflow run was returned for the #358 exact head; push-event evidence is not substituted."
+    }
+  ],
+  "acceptance": {
+    "gateB": "NOT_ACCEPTED",
+    "blockers": [
+      "second_supported_adapter_missing",
+      "canonical_serialized_fixtures_missing",
+      "cross_adapter_parity_not_run",
+      "exact_head_pull_request_ci_not_run"
+    ],
+    "mergeAllowed": false
+  }
+}
