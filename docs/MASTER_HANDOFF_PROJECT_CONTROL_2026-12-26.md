@@ -1,7 +1,7 @@
-## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 46
+## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 47
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.
-Protocol reread in full at session start; blob c6cd9a16bbae55262def5548920c89374c381db7. Latest Handoff and historical context read. Live state refreshed for all 24 PRs: metadata, head/base SHA, changed-file inventory, exact-head pull_request runs, review submissions and inline review threads. Issues #351–#354 remain OPEN.
+Protocol reread in full at session start; blob c6cd9a16bbae55262def5548920c89374c381db7. Latest Handoff and historical context read. Live state refreshed for all 24 PRs: metadata, head/base SHA, changed-file inventory, exact-head pull_request runs, review submissions and inline review threads. Issues #351–#354 remain OPEN. Cycle 47 added tick identity propagation to PR #369; exact-head C++ CI is running.
 
 ### Standing Owner Delegation
 OWNER-APPROVED BY STANDING DELEGATION remains active for routine Owner-authority decisions with substantiated recommendations. Record rationale, alternatives, trade-offs, assumptions, confidence, validation and rollback. Hard gates remain: licensing/privacy, safety/security, platform guarantees, specialist/independent review, CI, branch protection, merge controls, product acceptance and explicit HOLD/DEFERRED gates. Approval is not implementation, test, review, merge or acceptance.
@@ -34,14 +34,15 @@ All 24 PRs OPEN and UNMERGED. Review submissions: 0/24. Inline review threads: 0
 | #366 | 04 child | fix/season-card-evidence-openat-race-cycle41 | 7babbe18b9bcc9ace85cc1b78bb45087a893d93f | cards/72-render-evidence-completeness-gate-2026-12-31 | 531f40f10dc960ec1717a2922b49af0f264d7d76 | Yes | Yes |
 | #367 | 05 support | docs/unreal-engine-test-readiness-cycle45 | 74a3687461dee2992686d96288d42e76fc723023 | main | a5bcf23f5b7e788263444ffd8d1094c180547685 | Yes | Yes |
 | #368 | 05 + 02 support | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | integration/portable-adapter-roundtrip-parity-2026-12-31 | 5251326dd2595c8c1487b52b72388ff82a90624d | Yes | Yes |
-| #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 876e3f10bfa244d10bcc409cbc26d9b21cf25770 | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | Yes | Yes |
+| #369 | 05 + 02 support | integration/engine-presentation-snapshot-cycle46 | 0b92dc4041b405c8daacb38b0e8da6c1ea35264d | integration/match-runtime-tick-driver-cycle46 | cc839c279e82ac89c6c1ac85499c10ac502dad34 | Yes | Yes |
 
 Dependency drift remains: #361 base stale against #356; #362 base stale against #342; #365 base stale against #348. #349→#347, #364→#357, #366→#356 base SHAs match. Do not blindly rebase/force-push.
 
 ### Exact-head pull_request CI — refreshed Cycle 46
 - #342 NOT RUN; #346 NOT RUN; #348 NOT RUN; #358 NOT RUN. #367 exact head 74a3687461dee2992686d96288d42e76fc723023: Card Seasons Artwork Validation run 53238856185 SUCCESS (job 164869160615); no C++/Gate B workflow run. Previous-head run 53237564447 is historical only.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core PR run 53238385483 SUCCESS; GCC job 164867652575, Clang job 164867652585 and MSVC job 164867652308 all SUCCESS. Each compiler's build/CTest passed 40/40; test 29/40 was match_runtime_tick_driver_tests. Card Seasons Artwork Validation PR run 53238385489 SUCCESS. These are portable tests, not UE tests.
-- #369 exact head 876e3f10bfa244d10bcc409cbc26d9b21cf25770: C++ Simulation Core PR run 53239026134 IN_PROGRESS at handoff refresh (GCC job 164869712273, Clang job 164869712491, MSVC job 164869712572); Artwork Validation run 53239026123 SUCCESS (job 164869712232). No C++ result claimed until all jobs complete.
+- #369 previous exact head 876e3f10bfa244d10bcc409cbc26d9b21cf25770: C++ Simulation Core PR run 53239026134 SUCCESS across GCC/Clang/MSVC; Artwork Validation run 53239026123 SUCCESS. These results do not apply to the updated head.
+- #369 current exact head 0b92dc4041b405c8daacb38b0e8da6c1ea35264d: Artwork Validation PR run 53239885881 SUCCESS; C++ Simulation Core PR run 53239885914 IN_PROGRESS at Cycle 47 refresh. Exact-head jobs not yet fully complete; do not claim C++ pass until all jobs/CTest finish.
 - #343 exact head 0b5c80455905e59597bba4530569eb13dcfc6758: Artwork Validation run 53236613909 SUCCESS. Previous-head run 52902238675 is not transferred.
 - #344 Artwork Validation SUCCESS 52903602657.
 - #345 Artwork Validation SUCCESS 52902530326.
@@ -63,6 +64,38 @@ Dependency drift remains: #361 base stale against #356; #362 base stale against 
 - #367 updated in Cycle 46 to reflect #368; exact-head Artwork Validation run 53238856185 SUCCESS (artwork-validator job 164869160615); no C++/Gate B run.
 - #368 exact head cc839c279e82ac89c6c1ac85499c10ac502dad34: C++ Simulation Core PR run 53238385483 SUCCESS (GCC/Clang/MSVC; 40/40 CTest on each); Artwork Validation PR run 53238385489 SUCCESS.
 - #369 exact head 876e3f10bfa244d10bcc409cbc26d9b21cf25770: C++ Simulation Core run 53239026134 IN_PROGRESS; Artwork Validation run 53239026123 SUCCESS.
+
+### Cycle 47 — tick-aligned engine presentation handoff and portfolio refresh (2027-01-02)
+
+**Portfolio audit**
+- Re-read the active protocol and latest Master Handoff before work. Refreshed all 24 OPEN PRs (#342–#369, excluding unused numbers): head/base refs, changed-file inventory, exact-head `pull_request` workflow runs, review submissions and inline review threads. All 24 remain OPEN/UNMERGED; review submissions 0/24; inline review threads 0/24. Issues #351–#354 were fetched and remain OPEN.
+- No PR was merged. Existing dependency stacks remain; #369 remains a child of #368. Stale dependent bases (#361 against #356, #362 against #342, #365 against #348) remain flagged; no blind rebase/force-push.
+- Exact-head PR CI gaps remain #342, #346, #348 and #358. #358 still has no exact-head PR-event C++/Gate B run; push runs are not substituted. Other PR run states are listed in the authoritative CI inventory above.
+
+**Stream 05 + 02 — implemented tick-aligned engine presentation snapshot**
+- Reviewed #369 source/header/tests and #368 tick-driver API. Found a traceability gap: `EngineMatchPresentationSnapshot` preserved match time and state but omitted the integer tick returned by `MatchRuntimeTickDriver::advanceNextTick()`.
+- Updated `EngineMatchPresentationSnapshot` with `std::uint64_t tick`; changed `makeEnginePresentationSnapshot` to require the caller-supplied tick; copied that identity into the returned snapshot. Documented that the supplied tick must correspond to the supplied `MatchState`.
+- Updated adapter tests to pass tick 42 and assert exact tick preservation; updated invalid-input test calls to the new API.
+- Commits on `integration/engine-presentation-snapshot-cycle46`: header `4c73e4bb058e6ba159c5a44e713a4c75776796e2`; implementation `6fdd7d698d01140c505a59634c98377dedee8fe9`; tests/head `0b92dc4041b405c8daacb38b0e8da6c1ea35264d`.
+- PR #369 remains OPEN/DRAFT/UNMERGED, mergeable metadata true, 4 changed files, 0 reviews, 0 inline threads. PR description and issue #352 were updated; issue comment `8297480391`.
+- Exact-head Artwork Validation run `53239885881` SUCCESS. Exact-head C++ Simulation Core PR run `53239885914` was IN_PROGRESS at refresh. Previous head `876e3f10bfa244d10bcc409cbc26d9b21cf25770` had C++ run `53239026134` SUCCESS across GCC/Clang/MSVC and Artwork run `53239026123` SUCCESS; do not transfer those results to current head.
+- No UBT, Unreal Automation, PIE or packaged build was run. UE 5.9 remains HOLD. This remains a portable integration contract, not Unreal/product acceptance.
+
+**Nine-stream disposition — percentages unchanged**
+1. **01 AI & Difficulty:** refreshed #345/#346/#360 and issue #353. No new code; simulator-originated paired traces and independent football-domain adjudication remain absent; #346 exact-head PR CI NOT RUN.
+2. **02 Simulation Core & Performance:** refreshed #344/#347/#349/#350/#363. Existing portable tick driver #368 and decimal-step work remain; no new simulation-core implementation this cycle. No full-match physics, pitch/rules, player-player collision or performance acceptance.
+3. **03 Character Visual Production:** refreshed #348/#365. No new code; approved anatomy/rig references and production mesh/rights remain absent; #348 exact-head PR CI NOT RUN.
+4. **04 Season Card Design:** refreshed #356/#361/#366 and issue #351. Validator/acceptance CI exists on exact heads; 72 real renders, provenance/rights and blind independent visual review remain absent.
+5. **05 Project Integration:** refreshed #358/#367/#368/#369 and issue #352. Tick driver #368 remains portable-green on its exact head; #369 now propagates tick identity into engine presentation snapshots, with exact-head C++ CI pending. Gate B remains NOT ACCEPTED; second supported adapter/parity report absent; #358 exact-head PR C++ CI NOT RUN.
+6. **06 Tactical System Design:** refreshed #355 and issue #354. No new code; coordinated team-policy and opponent-response ground-truth traces remain absent.
+7. **07 Game Experience & Player Controls:** refreshed #343/#359. No new code; SettingsRegistry remains in-memory; durable persistence/recovery and failure injection outstanding.
+8. **08 Artwork Discovery & Player Card Automation:** refreshed #357/#364 and issue #353. CI covers integrity/path/hash/decode safety, not identity/rights; rights-cleared benchmark and dual independent review absent.
+9. **09 Input Control & Accessibility:** refreshed #342/#362. No new code; device/session/Enhanced Input integration and accessibility tests outstanding; #342 exact-head PR C++ CI NOT RUN.
+
+**Progress and gates**
+- All nine progress percentages unchanged; portfolio mean remains 40%. Tick propagation is implementation/test progress only and does not satisfy product acceptance.
+- UE 5.9 remains HOLD; Career Mode remains DEFERRED. No gate was waived. No PR merge or independent review occurred.
+- Next: complete exact-head C++ CI for #369 and inspect all three compiler jobs/CTest counts; then continue host frame-scheduler/command-queue contract and independent READY tasks in other streams without bypassing their evidence gates.
 
 ### Cycle 46 — per-tick host-driver implementation for earliest Unreal vertical slice (2027-01-02)
 
