@@ -376,6 +376,7 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     config.expectedTeamPlayerCounts = {1U, 1U};
     config.maxSubstepsPerAdvance = 1U;
     config.gravityAcceleration = 0.0;
+    config.possession.reacquisitionCooldownSeconds = 0.5;
     config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.11, 0.0, 0.1};
 
     const auto result = advanceMatch(state, 1.0 / 60.0,
@@ -406,6 +407,7 @@ void testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep() {
     bouncedConfig.maxSubstepsPerAdvance = 1U;
     bouncedConfig.restitution = 1.0;
     bouncedConfig.frictionCoefficient = 0.0;
+    bouncedConfig.possession.reacquisitionCooldownSeconds = 0.5;
     bouncedConfig.ballFootProxy =
         BallFootProxyConfig{{0.34, 2.0}, 0.2, 0.0, 0.1};
     const auto bounced = advanceMatch(bouncedState, 1.0 / 60.0,
