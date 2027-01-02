@@ -6,7 +6,7 @@ This block supersedes all earlier Cycle 52 portfolio/status statements below. Th
 Owner explicitly approved the strategic pivot to Gameplay-First Playable Football Vertical Slice. Active protocol: docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md. Decision record: docs/GAMEPLAY_FIRST_VERTICAL_SLICE_DECISION_2027-01-02.md. Parent issue: #374.
 
 ### Live portfolio
-- 32 OPEN, UNMERGED PRs; 7 Draft (#348, #358, #361, #365, #375, #378, #379); 25 non-draft.
+- 32 OPEN, UNMERGED PRs; 5 Draft (#348, #358, #361, #365, #375); 27 non-draft.
 - Reviews: 0/32. Inline review threads: 0/32.
 - Open non-PR issues: #351–#354 and #374.
 - No PR merged or closed during this pivot.
@@ -47,7 +47,7 @@ Owner explicitly approved the strategic pivot to Gameplay-First Playable Footbal
 - No mass close or merge. Independent review, exact-head CI, branch protection and product acceptance remain mandatory.
 
 ### Immediate next actions
-1. Finish MSVC Build/Test for #378 and #379; update PR bodies and status only from exact run evidence.
+1. All GCC, Clang and MSVC C++ jobs now pass on code heads for #378 and #379; Artwork Validation also passes on both. Keep this evidence tied to the recorded code heads.
 2. Confirm the #379 merge ref includes the latest #378 fixed-capacity roster commit; resolve any base drift if necessary.
 3. Obtain independent review for #375–#379. Do not merge the stack out of order.
 4. Run match_viewer_demo in an actual build/browser environment and capture evidence; connector-only work cannot claim this.
@@ -68,7 +68,7 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 ### Current portfolio snapshot
 - Live GitHub query: 32 open PRs, all OPEN/UNMERGED; 5 open non-PR issues (#351–#354 and #374).
 - Draft PRs: #348, #358, #361, #365, #375, #378 and #379. Remaining 25 are non-draft; Ready for review does not mean merge-approved.
-- Exact head/base SHAs refreshed for all 31 open PRs this cycle. Reviews and inline threads refreshed for all 31: 0/31 submissions and 0/31 threads.
+- Exact head/base SHAs refreshed for all 32 open PRs this cycle. Reviews and inline threads refreshed for all 32: 0/32 submissions and 0/32 threads.
 - PR #375: branch feat/gameplay-first-2d-snapshot-viewer-cycle52; last recorded head 44293f527f623a538db0205a3d1bb06c5b357ed1; base main at 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN/DRAFT. No exact-head run returned for the latest head; preceding head 82e56103b2b08a54e5754071365da2bc2fe9cf00 had Artwork Validation SUCCESS run 53248231469. Exact-head pull_request Card Seasons Artwork Validation run 53248231469 SUCCESS on head 82e56103b2b08a54e5754071365da2bc2fe9cf00 (job artwork-validator SUCCESS). This workflow is unrelated to viewer behavior; no viewer-specific/browser test workflow exists. No viewer-specific/browser test workflow exists; C++ and Workstream Acceptance workflows are not applicable to its HTML/Markdown-only paths.
 - Exact-head pull_request runs refreshed for all 28 PRs. #342, #346, #348 and #358 have no runs returned. Other PR runs are recorded by exact SHA in this cycle audit; historical run IDs below remain evidence only where head SHA matches.
 - No PR was merged or closed as part of this pivot.
@@ -77,7 +77,7 @@ Strategy: Gameplay-first Playable Football Vertical Slice; see docs/GAMEPLAY_FIR
 - #376 PresentationSnapshot JSON exporter: branch feat/presentation-snapshot-json-export-cycle52, head 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c, base #375 at 44293f527f623a538db0205a3d1bb06c5b357ed1; OPEN, Ready for review. C++ Simulation Core run 53248456140 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248456137 SUCCESS. Adds serializer API and tests; no live MatchRuntime executable yet.
 - #377 MatchCore public type collision fix: branch fix/match-core-public-type-collision-cycle52, head ebb5467a3f6082597d0691d466f55caf851a90f3, base main 0f748fc5ac49c3d6cab75cdd464b17e012d8429a; OPEN, Ready for review. C++ Simulation Core run 53248538769 SUCCESS on GCC/Clang/MSVC; Artwork Validation 53248538868 SUCCESS. Includes both public headers in regression test.
 - #378 explicit small-sided roster profiles: branch feat/flexible-match-roster-profiles-cycle52, code head c2ec22c3a57bac4ffc08436b613606a9efae7c93, base #376 at 412d6fe1a10c85ccc714e19a4adf4565f42d2b4c; OPEN/DRAFT. C++ run 53248794861: GCC and Clang jobs SUCCESS; MSVC still IN_PROGRESS at last poll. Artwork Validation 53248794855 SUCCESS. Adds configurable team counts (default 11v11), runtime vector sizing and 1v1/2v2/5v5 tests. Any later handoff-only commit is not covered by this code-head CI result.
-- PR #379 controlled MatchRuntime debug replay: branch feat/matchruntime-debug-replay-export-cycle52, code head e7489a013520b610a37c96e92ee809b07da7f19, base #378 branch at f3600be09d2d94a7d083165930b89e1f12f20076; OPEN/DRAFT. C++ run 53249322510: GCC and Clang jobs SUCCESS; MSVC still IN_PROGRESS at last poll. Artwork Validation 53249322459 SUCCESS. Adds ordered snapshot-sequence serialization, explicit controlled_debug_fixture provenance, and a 31-frame 1v1 MatchRuntime smoke-replay executable plus stable viewer auto-fit. Initial conditions/commands are synthetic; simulation steps and snapshots are produced by the actual Core. This is not AI/gameplay acceptance.\n- Current portfolio count after #376–#379: 32 open PRs, 7 Draft, 25 non-draft; reviews 0/32 and inline threads 0/32. No merges.
+- PR #379 controlled MatchRuntime debug replay: branch feat/matchruntime-debug-replay-export-cycle52, code head e7489a013520b610a37c96e92ee809b07da7f19, base #378 branch at f3600be09d2d94a7d083165930b89e1f12f20076; OPEN/DRAFT. C++ run 53249322510: GCC and Clang jobs SUCCESS; MSVC still IN_PROGRESS at last poll. Artwork Validation 53249322459 SUCCESS. Adds ordered snapshot-sequence serialization, explicit controlled_debug_fixture provenance, and a 31-frame 1v1 MatchRuntime smoke-replay executable plus stable viewer auto-fit. Initial conditions/commands are synthetic; simulation steps and snapshots are produced by the actual Core. This is not AI/gameplay acceptance.\n- Current portfolio count after #376–#379: 32 open PRs, 5 Draft, 27 non-draft; reviews 0/32 and inline threads 0/32. No merges.
 
 ### Strategic direction
 1. Simulation Core → Integration → AI & Difficulty → Tactical System → minimum Game Experience/Input.
