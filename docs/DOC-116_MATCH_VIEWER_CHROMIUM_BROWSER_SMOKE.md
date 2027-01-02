@@ -1,10 +1,10 @@
 # DOC-116 — Match Viewer Chromium Browser Smoke
 
-- **Version:** 0.1.2
+- **Version:** 0.1.3
 - **Status:** BROWSER TEST IMPLEMENTED — EXACT-HEAD CI VERIFIED
-- **Verified commit:** `adda3f2254718e1b42cf97c93fbd777b211a1497`
-- **C++ Simulation Core workflow:** run [53263703211](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703211) — SUCCESS. The `match-viewer-browser` job completed successfully. GCC, Clang and MSVC build/test jobs also completed successfully on this exact head.
-- **Artwork Validation workflow:** run [53263703229](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53263703229) — SUCCESS.
+- **Verified commit:** `fcb1ac8b520014a75f470c1efedbf592df030500`
+- **C++ Simulation Core workflow:** run [53276961082](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53276961082) — SUCCESS on this exact head. GCC, Clang and MSVC build/test jobs and the dependent `match-viewer-browser` Playwright Chromium job all completed successfully.
+- **Artwork Validation workflow:** run [53276960968](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/actions/runs/53276960968) — SUCCESS.
 - **Scope:** Headless Chromium validation of the static PresentationSnapshot viewer using a generated synthetic MatchRuntime replay.
 
 ## Test path
