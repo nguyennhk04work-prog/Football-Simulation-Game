@@ -394,7 +394,7 @@ MatchAdvanceResult advanceMatch(
             throw std::runtime_error("match fixed step exceeded its world contact budget");
         }
 
-         if (pendingMovingFootAction && config.ballFootProxy) {
+        if (pendingMovingFootAction && config.ballFootProxy) {
             const std::size_t playerIndex = pendingMovingFootPlayerIndex;
             const auto& owner = result.state.players[playerIndex];
             const CapsuleCollider proxyStart = computeBallFootProxy(
@@ -435,7 +435,7 @@ MatchAdvanceResult advanceMatch(
                     proxyVelocity.z * segment.startTimeSeconds
                 };
                 SweptBallFootActionInput sweptInput{};
-                sweptInput.action = *pendingMovingFootAction;
+                sweptInput.action = pendingMovingFootAction->action;
                 sweptInput.action.ball = {
                     segment.start.position, segment.start.velocity
                 };
@@ -501,7 +501,7 @@ MatchAdvanceResult advanceMatch(
 
                     BallFootActionResult action{};
                     action.contact = earliestFootAction->hit->contact;
-                    BallActionInput impactInput = *pendingMovingFootAction;
+                    BallActionInput impactInput = pendingMovingFootAction->action;
                     impactInput.ball = {prefix.ball.center, prefix.ballBody.velocity};
                     impactInput.playerVelocity = {
                         prefix.players[playerIndex].body.velocity.x,
