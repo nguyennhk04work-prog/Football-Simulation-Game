@@ -34,7 +34,7 @@ The producer must obtain data from makePresentationSnapshot(const MatchState&) a
 - ballId, position, velocity, radius from PresentationBallPose
 - possessionPlayerId from the snapshot
 
-The producer/exporter is a separate follow-up task. Do not hand-author runtime snapshots and describe them as simulator output. The runtime's default full-match profile remains 11v11. A caller may configure smaller scenario profiles (for example 1v1, 2v2 or 5v5); the presentation snapshot/export contract accepts any roster with at least one player per team.
+The producer/exporter must consume an authoritative MatchState/MatchRuntime result; do not hand-author runtime snapshots and describe them as simulator output. Core snapshots support 1-11 players per team (up to 22 total), so the same viewer contract can inspect the staged 1v1/2v2, 5v5 and 11v11 development profiles. This presentation-layer flexibility does not weaken MatchRuntime's configured roster validation or match rules.
 
 ## Visible overlays
 - Team 0 / Team 1 player markers and IDs.
