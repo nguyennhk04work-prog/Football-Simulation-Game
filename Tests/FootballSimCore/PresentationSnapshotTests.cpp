@@ -63,6 +63,21 @@ bool sameSnapshot(const MatchPresentationSnapshot& lhs,
     return true;
 }
 
+
+void smallSidedPresentationSnapshotsPreserveBothTeams() {
+    MatchState state{};
+    state.timeSeconds = 2.0;
+    state.ball = {99U, {{0.0, 0.0, 0.11}, 0.11}, {1.0, 0.0, 0.0}, 1.0};
+    state.players.push_back({1U, 0U, {}, {}, 0.3, 1.8, 1.0});
+    state.players.push_back({2U, 1U, {}, {}, 0.3, 1.8, 1.0});
+    state.possession.playerId = 1U;
+    const auto snapshot = makePresentationSnapshot(state);
+    expect(snapshot.players.size() == 2U,
+           "presentation snapshot supports a configured small-sided roster");
+    expect(snapshot.players[0].teamId == 0U && snapshot.players[1].teamId == 1U,
+           "small-sided snapshot preserves both team identities");
+}
+
 void snapshotCopiesAndSortsWithoutMutatingSimulationState() {
     const auto state = makeState();
     const auto snapshot = makePresentationSnapshot(state);
@@ -209,6 +224,7 @@ void invalidRostersAndNonFiniteStateAreRejected() {
 }  // namespace
 
 int main() {
+    smallSidedPresentationSnapshotsPreserveBothTeams();
     snapshotCopiesAndSortsWithoutMutatingSimulationState();
     interpolationUsesShortestHeadingArcAndCurrentDiscretePossession();
     interpolationEndpointsAndInvalidInputsAreExplicit();

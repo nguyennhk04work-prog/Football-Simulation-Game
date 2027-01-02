@@ -35,15 +35,47 @@ MatchState makeState() {
     return state;
 }
 
+
+MatchState makeScenarioState(std::size_t playersPerTeam) {
+    MatchState state{};
+    state.ball = {99U, {{0.0, 0.0, 5.0}, 0.11}, {0.0, 0.0, 0.0}, 1.0};
+    for (std::size_t index = 0U; index < playersPerTeam * 2U; ++index) {
+        MatchPlayerState player{};
+        player.id = static_cast<std::uint64_t>(index + 1U);
+        player.teamId = static_cast<std::uint8_t>(index / playersPerTeam);
+        player.motion.position = {static_cast<double>(index), static_cast<double>(index / playersPerTeam) * 10.0};
+        player.movement = {20.0, 8.0, 8.0, 12.0};
+        state.players.push_back(player);
+    }
+    return state;
+}
+
 void testRosterValidationRequiresElevenPerTeam() {
     MatchState state = makeState();
     state.players.pop_back();
     throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
-           "runtime rejects incomplete 22-player roster");
+           "default full-match profile rejects incomplete 22-player roster");
     state = makeState();
     state.players.back().teamId = 0U;
     throws([&] { (void)advanceMatch(state, 1.0 / 60.0, {}); },
-           "runtime rejects unbalanced team roster");
+           "default full-match profile rejects unbalanced team roster");
+
+    for (const std::size_t playersPerTeam : {1U, 2U, 5U}) {
+        MatchRuntimeConfig config{};
+        config.expectedTeamPlayerCounts = {playersPerTeam, playersPerTeam};
+        const auto scenario = makeScenarioState(playersPerTeam);
+        const auto result = advanceMatch(scenario, 1.0 / 60.0, {}, config);
+        expect(result.substepsExecuted == 1U,
+               "configured small-sided scenario advances one fixed step");
+        expect(result.state.players.size() == playersPerTeam * 2U,
+               "small-sided scenario preserves its configured roster");
+    }
+
+    MatchRuntimeConfig mismatchedProfile{};
+    mismatchedProfile.expectedTeamPlayerCounts = {2U, 2U};
+    throws([&] {
+        (void)advanceMatch(makeScenarioState(1U), 1.0 / 60.0, {}, mismatchedProfile);
+    }, "runtime rejects a roster that does not match its explicit scenario profile");
 }
 
 void testFixedStepAndBacklogAreDeterministic() {

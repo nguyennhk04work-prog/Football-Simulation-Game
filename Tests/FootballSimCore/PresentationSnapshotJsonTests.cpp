@@ -55,6 +55,16 @@ void serializesViewerContractWithStableNumericPrecision() {
            "serialization is deterministic for the same snapshot");
 }
 
+
+void serializesSmallSidedSnapshotProfiles() {
+    auto snapshot = makeSnapshot();
+    snapshot.players.resize(2U);
+    snapshot.players[1].teamId = 1U;
+    const auto json = serializePresentationSnapshotJson(snapshot);
+    expect(json.find("\\"playerId\\":2,\\"teamId\\":1") != std::string::npos,
+           "serializer accepts a valid small-sided snapshot with both teams");
+}
+
 void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
     auto snapshot = makeSnapshot();
     snapshot.possessionPlayerId.reset();
@@ -85,6 +95,7 @@ void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
 
 int main() {
     serializesViewerContractWithStableNumericPrecision();
+    serializesSmallSidedSnapshotProfiles();
     serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots();
     if (failures != 0) {
         std::cerr << failures << " presentation snapshot JSON assertion(s) failed\n";

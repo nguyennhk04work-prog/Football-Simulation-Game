@@ -7,6 +7,7 @@
 #include "FootballSimCore/BallPossession.h"
 #include "FootballSimCore/BallSurfaceConfig.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -46,6 +47,8 @@ struct MatchPlayerCommand {
 };
 
 struct MatchRuntimeConfig {
+    // Expected player counts for team 0 and team 1. Defaults preserve 11v11.
+    std::array<std::size_t, 2U> expectedTeamPlayerCounts{11U, 11U};
     double fixedStepSeconds{1.0 / 60.0};
     std::size_t maxSubstepsPerAdvance{8U};
     double gravityAcceleration{9.81};

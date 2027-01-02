@@ -18,7 +18,7 @@ bool finite(const Vec3& value) noexcept {
 
 void validateSnapshot(const MatchPresentationSnapshot& snapshot) {
     if (!std::isfinite(snapshot.timeSeconds) || snapshot.timeSeconds < 0.0 ||
-        snapshot.players.size() != 22U || snapshot.ball.ballId == 0U ||
+        snapshot.players.size() < 2U || snapshot.ball.ballId == 0U ||
         !finite(snapshot.ball.position) || !finite(snapshot.ball.velocity) ||
         !std::isfinite(snapshot.ball.radius) || snapshot.ball.radius <= 0.0) {
         throw std::invalid_argument("presentation snapshot contains invalid match or ball state");
@@ -39,7 +39,7 @@ void validateSnapshot(const MatchPresentationSnapshot& snapshot) {
         ++teamCounts[player.teamId];
         if (snapshot.possessionPlayerId == player.playerId) ownerFound = true;
     }
-    if (teamCounts[0] != 11U || teamCounts[1] != 11U || !ownerFound) {
+    if (teamCounts[0] == 0U || teamCounts[1] == 0U || !ownerFound) {
         throw std::invalid_argument("presentation snapshot roster or possession owner is invalid");
     }
 }
