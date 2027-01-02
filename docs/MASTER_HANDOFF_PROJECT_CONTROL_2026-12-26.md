@@ -95,6 +95,7 @@ All four issues remain OPEN; no acceptance is fabricated.
 - Marked #347, #355, #356, #357, #359, #360, #362, #363, #364, #366, #367, #368, #369 and #370 Ready for review after exact-head relevant CI passed. #343/#344/#345/#349/#350 were already non-draft. Total 21/25 PRs ready; 4 remain draft for CI/dependency blockers.
 - Added machine-readable Gate B report to #358 branch; closed duplicate PR #371 unmerged because the same report was already committed on #358. Updated #358 description and issue #352 evidence.
 - Added current evidence/blocker comments to issues #351–#354 (comment IDs 8298039160, 8298039648, 8298040184, 8298040605).
+- Added PR-specific live CI/dependency comments: #342 8298099417, #346 8298099925, #348 8298100471, #361 8298101063, #365 8298101536. Refreshed changed-file inventories across all 25 open PRs and recorded shared-file overlaps above.
 - All 25 PR review submissions remain 0; all 25 inline review threads remain 0. No PR merged.
 - Progress unchanged: 01 45%, 02 55%, 03 28%, 04 32%, 05 20%, 06 55%, 07 48%, 08 43%, 09 32%; portfolio mean 40%.
 - UE 5.9 remains HOLD; Career Mode remains DEFERRED.
