@@ -532,6 +532,29 @@ void testReusableResultRetainsCapacityAndClearsEvents() {
            "reused result matches value-returning player output");
 }
 
+void testStopAfterFirstContactReturnsImpactContinuation() {
+    WorldStepInput input{1.0, {{-2.0, 0.0, 0.0}, 0.25},
+                         {{4.0, 0.0, 0.0}, 1.0}, {},
+                         {player(10U, 0.0, 0.0, 0.0)},
+                         1.0, 0.0, 4U, 42U};
+    input.stopAfterFirstContact = true;
+    const auto result = stepWorld(input);
+    expect(result.status == WorldStepStatus::ContactIterationLimitReached,
+           "one-event WorldStep query returns a continuation after its first impact");
+    expect(result.events.size() == 1U,
+           "one-event WorldStep query resolves exactly one contact");
+    near(result.elapsedSeconds, 0.375,
+         "one-event WorldStep query advances only to the earliest impact");
+    near(result.remainingSeconds, 0.625,
+         "one-event WorldStep query preserves the unconsumed interval");
+    near(result.ball.center.x, -0.5,
+         "one-event WorldStep query returns the ball at the impact position");
+    near(result.ballBody.velocity.x, -4.0,
+         "one-event WorldStep query returns the post-impact velocity");
+    expect(result.ballTrajectory.size() == 1U,
+           "one-event WorldStep query does not simulate a stale post-impact suffix");
+}
+
 void testDuplicateIdsRejected() {
     WorldStepInput input{0.1, {{}, 0.25}, {{}, 1.0}, {},
                          {player(4, 1.0, 0.0), player(4, 2.0, 0.0)}, 0.0, 0.0, 2};
@@ -568,6 +591,7 @@ int main() {
     testAcceleratedCapsuleCcdDetectsTangencyAndEndpointRoots();
     testAcceleratedCapsuleCcdFindsTinyNormalizedTimeOnDoubleRange();
     testReusableResultRetainsCapacityAndClearsEvents();
+    testStopAfterFirstContactReturnsImpactContinuation();
     testDuplicateIdsRejected();
     if (failures != 0) { std::cerr << failures << " test assertion(s) failed\n"; return 1; }
     std::cout << "World step: all tests passed\n";

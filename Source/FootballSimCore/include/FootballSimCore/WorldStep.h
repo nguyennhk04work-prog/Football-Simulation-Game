@@ -30,6 +30,9 @@ struct WorldStepInput {
     std::optional<PlaneCollider> staticPlane{};
     // Constant ball acceleration; sphere/player CCD supports translating capsules.
     Vec3 ballAcceleration{};
+    // Stop immediately after the first resolved contact and return its post-impact state.
+    // Intended for higher-level schedulers that arbitrate additional event sources.
+    bool stopAfterFirstContact{};
 };
 
 enum class WorldContactTarget {
