@@ -437,6 +437,7 @@ MatchAdvanceResult advanceMatch(
                 // authoritative there; MatchRuntime arbitrates that event against the
                 // moving-foot TOI on the same remaining-time interval.
                 worldInput.maxContactIterations = 1U;
+                worldInput.stopAfterFirstContact = true;
                 WorldStepResult next{};
                 stepWorld(worldInput, next);
                 if (next.status == WorldStepStatus::UncertainCCD) {
@@ -565,6 +566,7 @@ MatchAdvanceResult advanceMatch(
                         WorldStepInput prefixInput = worldInput;
                         prefixInput.durationSeconds = impactAdvance;
                         prefixInput.maxContactIterations = 1U;
+                        prefixInput.stopAfterFirstContact = false;
                         stepWorld(prefixInput, prefix);
                         if (prefix.status != WorldStepStatus::Completed ||
                             prefix.remainingSeconds != 0.0 ||
