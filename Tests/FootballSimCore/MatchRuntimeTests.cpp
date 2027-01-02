@@ -257,8 +257,7 @@ void testCommandValidation() {
     throws([&] {
         (void)advanceMatch(state, 0.0,
             {{1U, {{std::numeric_limits<double>::quiet_NaN(), 0.0}, {}, 0.0}}});
-    }, "runtime validates commands even when no fixed substep is ready");
-}
+    }, "runtime validates commands even when no fixed substep is ready");}
 
 void testConfiguredCarryAnchorFollowsPlayerTranslation() {
     MatchState state = makeScenarioState(1U, 1U);
@@ -517,8 +516,7 @@ void testOwnerCollisionRecomputesItsMovingFootPath() {
     config.frictionCoefficient = 0.0;
     config.ballFootProxy = BallFootProxyConfig{{0.0, 0.3}, 0.9, 0.0, 0.1};
 
-    const auto result = advanceMatch(
-        state, config.fixedStepSeconds,
+    const auto result = advanceMatch(        state, config.fixedStepSeconds,
         {{state.players[0].id, {{}, std::nullopt, 0.0}, action}}, config);
     const auto ownerContact = std::find_if(
         result.contactEvents.begin(), result.contactEvents.end(),
@@ -745,6 +743,8 @@ int main() {
     testCarryAnchorRejectsCapsuleOverlapAndRetentionEscape();
     testMovingFootProxySweepsAndSplitsTheAuthoritativeFixedStep();
     testMovingFootActionPrecedesAndRecomputesLaterWorldCollision();
+    testOwnerCollisionRecomputesItsMovingFootPath();
+    testMovingFootSchedulerFailsExplicitlyWhenSharedContactBudgetIsExhausted();
     testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap();
     testRuntimeKickAppliesOnceAndReleasesPossession();
     testRuntimeMissedPassDoesNotReleasePossession();
