@@ -388,112 +388,189 @@ MatchAdvanceResult advanceMatch(
             ? Vec3{}
             : Vec3{0.0, 0.0, -config.gravityAcceleration};
 
-        stepWorld(worldInput, world);
-        if (world.status != WorldStepStatus::Completed ||
-            world.remainingSeconds != 0.0) {
-            throw std::runtime_error("match fixed step exceeded its world contact budget");
-        }
-
-        if (pendingMovingFootAction && config.ballFootProxy) {
-            const std::size_t playerIndex = pendingMovingFootPlayerIndex;
-            const auto& owner = result.state.players[playerIndex];
-            const CapsuleCollider proxyStart = computeBallFootProxy(
-                owner.motion, *config.ballFootProxy, config.groundHeight);
-            PlayerMotionState proxyEndMotion = proposedMotion[playerIndex];
-            // WorldStep translates player capsules using the proposed velocity.
-            // Match that authoritative path while using the proposed heading for
-            // the end of the yaw-driven local-offset sweep.
-            proxyEndMotion.position = {
-                owner.motion.position.x +
-                    proposedMotion[playerIndex].velocity.x * config.fixedStepSeconds,
-                owner.motion.position.y +
-                    proposedMotion[playerIndex].velocity.y * config.fixedStepSeconds
-            };
-            const CapsuleCollider proxyEnd = computeBallFootProxy(
-                proxyEndMotion, *config.ballFootProxy, config.groundHeight);
-            const Vec3 proxyDisplacement{
-                proxyEnd.segmentStart.x - proxyStart.segmentStart.x,
-                proxyEnd.segmentStart.y - proxyStart.segmentStart.y,
-                proxyEnd.segmentStart.z - proxyStart.segmentStart.z
-            };
-            const Vec3 proxyVelocity{
-                proxyDisplacement.x / config.fixedStepSeconds,
-                proxyDisplacement.y / config.fixedStepSeconds,
-                proxyDisplacement.z / config.fixedStepSeconds
-            };
-            if (!proxyVelocity.isFinite()) {
-                throw std::overflow_error("moving foot proxy velocity overflowed");
+        if (!pendingMovingFootAction || !config.ballFootProxy) {
+            stepWorld(worldInput, world);
+            if (world.status != WorldStepStatus::Completed ||
+                world.remainingSeconds != 0.0) {
+                throw std::runtime_error("match fixed step exceeded its world contact budget");
             }
-
-            std::optional<double> earliestFootTime;
-            std::optional<SweptBallFootActionResult> earliestFootAction;
-            for (const auto& segment : world.ballTrajectory) {
-                if (segment.durationSeconds <= 0.0) continue;
-                const Vec3 segmentFootOffset{
-                    proxyVelocity.x * segment.startTimeSeconds,
-                    proxyVelocity.y * segment.startTimeSeconds,
-                    proxyVelocity.z * segment.startTimeSeconds
-                };
-                SweptBallFootActionInput sweptInput{};
-                sweptInput.action = pendingMovingFootAction->action;
-                sweptInput.action.ball = {
-                    segment.start.position, segment.start.velocity
-                };
-                sweptInput.action.playerVelocity = {
-                    proposedMotion[playerIndex].velocity.x,
-                    proposedMotion[playerIndex].velocity.y, 0.0
-                };
-                sweptInput.startPosition = segment.start.position;
-                sweptInput.endPosition = segment.end.position;
-                sweptInput.foot = translateCapsule(proxyStart, segmentFootOffset);
-                sweptInput.ballRadius = result.state.ball.sphere.radius;
-                sweptInput.footDisplacement = {
-                    proxyVelocity.x * segment.durationSeconds,
-                    proxyVelocity.y * segment.durationSeconds,
-                    proxyVelocity.z * segment.durationSeconds
-                };
-                sweptInput.ballAcceleration = segment.acceleration;
-                const bool acceleratedSegment =
-                    segment.acceleration.x != 0.0 ||
-                    segment.acceleration.y != 0.0 ||
-                    segment.acceleration.z != 0.0;
-                sweptInput.durationSeconds = acceleratedSegment
-                    ? segment.durationSeconds : 0.0;
-                auto candidate = applySweptBallFootAction(sweptInput);
-                if (!candidate.hit) continue;
-                const double impactTime = segment.startTimeSeconds +
-                    candidate.hit->timeFraction * segment.durationSeconds;
-                if (!earliestFootTime || impactTime < *earliestFootTime) {
-                    earliestFootTime = impactTime;
-                    earliestFootAction = std::move(candidate);
-                }
-            }
-
+        } else {
+            // One absolute fixed-step clock coordinates WorldStep contacts and the
+            // moving-foot candidate. WorldStep is queried for at most its next
+            // authoritative contact; after that response, every candidate is rebuilt
+            // from the updated ball/player state before any further time is advanced.
+            double elapsedInFixedStep = 0.0;
+            std::size_t processedWorldContacts = 0U;
+            bool movingFootActionResolved = false;
             BallFootActionResult reportedAction{};
             reportedAction.action.type = pendingMovingFootAction->action.type;
-            reportedAction.action.ball = {world.ball.center, world.ballBody.velocity};
-            if (earliestFootTime && earliestFootAction) {
-                // WorldStep may have changed this player's velocity before the
-                // candidate contact. The current proxy sweep is linear over the
-                // fixed step, so conservatively defer if that happened earlier.
-                const bool ownerPathChangedBeforeImpact = std::any_of(
-                    world.events.begin(), world.events.end(),
-                    [&](const WorldContactEvent& event) {
-                        return event.target == WorldContactTarget::Player &&
-                               event.playerId == owner.id &&
-                               event.timeSeconds < *earliestFootTime;
-                    });
-                if (!ownerPathChangedBeforeImpact) {
-                    const double impactTime = *earliestFootTime;
+            reportedAction.action.ball = {
+                worldInput.ball.center, worldInput.ballBody.velocity
+            };
+
+            world.status = WorldStepStatus::Completed;
+            world.elapsedSeconds = 0.0;
+            world.remainingSeconds = config.fixedStepSeconds;
+            world.ball = worldInput.ball;
+            world.ballBody = worldInput.ballBody;
+            world.players = worldInput.players;
+            world.events.clear();
+            world.ballTrajectory.clear();
+
+            const auto appendWorldPrefix = [&](const WorldStepResult& prefix,
+                                               double absoluteOffset) {
+                for (auto event : prefix.events) {
+                    event.timeSeconds += absoluteOffset;
+                    world.events.push_back(event);
+                }
+                for (auto segment : prefix.ballTrajectory) {
+                    segment.startTimeSeconds += absoluteOffset;
+                    world.ballTrajectory.push_back(segment);
+                }
+            };
+
+            while (elapsedInFixedStep < config.fixedStepSeconds) {
+                const double remainingSeconds =
+                    config.fixedStepSeconds - elapsedInFixedStep;
+                worldInput.durationSeconds = remainingSeconds;
+                // Ask WorldStep for the next collision only. Contact response remains
+                // authoritative there; MatchRuntime arbitrates that event against the
+                // moving-foot TOI on the same remaining-time interval.
+                worldInput.maxContactIterations = 1U;
+                WorldStepResult next{};
+                stepWorld(worldInput, next);
+                if (next.status == WorldStepStatus::UncertainCCD) {
+                    throw std::runtime_error(
+                        "match fixed step encountered uncertain CCD in unified event scheduler");
+                }
+                if (next.status == WorldStepStatus::ContactIterationLimitReached &&
+                    next.events.empty()) {
+                    throw std::runtime_error(
+                        "WorldStep exhausted its one-event query without returning the event");
+                }
+
+                const bool hasWorldEvent = !next.events.empty();
+                const double nextWorldEventTime = hasWorldEvent
+                    ? next.events.front().timeSeconds : remainingSeconds;
+
+                std::optional<double> earliestFootTime;
+                std::optional<SweptBallFootActionResult> earliestFootAction;
+                if (!movingFootActionResolved) {
+                    const std::size_t playerIndex = pendingMovingFootPlayerIndex;
+                    const auto& ownerBody = worldInput.players[playerIndex];
+                    const double headingAlpha = std::clamp(
+                        elapsedInFixedStep / config.fixedStepSeconds, 0.0, 1.0);
+                    const double initialHeading =
+                        result.state.players[playerIndex].motion.headingRadians;
+                    const double currentHeading = initialHeading +
+                        (proposedMotion[playerIndex].headingRadians - initialHeading) *
+                            headingAlpha;
+                    PlayerMotionState ownerStartMotion{};
+                    ownerStartMotion.position = {
+                        ownerBody.capsule.segmentStart.x,
+                        ownerBody.capsule.segmentStart.y
+                    };
+                    ownerStartMotion.velocity = {
+                        ownerBody.body.velocity.x,
+                        ownerBody.body.velocity.y
+                    };
+                    ownerStartMotion.headingRadians = currentHeading;
+
+                    PlayerMotionState ownerEndMotion = ownerStartMotion;
+                    ownerEndMotion.position = {
+                        ownerStartMotion.position.x +
+                            ownerStartMotion.velocity.x * remainingSeconds,
+                        ownerStartMotion.position.y +
+                            ownerStartMotion.velocity.y * remainingSeconds
+                    };
+                    ownerEndMotion.headingRadians =
+                        proposedMotion[playerIndex].headingRadians;
+                    const CapsuleCollider proxyStart = computeBallFootProxy(
+                        ownerStartMotion, *config.ballFootProxy, config.groundHeight);
+                    const CapsuleCollider proxyEnd = computeBallFootProxy(
+                        ownerEndMotion, *config.ballFootProxy, config.groundHeight);
+                    const Vec3 proxyDisplacement{
+                        proxyEnd.segmentStart.x - proxyStart.segmentStart.x,
+                        proxyEnd.segmentStart.y - proxyStart.segmentStart.y,
+                        proxyEnd.segmentStart.z - proxyStart.segmentStart.z
+                    };
+                    const Vec3 proxyVelocity{
+                        proxyDisplacement.x / remainingSeconds,
+                        proxyDisplacement.y / remainingSeconds,
+                        proxyDisplacement.z / remainingSeconds
+                    };
+                    if (!proxyVelocity.isFinite()) {
+                        throw std::overflow_error(
+                            "moving foot proxy velocity overflowed in unified event scheduler");
+                    }
+
+                    for (const auto& segment : next.ballTrajectory) {
+                        if (segment.durationSeconds <= 0.0) continue;
+                        const Vec3 segmentFootOffset{
+                            proxyVelocity.x * segment.startTimeSeconds,
+                            proxyVelocity.y * segment.startTimeSeconds,
+                            proxyVelocity.z * segment.startTimeSeconds
+                        };
+                        SweptBallFootActionInput sweptInput{};
+                        sweptInput.action = pendingMovingFootAction->action;
+                        sweptInput.action.ball = {
+                            segment.start.position, segment.start.velocity
+                        };
+                        sweptInput.action.playerVelocity = {
+                            ownerBody.body.velocity.x,
+                            ownerBody.body.velocity.y,
+                            ownerBody.body.velocity.z
+                        };
+                        sweptInput.startPosition = segment.start.position;
+                        sweptInput.endPosition = segment.end.position;
+                        sweptInput.foot = translateCapsule(
+                            proxyStart, segmentFootOffset);
+                        sweptInput.ballRadius = worldInput.ball.radius;
+                        sweptInput.footDisplacement = {
+                            proxyVelocity.x * segment.durationSeconds,
+                            proxyVelocity.y * segment.durationSeconds,
+                            proxyVelocity.z * segment.durationSeconds
+                        };
+                        sweptInput.ballAcceleration = segment.acceleration;
+                        const bool acceleratedSegment =
+                            segment.acceleration.x != 0.0 ||
+                            segment.acceleration.y != 0.0 ||
+                            segment.acceleration.z != 0.0;
+                        sweptInput.durationSeconds = acceleratedSegment
+                            ? segment.durationSeconds : 0.0;
+                        auto candidate = applySweptBallFootAction(sweptInput);
+                        if (!candidate.hit) continue;
+                        const double impactTime = segment.startTimeSeconds +
+                            candidate.hit->timeFraction * segment.durationSeconds;
+                        if (!earliestFootTime || impactTime < *earliestFootTime) {
+                            earliestFootTime = impactTime;
+                            earliestFootAction = std::move(candidate);
+                        }
+                    }
+                }
+
+                const double tieTolerance =
+                    64.0 * std::numeric_limits<double>::epsilon() *
+                    std::max({1.0, config.fixedStepSeconds,
+                              std::abs(nextWorldEventTime),
+                              earliestFootTime ? std::abs(*earliestFootTime) : 0.0});
+                const bool footWins = earliestFootTime && earliestFootAction &&
+                    (!hasWorldEvent ||
+                     *earliestFootTime < nextWorldEventTime - tieTolerance);
+
+                if (footWins) {
+                    const double impactAdvance = *earliestFootTime;
                     WorldStepResult prefix{};
-                    if (impactTime > 0.0) {
+                    if (impactAdvance > 0.0) {
                         WorldStepInput prefixInput = worldInput;
-                        prefixInput.durationSeconds = impactTime;
+                        prefixInput.durationSeconds = impactAdvance;
+                        prefixInput.maxContactIterations = 1U;
                         stepWorld(prefixInput, prefix);
                         if (prefix.status != WorldStepStatus::Completed ||
-                            prefix.remainingSeconds != 0.0) {
+                            prefix.remainingSeconds != 0.0 ||
+                            !prefix.events.empty()) {
                             throw std::runtime_error(
-                                "moving foot action prefix exceeded its world contact budget");
+                                "moving-foot event prefix disagreed with the earlier WorldStep candidate");
                         }
                     } else {
                         prefix.status = WorldStepStatus::Completed;
@@ -503,57 +580,86 @@ MatchAdvanceResult advanceMatch(
                         prefix.ballBody = worldInput.ballBody;
                         prefix.players = worldInput.players;
                     }
+                    appendWorldPrefix(prefix, elapsedInFixedStep);
+                    elapsedInFixedStep += impactAdvance;
+                    worldInput.ball = prefix.ball;
+                    worldInput.ballBody = prefix.ballBody;
+                    worldInput.players = std::move(prefix.players);
 
-                    BallFootActionResult action{};
-                    action.contact = earliestFootAction->hit->contact;
                     BallActionInput impactInput = pendingMovingFootAction->action;
-                    impactInput.ball = {prefix.ball.center, prefix.ballBody.velocity};
-                    impactInput.playerVelocity = {
-                        prefix.players[playerIndex].body.velocity.x,
-                        prefix.players[playerIndex].body.velocity.y,
-                        prefix.players[playerIndex].body.velocity.z
+                    impactInput.ball = {
+                        worldInput.ball.center, worldInput.ballBody.velocity
                     };
-                    action.action = applyBallAction(impactInput);
-                    reportedAction = action;
-                    if (action.action.applied) {
+                    impactInput.playerVelocity = {
+                        worldInput.players[playerIndex].body.velocity.x,
+                        worldInput.players[playerIndex].body.velocity.y,
+                        worldInput.players[playerIndex].body.velocity.z
+                    };
+                    reportedAction.contact = earliestFootAction->hit->contact;
+                    reportedAction.action = applyBallAction(impactInput);
+                    movingFootActionResolved = true;
+                    if (reportedAction.action.applied) {
                         releaseRequestedThisStep =
-                            action.action.type == BallActionType::Kick ||
-                            action.action.type == BallActionType::Pass;
-                        if (impactTime < config.fixedStepSeconds) {
-                            WorldStepInput suffixInput = worldInput;
-                            suffixInput.durationSeconds =
-                                config.fixedStepSeconds - impactTime;
-                            suffixInput.ball = prefix.ball;
-                            suffixInput.ballBody = prefix.ballBody;
-                            suffixInput.ballBody.velocity = action.action.ball.velocity;
-                            suffixInput.players = prefix.players;
-                            WorldStepResult suffix{};
-                            stepWorld(suffixInput, suffix);
-                            if (suffix.status != WorldStepStatus::Completed ||
-                                suffix.remainingSeconds != 0.0) {
-                                throw std::runtime_error(
-                                    "moving foot action suffix exceeded its world contact budget");
-                            }
-                            for (auto event : suffix.events) {
-                                event.timeSeconds += impactTime;
-                                prefix.events.push_back(event);
-                            }
-                            for (auto segment : suffix.ballTrajectory) {
-                                segment.startTimeSeconds += impactTime;
-                                prefix.ballTrajectory.push_back(segment);
-                            }
-                            prefix.ball = suffix.ball;
-                            prefix.ballBody = suffix.ballBody;
-                            prefix.players = std::move(suffix.players);
-                            prefix.elapsedSeconds += suffix.elapsedSeconds;
-                            prefix.remainingSeconds = suffix.remainingSeconds;
-                            prefix.status = suffix.status;
-                        }
-                        world = std::move(prefix);
+                            reportedAction.action.type == BallActionType::Kick ||
+                            reportedAction.action.type == BallActionType::Pass;
+                        worldInput.ball.center = reportedAction.action.ball.position;
+                        worldInput.ballBody.velocity =
+                            reportedAction.action.ball.velocity;
                     }
+                    // Re-enter the same scheduler at the exact impact time. The
+                    // action is consumed once; WorldStep recomputes all later contacts
+                    // from the post-action ball state and current player velocities.
+                    continue;
+                }
+
+                appendWorldPrefix(next, elapsedInFixedStep);
+                if (next.events.size() > 1U) {
+                    throw std::runtime_error(
+                        "single-event WorldStep query returned more than one contact");
+                }
+                if (!next.events.empty()) {
+                    if (processedWorldContacts >= config.maxContactIterations) {
+                        throw std::runtime_error(
+                            "match fixed step exceeded its shared world contact budget");
+                    }
+                    processedWorldContacts += next.events.size();
+                }
+                elapsedInFixedStep += next.elapsedSeconds;
+                worldInput.ball = next.ball;
+                worldInput.ballBody = next.ballBody;
+                worldInput.players = std::move(next.players);
+
+                if (next.status == WorldStepStatus::Completed) {
+                    if (next.remainingSeconds != 0.0 ||
+                        elapsedInFixedStep != config.fixedStepSeconds) {
+                        throw std::runtime_error(
+                            "WorldStep completed an inconsistent unified scheduler interval");
+                    }
+                    break;
+                }
+                if (next.status != WorldStepStatus::ContactIterationLimitReached ||
+                    next.events.empty() || next.remainingSeconds <= 0.0) {
+                    throw std::runtime_error(
+                        "WorldStep returned an invalid continuation for unified event scheduling");
+                }
+                if (elapsedInFixedStep > config.fixedStepSeconds) {
+                    throw std::runtime_error(
+                        "unified event scheduler advanced beyond the fixed-step boundary");
                 }
             }
+
+            if (!movingFootActionResolved) {
+                reportedAction.action.ball = {
+                    worldInput.ball.center, worldInput.ballBody.velocity
+                };
+            }
             result.ballActionEvents.push_back(reportedAction);
+            world.status = WorldStepStatus::Completed;
+            world.elapsedSeconds = config.fixedStepSeconds;
+            world.remainingSeconds = 0.0;
+            world.ball = worldInput.ball;
+            world.ballBody = worldInput.ballBody;
+            world.players = std::move(worldInput.players);
         }
 
         const double stepStartTime = result.state.timeSeconds;
