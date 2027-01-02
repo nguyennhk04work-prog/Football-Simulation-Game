@@ -320,6 +320,12 @@ target_compile_options(match_viewer_demo PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>
     $<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>
 )
+add_test(NAME match_viewer_demo_full_roster_smoke
+    COMMAND match_viewer_demo ${CMAKE_CURRENT_BINARY_DIR}/match_viewer_demo.json)
+set_tests_properties(match_viewer_demo_full_roster_smoke PROPERTIES
+    PASS_REGULAR_EXPRESSION "full-roster 22-player MatchRuntime host frames"
+    TIMEOUT 30
+)
 
 # Observer-limited AI -> command adapter -> authoritative MatchRuntime viewer fixture.
 add_executable(match_ai_viewer_demo
