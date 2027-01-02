@@ -40,20 +40,8 @@ void validateForExport(const MatchPresentationSnapshot& snapshot) {
     }
 }
 
-}  // namespace
-
-std::string serializePresentationSnapshotJson(
-    const MatchPresentationSnapshot& snapshot) {
-    validateForExport(snapshot);
-
-    std::ostringstream json;
-    json.imbue(std::locale::classic());
-    json << std::setprecision(std::numeric_limits<double>::max_digits10);
-    json << "{\"schemaVersion\":1,"
-         << "\"source\":\"FootballSimCore.PresentationSnapshot\","
-         << "\"snapshot\":{"
-         << "\"timeSeconds\":" << snapshot.timeSeconds << ','
-         << "\"players\":[";
+void writeSnapshotBody(std::ostream& json, const MatchPresentationSnapshot& snapshot) {
+    json << "{\"timeSeconds\":" << snapshot.timeSeconds << ",\"players\":[";
     for (std::size_t index = 0U; index < snapshot.players.size(); ++index) {
         const auto& player = snapshot.players[index];
         if (index != 0U) json << ',';
@@ -75,15 +63,56 @@ std::string serializePresentationSnapshotJson(
          << ",\"z\":" << snapshot.ball.velocity.z << '}'
          << ",\"radius\":" << snapshot.ball.radius << "},"
          << "\"possessionPlayerId\":";
-    if (snapshot.possessionPlayerId) {
-        json << *snapshot.possessionPlayerId;
-    } else {
-        json << "null";
+    if (snapshot.possessionPlayerId) json << *snapshot.possessionPlayerId;
+    else json << "null";
+    json << '}';
+}
+
+}  // namespace
+
+std::string serializePresentationSnapshotJson(
+    const MatchPresentationSnapshot& snapshot) {
+    validateForExport(snapshot);
+    std::ostringstream json;
+    json.imbue(std::locale::classic());
+    json << std::setprecision(std::numeric_limits<double>::max_digits10);
+    json << "{\"schemaVersion\":1,"
+         << "\"source\":\"FootballSimCore.PresentationSnapshot\","
+         << "\"snapshot\":";
+    writeSnapshotBody(json, snapshot);
+    json << '}';
+    if (!json) throw std::runtime_error("failed to serialize presentation snapshot");
+    return json.str();
+}
+
+std::string serializePresentationSnapshotSequenceJson(
+    const std::vector<MatchPresentationSnapshot>& snapshots,
+    const PresentationSnapshotSequenceKind kind) {
+    if (snapshots.empty()) {
+        throw std::invalid_argument("presentation snapshot sequence cannot be empty");
     }
-    json << "}}";
-    if (!json) {
-        throw std::runtime_error("failed to serialize presentation snapshot");
+    for (std::size_t index = 0U; index < snapshots.size(); ++index) {
+        validateForExport(snapshots[index]);
+        if (index > 0U && snapshots[index].timeSeconds <= snapshots[index - 1U].timeSeconds) {
+            throw std::invalid_argument("presentation snapshot sequence must advance in time");
+        }
     }
+
+    std::ostringstream json;
+    json.imbue(std::locale::classic());
+    json << std::setprecision(std::numeric_limits<double>::max_digits10);
+    json << "{\"schemaVersion\":1,"
+         << "\"source\":\"FootballSimCore.PresentationSnapshot\","
+         << "\"scenarioType\":\""
+         << (kind == PresentationSnapshotSequenceKind::ControlledDebugFixture
+                 ? "controlled_debug_fixture" : "runtime_capture")
+         << "\",\"frames\":[";
+    for (std::size_t index = 0U; index < snapshots.size(); ++index) {
+        if (index != 0U) json << ',';
+        writeSnapshotBody(json, snapshots[index]);
+    }
+    json << "]}";
+    if (!json) throw std::runtime_error("failed to serialize presentation snapshot sequence");
     return json.str();
 }
 

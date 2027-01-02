@@ -35,7 +35,7 @@ function normalize(data){
  const list=Array.isArray(data.frames)?data.frames:[data.snapshot||data];if(!list.length)throw Error("No frames found.");list.forEach(validateFrame);
  for(let i=1;i<list.length;i++)if(list[i].timeSeconds<=list[i-1].timeSeconds)throw Error("Frame times must be strictly increasing.");
  const b=data.pitchBounds;if(b&&!(finite(b.minX)&&finite(b.maxX)&&finite(b.minY)&&finite(b.maxY)&&b.maxX>b.minX&&b.maxY>b.minY))throw Error("pitchBounds must contain finite increasing min/max values.");
- return {list,bounds:b||null};
+ return {list,bounds:b||null,scenarioType:data.scenarioType||"unspecified"};
 }
 function setStatus(message){$("status").textContent=message;}
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
@@ -56,6 +56,6 @@ function draw(){
 function selectFrame(i){index=Math.max(0,Math.min(frames.length-1,i));draw();}
 function stop(){playing=false;lastTick=0;}
 function tick(now){if(!playing)return;if(!lastTick)lastTick=now;const elapsed=(now-lastTick)/1000;lastTick=now;const next=frames[index+1];if(next){tickAccumulator+=elapsed;const duration=next.timeSeconds-frames[index].timeSeconds;if(tickAccumulator>=duration){tickAccumulator=0;index++;draw();}}else stop();if(playing)requestAnimationFrame(tick);}
-$("file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;stop();try{const parsed=normalize(JSON.parse(await file.text()));frames=parsed.list;activeBounds=parsed.bounds;index=0;tickAccumulator=0;$("timeline").max=String(frames.length-1);$("timeline").disabled=frames.length<2;["play","pause","prev","next"].forEach(id=>$(id).disabled=frames.length<2);setStatus("Loaded "+frames.length+" frame(s) from "+file.name+". Source label is not independently verified.");draw();}catch(err){frames=[];activeBounds=null;draw();setStatus("Cannot load snapshot: "+err.message);}});
+$("file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;stop();try{const parsed=normalize(JSON.parse(await file.text()));frames=parsed.list;activeBounds=parsed.bounds;index=0;tickAccumulator=0;$("timeline").max=String(frames.length-1);$("timeline").disabled=frames.length<2;["play","pause","prev","next"].forEach(id=>$(id).disabled=frames.length<2);setStatus("Loaded "+frames.length+" frame(s) from "+file.name+". Scenario: "+parsed.scenarioType+". File provenance is not independently verified.");draw();}catch(err){frames=[];activeBounds=null;draw();setStatus("Cannot load snapshot: "+err.message);}});
 $("play").addEventListener("click",()=>{if(index>=frames.length-1)index=0;playing=true;lastTick=0;requestAnimationFrame(tick);});$("pause").addEventListener("click",stop);$("prev").addEventListener("click",()=>{stop();selectFrame(index-1);});$("next").addEventListener("click",()=>{stop();selectFrame(index+1);});$("timeline").addEventListener("input",e=>{stop();selectFrame(Number(e.target.value));});window.addEventListener("resize",resize);resize();
 </script></body></html>

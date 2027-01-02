@@ -34,6 +34,33 @@ MatchPresentationSnapshot makeSnapshot() {
     return snapshot;
 }
 
+
+void serializesOrderedSnapshotSequenceWithExplicitProvenanceKind() {
+    auto first = makeSnapshot();
+    auto second = first;
+    second.timeSeconds += 1.0 / 60.0;
+    second.players.front().position.x += 0.5;
+    const std::vector<MatchPresentationSnapshot> frames{first, second};
+    const auto json = serializePresentationSnapshotSequenceJson(
+        frames, PresentationSnapshotSequenceKind::ControlledDebugFixture);
+    expect(json.find("\\"scenarioType\\":\\"controlled_debug_fixture\\"") != std::string::npos,
+           "sequence marks controlled synthetic debug fixtures explicitly");
+    expect(json.find("\\"frames\\":[") != std::string::npos,
+           "sequence exports viewer frames");
+    expect(json.find("\\"timeSeconds\\":12.516666666666667") != std::string::npos ||
+           json.find("\\"timeSeconds\\":12.516666666666666") != std::string::npos,
+           "sequence preserves the later frame timestamp");
+
+    bool rejected = false;
+    try {
+        (void)serializePresentationSnapshotSequenceJson(
+            {second, first}, PresentationSnapshotSequenceKind::RuntimeCapture);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    expect(rejected, "out-of-order snapshot sequences are rejected");
+}
+
 void serializesViewerContractWithStableNumericPrecision() {
     const auto snapshot = makeSnapshot();
     const auto json = serializePresentationSnapshotJson(snapshot);
@@ -94,6 +121,7 @@ void serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots() {
 }  // namespace
 
 int main() {
+    serializesOrderedSnapshotSequenceWithExplicitProvenanceKind();
     serializesViewerContractWithStableNumericPrecision();
     serializesSmallSidedSnapshotProfiles();
     serializesUnknownPossessionAsNullAndRejectsInvalidSnapshots();
