@@ -1,3 +1,27 @@
+## CURRENT AUTHORITATIVE PROJECT STATE — NOT REFRESHED — 2027-01-02 — CYCLE 58
+
+**DO NOT RELY ON THE PORTFOLIO STATUS SNAPSHOT BELOW AS CURRENT.** This cycle reread the full active nine-workstream protocol and the Unreal vertical-slice readiness gate, but did not refresh every PR, review thread, CI run and open issue across all nine workstreams. GitHub remains authoritative. The prior Cycle 51 block is historical until a full portfolio reconciliation replaces it.
+
+### Cycle 58 — Unreal destination and preflight actions
+- Re-read `docs/PROJECT_WORKING_PROTOCOL_9_WORKSTREAMS.md` in full from main (blob `c6cd9a16bbae55262def5548920c89374c381db7`).
+- Read `docs/UNREAL_VERTICAL_SLICE_INTEGRATION_READINESS_GATE_V0_1_2026-12-30.md` from main (blob `fc2c0a6ca6877810dd59252d470ffb9a45dcb69b`) and the approved coordinate contract `docs/CORE_TO_UNREAL_COORDINATE_CONVENTION_PROPOSAL_V0_1_2026-12-30.md` (blob `6b0159013b37b328cc1d3f3336c36b51a38a4816`).
+- Confirmed portable boundary artifacts on main: `EngineAdapterContract.h/.cpp`, `PresentationSnapshot.h/.cpp`, and tests `EngineAdapterContractTests.cpp` / `PresentationSnapshotTests.cpp`. The contracts expose Core-metre → Unreal-centimetre identity-axis mapping, caller-supplied origin, tick-bound command envelope validation, pure fixed-step frame planning, and copied presentation snapshots.
+- Confirmed the approved convention: Core X/Y/Z maps to Unreal X/Y/Z; 100 cm per Core metre; caller-supplied origin; same-sign yaw remains provisional pending actual Unreal observation.
+- Inspected current #382 PR metadata and #378–#383 dependency chain. #382 remains OPEN/UNMERGED at head `65dd3cd31c623d41cc4f4d8f5d4a41bb3b6e3be3`; its PR body reports successful latest-head C++ and Artwork workflows. These are not Unreal build or runtime evidence.
+- Main repository tree currently has no `.uproject` or Unreal module/project source. No UBT/UHT, Editor, PIE, Unreal Automation or packaged-build evidence was found in this inspection.
+- UE 5.9 remains **HOLD** under the existing readiness gate. This user direction establishes Unreal testing as the project destination, but does not by itself waive the explicit HOLD. No UE build/editor/runtime or Unreal project/config/source change was performed.
+- Created issue #386, [Close portable Gate A and prepare the first controlled Unreal 5.9 test](https://github.com/nguyennhk04work-prog/Football-Simulation-Game/issues/386). It requires a fresh exact-head IR-01–IR-10 evidence ledger and defines the minimal Gate B test while explicitly preserving the HOLD.
+- No implementation code, Unreal project, build, UBT/UHT, PIE, Unreal Automation, packaged build or product acceptance was produced in this cycle. No progress percentages changed.
+
+### Next actions
+1. Complete the mandatory live refresh of all nine workstreams: PR heads/states, reviews/threads, exact-head workflows, open issues, dependencies and branch overlaps; update this authoritative block before reporting portfolio status.
+2. Close Gate A IR-01–IR-10 using current exact-head evidence, not historical claims; identify any missing portable tests and create isolated implementation PRs.
+3. Continue the Simulation Core critical path (#385) while keeping its output compatible with the engine-neutral snapshot/command boundary.
+4. Keep UE 5.9 Gate B NOT_RUN until the Owner explicitly resumes the existing HOLD. Once resumed, start with coordinate verification and one-way snapshot presentation, then 22 stable-ID visual actors plus ball; never allow duplicate authoritative simulation.
+5. Preserve all nine workstreams and unchanged progress percentages until their acceptance evidence is met.
+
+---
+
 ## CURRENT AUTHORITATIVE PROJECT STATE — 2027-01-02 — CYCLE 51
 
 Repository: nguyennhk04work-prog/Football-Simulation-Game.
