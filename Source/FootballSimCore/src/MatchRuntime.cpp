@@ -19,6 +19,7 @@ void validateConfig(const MatchRuntimeConfig& config) {
         !std::isfinite(config.restitution) || config.restitution < 0.0 || config.restitution > 1.0 ||
         !std::isfinite(config.frictionCoefficient) || config.frictionCoefficient < 0.0 ||
         config.maxContactIterations == 0U ||
+        config.maxContactIterations == std::numeric_limits<std::size_t>::max() ||
         !std::isfinite(config.possession.acquisitionRadius) || config.possession.acquisitionRadius <= 0.0 ||
         !std::isfinite(config.possession.retentionRadius) ||
         config.possession.retentionRadius < config.possession.acquisitionRadius ||
@@ -256,9 +257,16 @@ MatchAdvanceResult advanceMatch(
 
     MatchAdvanceResult result{};
     result.state = initialState;
-    result.state.accumulatedSeconds += elapsedSeconds;
+    const long double requestedAccumulator =
+        static_cast<long double>(initialState.accumulatedSeconds) +
+        static_cast<long double>(elapsedSeconds);
+    result.state.accumulatedSeconds = static_cast<double>(requestedAccumulator);
     if (!std::isfinite(result.state.accumulatedSeconds)) {
         throw std::overflow_error("match time accumulator overflowed");
+    }
+    if (elapsedSeconds > 0.0 &&
+        result.state.accumulatedSeconds == initialState.accumulatedSeconds) {
+        throw std::overflow_error("elapsed time is below the accumulator's representable precision");
     }
 
     // Allocate the per-player scratch storage once per advanceMatch call, not
@@ -278,8 +286,20 @@ MatchAdvanceResult advanceMatch(
     world.ballTrajectory.reserve(config.maxContactIterations + 1U);
 
     bool ballActionConsumed = false;
-    while (result.state.accumulatedSeconds >= config.fixedStepSeconds &&
+    long double remainingSeconds =
+        static_cast<long double>(result.state.accumulatedSeconds);
+    const long double fixedStep =
+        static_cast<long double>(config.fixedStepSeconds);
+    const long double stepTolerance =
+        4.0L * static_cast<long double>(std::numeric_limits<double>::epsilon()) *
+        fixedStep;
+    while (remainingSeconds + stepTolerance >= fixedStep &&
            result.substepsExecuted < config.maxSubstepsPerAdvance) {
+        const long double nextRemainder = remainingSeconds - fixedStep;
+        if (remainingSeconds >= fixedStep &&
+            static_cast<double>(nextRemainder) == static_cast<double>(remainingSeconds)) {
+            throw std::overflow_error("match accumulator cannot represent a fixed-step subtraction");
+        }
         proposedMotion.clear();
         worldPlayers.clear();
         controlPlayers.clear();
@@ -754,9 +774,18 @@ MatchAdvanceResult advanceMatch(
             throw std::overflow_error("match clock cannot advance by one fixed step");
         }
         result.state.timeSeconds = nextTimeSeconds;
-        result.state.accumulatedSeconds -= config.fixedStepSeconds;
+        remainingSeconds -= fixedStep;
+        if (remainingSeconds < 0.0L) {
+            if (remainingSeconds >= -stepTolerance) {
+                remainingSeconds = 0.0L;
+            } else {
+                throw std::overflow_error("match accumulator remainder became negative");
+            }
+        }
         ++result.substepsExecuted;
     }
+
+    result.state.accumulatedSeconds = static_cast<double>(remainingSeconds);
 
     // Duplicate (goal, time) events are removed above, so this total key order
     // does not require stable_sort's temporary allocation.
