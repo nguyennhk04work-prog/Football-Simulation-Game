@@ -237,8 +237,7 @@ void testTinyPositiveBallInverseMassDoesNotOverflowPossessionSetup() {
            "subnormal inverse mass leaves finite ball velocity");
 }
 
-void testRuntimeRejectsPossessionOwnerOutsideRoster() {    MatchState state = makeState();
-    state.possession.playerId = 999U;
+void testRuntimeRejectsPossessionOwnerOutsideRoster() {    MatchState state = makeState();    state.possession.playerId = 999U;
     throws([&] { (void)advanceMatch(state, 0.0, {}); },
            "runtime rejects possession owner outside roster");
 }
@@ -477,8 +476,7 @@ void testMovingFootActionPrecedesAndRecomputesLaterWorldCollision() {
         config);
     const auto laterOpponentContact = std::find_if(
         result.contactEvents.begin(), result.contactEvents.end(),        [&](const WorldContactEvent& event) {
-            return event.target == WorldContactTarget::Player &&
-                   event.playerId == state.players[1].id;
+            return event.target == WorldContactTarget::Player &&                   event.playerId == state.players[1].id;
         });
 
     expect(result.ballActionEvents.size() == 1U &&
@@ -496,6 +494,75 @@ void testMovingFootActionPrecedesAndRecomputesLaterWorldCollision() {
     expect(!result.state.possession.playerId &&
            result.state.possession.recentlyReleasedPlayerId == state.players[0].id,
            "kick releases possession once before the later collision is resolved");
+}
+
+void testOwnerCollisionRecomputesItsMovingFootPath() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[0].motion.velocity = {20.0, 0.0};
+    state.players[0].movement = {0.0, 20.0, 8.0, 0.0};
+    state.ball.sphere.center = {0.5, 0.2, 0.9};
+    state.ball.velocity = {};
+    state.possession.playerId = state.players[0].id;
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {5.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.gravityAcceleration = 0.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.ballFootProxy = BallFootProxyConfig{{0.0, 0.3}, 0.9, 0.0, 0.1};
+
+    const auto result = advanceMatch(
+        state, config.fixedStepSeconds,
+        {{state.players[0].id, {{}, std::nullopt, 0.0}, action}}, config);
+    const auto ownerContact = std::find_if(
+        result.contactEvents.begin(), result.contactEvents.end(),
+        [&](const WorldContactEvent& event) {
+            return event.target == WorldContactTarget::Player &&
+                   event.playerId == state.players[0].id;
+        });
+
+    expect(ownerContact != result.contactEvents.end(),
+           "owner body collides with the ball before the stale predicted foot TOI");
+    expect(result.ballActionEvents.size() == 1U &&
+           !result.ballActionEvents.front().action.applied,
+           "owner collision changes the player path and invalidates the stale foot sweep");
+    expect(result.state.possession.playerId == state.players[0].id,
+           "rejected stale foot candidate does not release owner possession");
+}
+
+void testMovingFootSchedulerFailsExplicitlyWhenSharedContactBudgetIsExhausted() {
+    MatchState state = makeScenarioState(1U, 1U);
+    state.players[1].motion.position = {1.1, 0.205};
+    state.possession.playerId = state.players[0].id;
+    state.ball.sphere.center = {0.6, 0.205, 0.9};
+    state.ball.velocity = {};
+
+    BallFootActionInput action{};
+    action.action.type = BallActionType::Kick;
+    action.action.strikeImpulse = {100.0, 0.0, 0.0};
+    action.action.ballMass = 1.0;
+
+    MatchRuntimeConfig config{};
+    config.expectedTeamPlayerCounts = {1U, 1U};
+    config.maxSubstepsPerAdvance = 1U;
+    config.maxContactIterations = 1U;
+    config.gravityAcceleration = 0.0;
+    config.restitution = 1.0;
+    config.frictionCoefficient = 0.0;
+    config.ballFootProxy = BallFootProxyConfig{{0.6, 0.0}, 0.9, 0.0, 0.1};
+
+    throws([&] {
+        (void)advanceMatch(
+            state, config.fixedStepSeconds,
+            {{state.players[0].id, {{}, 1.5707963267948966192, 0.0}, action}},
+            config);
+    }, "scheduler reports failure instead of completing after the shared world-contact budget is exhausted");
 }
 
 void testWorldFirstTieRejectsSeparatingZeroTimeFootOverlap() {
